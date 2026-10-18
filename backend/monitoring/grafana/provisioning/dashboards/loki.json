@@ -728,7 +728,7 @@
             "value": "|= \"DEBUG\""
           }
         ],
-        "query": "None,ERROR only,WARN only,INFO only,DEBUG only",
+        "query": "None : , ERROR only : |= \"ERROR\", WARN only : |= \"WARN\", INFO only : |= \"INFO\", DEBUG only : |= \"DEBUG\"",
         "skipUrlSync": false,
         "type": "custom"
       }
