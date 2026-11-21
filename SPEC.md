@@ -1,0 +1,163 @@
+# Specification — EvoChat / sparring-Partner
+
+AI companion platform: Python/FastAPI backend (`backend/`) and Next.js frontend
+(`frontend/`). This file describes the system **as implemented**; where the root
+`README.md` disagrees (e.g. MongoDB), the code wins. Verification commands live in
+`AGENTS.md`.
+
+## 1. Systems
+
+| System | Tech | Entry point |
+|---|---|---|
+| API | FastAPI, Python 3.12, uv | `backend/src/ai_companion/interfaces/api/main.py` (uvicorn, port 8080) |
+| Agent | LangGraph + LangChain (Groq, Together, ElevenLabs) | `backend/src/ai_companion/graph/graph.py` |
+| Web | Next.js 16 App Router, React 19 | `frontend/src/app/` |
+| Auth provider | Supabase (JWT, HS256) | `backend/src/ai_companion/core/auth.py` |
+
+## 2. Authentication
+
+- Supabase issues JWTs; the backend validates them with `SUPABASE_JWT_SECRET`
+  (HS256, `verify_aud: false`), taking `sub` or `user_id` as the identity.
+- **Token transport is cookies, not headers**: the frontend posts Supabase tokens to
+  `POST /api/auth/session`, which stores them as HttpOnly cookies
+  (`sb-access-token`, `sb-refresh-token`; `max_age` 7 days, `samesite=lax`, `secure`
+  in production, `domain` from `COOKIE_DOMAIN`). `GET /api/auth/me` rehydrates the
+  session; `DELETE /api/auth/session` clears it.
+- `AuthMiddleware` in `main.py` reads the cookie first, then `Authorization: Bearer`.
+  On success it sets `request.state.user_id`; handlers must take identity from there.
+- Paths in `public_prefixes` (`/api/health`, `/docs`, `/api/auth/session`,
+  `/api/auth/me`, `/metrics`, …) bypass auth. Adding to this list is an auth bypass.
+
+**Known gap (accepted):** the four `/api/dashboard/*` endpoints take `user_id` in the
+path and do not compare it to the authenticated user — a logged-in user can read
+another user's dashboard. The code comments this as a deliberate TODO.
+
+## 3. API surface
+
+All routes require auth except those in `public_prefixes`. Session-mutating routes
+load the session and check `session.user_id == request.state.user_id` (403 on
+mismatch).
+
+| Method & path | Purpose |
+|---|---|
+| `POST /api/chat-sessions` | Create session (default title "New Chat Session") |
+| `GET /api/chat-sessions` | List caller's sessions (DB layer default: 50, not exposed as a query param) |
+| `PATCH /api/chat-sessions/{id}` | Rename (only `title` is an allowed field) |
+| `DELETE /api/chat-sessions/{id}` | Delete session + messages |
+| `POST /api/chat` | Send message; multipart form: `session_id` + one of `message` / `audio` / `image` |
+| `GET /api/messages/{session_id}` | Message history (audio/image returned as base64) |
+| `GET /api/health` | Health check (public) |
+| `GET /api/dashboard/{stats,insights,badges,errors}/{user_id}` | Dashboard data (see known gap) |
+| `POST/GET/DELETE /api/auth/session`, `GET /api/auth/me` | Cookie session lifecycle |
+
+`POST /api/chat` is the core endpoint (see §4). Rate limiting uses `slowapi`, keyed
+on the JWT subject when present, otherwise client IP (`get_user_identifier` in
+`routes.py`).
+
+## 4. Chat request lifecycle
+
+1. Verify session ownership; 400 if no input supplied.
+2. Normalize input:
+   - `audio` → Whisper STT (`speech_to_text`); transcript becomes both display text
+     and LLM input; original audio is base64-persisted on the user message.
+   - `image` → vision model describes the image (`image_to_text`); the description
+     + user caption become the LLM input; raw image base64-persisted.
+   - `message` → passed through.
+3. Persist the user message (`sender="user"`, `content.type` = `conversation`/`audio`/`image`).
+4. Run the LangGraph agent with `AsyncSqliteSaver` as checkpointer, `thread_id` =
+   `session_id` — so **conversation state is per chat session** in SQLite
+   (`settings.SHORT_TERM_MEMORY_DB_PATH`, `/app/data/memory.db` in the container).
+5. Read back final state: `workflow` field selects response type
+   (`conversation` | `audio` | `image`); for `audio` the `audio_buffer` (bytes or
+   BytesIO) is base64-encoded, for `image` the file at `image_path` is read and
+   base64-encoded.
+6. Persist the assistant message; queue `DashboardService.process_message_for_dashboard`
+   as a FastAPI `BackgroundTasks` job (badges, error/insight analysis).
+7. Return message JSON (`_id`, `timestamp`, `sender`, `session_id`, `content`, `audio`, `image`).
+
+## 5. Agent graph
+
+Defined in `graph/graph.py`, state in `graph/state.py` (`AICompanionState` extends
+LangGraph `MessagesState`; extra keys: `summary`, `workflow`, `audio_buffer`,
+`image_path`, `current_activity`, `apply_activity`, `memory_context`).
+
+```
+START → memory_extraction_node → router_node → context_injection_node
+      → memory_injection_node → {select_workflow} → conversation | image | audio node
+      → {should_summarize_conversation} → summarize_conversation_node | END
+```
+
+- `memory_extraction_node` extracts long-term memories from the latest user message.
+- `router_node` decides the `workflow`; `context_injection_node` adds schedule/current
+  activity; `memory_injection_node` adds retrieved long-term memories to the prompt.
+- Summarization triggers when the checkpointed message count exceeds
+  `TOTAL_MESSAGES_SUMMARY_TRIGGER` (20): the summarize node extends the running
+  `summary` and deletes all but the last `TOTAL_MESSAGES_AFTER_SUMMARY` (5)
+  messages (`nodes.py`).
+- The graph is compiled per request with the SQLite checkpointer; the module-level
+  `graph` (no checkpointer) exists only for LangGraph Studio.
+
+## 6. Storage
+
+| Data | Store | Location |
+|---|---|---|
+| Sessions, messages, dashboard data | Supabase (Postgres) | schema: `docs/MIGRATION-001-mongodb-to-supabase.md`; client: `database/supabase.py` |
+| Conversation checkpoints / short-term | SQLite via `langgraph-checkpoint-sqlite` | `/app/data/memory.db` (Cloud Run in-memory volume; local `backend/short_term_memory/`) |
+| Long-term memories | Qdrant vector store + sentence-transformers | `modules/memory/long_term/`; local `docker-compose` service on :6333 |
+
+Supabase tables: `chat_sessions (id, title, created_at, user_id)`,
+`messages (id, session_id FK cascade, sender check user|assistant, content jsonb,
+timestamp, audio, image, pdf)`. MongoDB is gone from the code; `MONGO_URI` in
+`backend/docker-compose.yml` is dead config.
+
+## 7. Frontend
+
+- Route gate: `frontend/src/proxy.ts` (Next 16 middleware). Public paths: `/`,
+  `/login`, `/signup`, `/contact`, `/reset-password`, `/terms`, `/privacy`,
+  `/impressum`. Missing `sb-access-token` → redirect to `/login?redirectTo=…`.
+- Pages: `/` (landing), `/login`, `/signup`, `/reset-password`, `/chat`,
+  `/chat/[sessionId]`, `/dashboard`, `/admin`, `/voice`, `/upgrade`, legal pages.
+- API base: `NEXT_PUBLIC_API_BASE_URL` (fallback `http://localhost:8080`), used in
+  `src/services/api.ts` and `src/services/auth.ts`. Exception: `src/lib/webrtc-client.ts`
+  hardcodes `http://localhost:8080/webrtc/offer` — **no matching backend route exists**
+  (frontend WebRTC calling a not-yet-implemented endpoint).
+- Auth state: `src/contexts/AuthContext.tsx` + Supabase browser client
+  (`src/lib/supabase.ts`, `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY`);
+  the session is synced to the backend cookie via `/api/auth/session`.
+
+## 8. Configuration
+
+Backend settings (`settings.py`, pydantic-settings, reads `backend/.env`; all listed
+secrets are required at import — see `backend/.env.example`):
+`SUPABASE_URL`, `SUPABASE_KEY`, `SUPABASE_JWT_SECRET`, `GROQ_API_KEY`,
+`ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`, `TOGETHER_API_KEY`, `QDRANT_URL`,
+`QDRANT_API_KEY`, plus `ENVIRONMENT`, `COOKIE_DOMAIN`.
+
+Model defaults: `llama-3.3-70b-versatile` (main), `llama-3.1-8b-instant` (small),
+`whisper-large-v3-turbo` (STT), `eleven_multilingual_v2` (TTS),
+`FLUX.1-schnell-Free` (text-to-image), `llama-4-scout-17b-16e-instruct`
+(image-to-text).
+
+## 9. Deployment & observability
+
+- **Production backend**: push to `main` touching `backend/**` → Docker image to GCP
+  Artifact Registry → Cloud Run (`sparring-partner`, port 8080, 4Gi, secrets from
+  Secret Manager, in-memory volume mounted at `/app/data`).
+- **Staging**: push to `staging` → ruff + mypy → pip-audit → unit + integration tests
+  → image to GHCR → Trivy scan (fails on CRITICAL/HIGH, config `trivy.yaml`) →
+  SSH/SCP to VPS running `docker-compose.staging.yml` +
+  `docker-compose.monitoring.yml`.
+- **Frontend**: Vercel (preview on PR to `main`, production on push to `main`).
+- **Observability**: Prometheus `/metrics`, OpenTelemetry → Tempo (10% trace
+  sampling, endpoint `tempo:4317`), Loki + Promtail logs, Grafana dashboards —
+  configs under `backend/monitoring/`, explained in `docs/explain-monitoring.md`.
+  Note: the OTLP exporter and `tempo:4317` are wired unconditionally at import in
+  `main.py`, so local runs without a Tempo collector log export failures (benign).
+
+## 10. Test strategy
+
+- Stdlib `unittest`, run with `PYTHONPATH=src`; tests must `setdefault` required env
+  vars before importing `ai_companion`. No network calls — Supabase/LLM are mocked.
+- Two CI groups: unit (6 modules, listed explicitly in the workflow) and integration
+  (`tests.test_api_integration`, FastAPI `TestClient` with `verify_token` patched).
+- Frontend has no tests; `tsc --noEmit` is the only static check.

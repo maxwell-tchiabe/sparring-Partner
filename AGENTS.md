@@ -1,0 +1,88 @@
+# AGENTS.md
+
+Two independent apps in one repo — no workspace tooling ties them together:
+- `backend/` — Python 3.12 + uv + FastAPI (package `ai_companion`, src layout)
+- `frontend/` — Next.js 16 / React 19 (App Router, `src/` dir)
+
+Install, run, and verify each separately. Dev machine is Windows/PowerShell.
+
+**`SPEC.md` (repo root) describes the system as implemented** — auth, API surface,
+chat lifecycle, agent graph, storage, frontend routes, config, deploy, tests. Read it
+before changing behaviour, and update it in the same change when behaviour changes.
+This file (`AGENTS.md`) holds commands and operational gotchas; `SPEC.md` is the
+architecture reference.
+
+## Backend commands (run in `backend/`)
+
+```powershell
+uv sync --frozen            # install deps (uv.lock is the source of truth)
+uvx ruff check src tests    # lint — no ruff config in repo, rules are ruff defaults
+uvx mypy src tests          # typecheck — only config: ignore_missing_imports = true
+$env:PYTHONPATH="src"; uv run python -m unittest tests.test_helpers -v   # single test module
+$env:PYTHONPATH="src"; uv run python -m unittest discover -s tests -v    # full suite
+```
+
+- **Tests are `unittest`, not pytest.** `PYTHONPATH=src` is required (CI sets it in
+  `.github/actions/setup-test-environment/action.yml`), otherwise every test fails with
+  `ModuleNotFoundError: No module named 'ai_companion'`.
+- Importing most `ai_companion` modules instantiates `settings = Settings()` at import
+  time, which **requires env vars** (`SUPABASE_URL`, `GROQ_API_KEY`, `ELEVENLABS_*`,
+  `TOGETHER_API_KEY`, `QDRANT_URL`, …). Locally `backend/.env` covers this; tests also
+  `setdefault` fakes. See `backend/.env.example`.
+- CI order (`.github/workflows/deploy-vps-staging.yaml`): `ruff` + `mypy` → unit tests →
+  integration tests (`tests.test_api_integration`) → Trivy image scan (`trivy.yaml` at
+  repo root, fails on CRITICAL/HIGH). Mirror this order before pushing to `staging`.
+
+## Frontend commands (run in `frontend/`)
+
+```powershell
+npm run dev      # dev server on :3000
+npx tsc --noEmit # typecheck — this is the only working static check
+```
+
+- `npm run lint` (`next lint`) is **broken on Next 16** — it fails with an "Invalid
+  project directory" error. Don't treat it as a signal; use `tsc --noEmit`.
+- There is **no test suite** (no `test` script; CI runs `npm test || true`). Prettier
+  config lives at `frontend/.prettierrc`.
+- New package deps are rare; `package-lock.json` must stay in sync (CI caches on it).
+
+## Architecture gotchas
+
+- **API entrypoint:** `backend/src/ai_companion/interfaces/api/main.py` → uvicorn on
+  port **8080**; routers: `routes.py` (chat), `dashboard.py`, `auth.py`.
+- **Auth is cookie-based:** both sides read the `sb-access-token` HttpOnly cookie
+  (Supabase JWT). The Next.js route gate is `frontend/src/proxy.ts` (Next 16 renamed
+  middleware to `proxy.ts` — do not add `middleware.ts`). The backend gate is
+  `AuthMiddleware` in `main.py` with a `public_prefixes` allowlist: any new
+  unauthenticated endpoint (health checks, callbacks) **must be added there** or it
+  returns 401.
+- **Storage:** Supabase (chat data, schema in `docs/MIGRATION-001-mongodb-to-supabase.md`),
+  SQLite short-term memory / LangGraph checkpointer (`/app/data/memory.db` in the
+  container), Qdrant for long-term vector memory. The root `README.md` still says
+  MongoDB — that migration is done; trust the code and the migration doc instead.
+  (`MONGO_URI` in `backend/docker-compose.yml` is leftover.)
+- **Frontend → backend URL:** `NEXT_PUBLIC_API_BASE_URL`, defaulting to
+  `http://localhost:8080`. Exception: `frontend/src/lib/webrtc-client.ts` hardcodes
+  `http://localhost:8080/webrtc/offer` (no backend route for it exists yet).
+- **Model calls** go through LangChain/LangGraph (`backend/src/ai_companion/graph/`)
+  with providers Groq, Together, ElevenLabs; model names are settings fields in
+  `backend/src/ai_companion/settings.py`.
+
+## Deploy / infra (from `.github/workflows/`)
+
+- Push to `main` + `backend/**` → Cloud Run (`deploy-backend.yaml`).
+- Push to `staging` + `backend/**` → full check pipeline, image to GHCR, then SSH/SCP to
+  VPS running `docker-compose.staging.yml` + `docker-compose.monitoring.yml`
+  (Grafana/Prometheus/Loki/Tempo configs under `backend/monitoring/`).
+- PRs to `main` and pushes to `main` → Vercel preview/prod for `frontend/`.
+- Local full stack: `cd backend; docker-compose up --build` (API + Qdrant), then
+  `cd frontend; npm run dev`. Env setup for GCP: `docs/GCP-SETUP.md`.
+
+## Other notes
+
+- Backend Dockerfile copies `src/` to `/app/` root — imports inside the image resolve
+  `ai_companion` directly from `/app`, unlike local dev where it's `backend/src`.
+- `.agent/` (local agent skills) is gitignored; `AGENTS.md` is not.
+- Useful docs: `SPEC.md` (system as implemented — keep it current),
+  `docs/MIGRATION-001-mongodb-to-supabase.md` (Supabase schema + env var changes),
+  `docs/explain-monitoring.md`, mermaid diagrams in `docs/`.
