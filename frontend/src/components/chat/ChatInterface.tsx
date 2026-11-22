@@ -302,9 +302,9 @@ export function ChatInterface() {
                 ) : attachment.type === 'audio' ? (
                   <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 p-3 bg-white border border-slate-200 rounded-xl min-w-[240px] sm:min-w-[320px] shadow-sm animate-in zoom-in-95 duration-200">
                     <div className="flex items-center gap-3 w-full sm:w-auto">
-                      <div className="flex-shrink-0 bg-orange-50 border border-orange-200 p-2 rounded-lg relative">
-                        <Mic className="h-4 w-4 text-orange-700" />
-                        <div className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-orange-600 animate-pulse"></div>
+                      <div className="flex-shrink-0 bg-indigo-50 border border-indigo-200 p-2 rounded-lg relative">
+                        <Mic className="h-4 w-4 text-indigo-700" />
+                        <div className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-indigo-600 animate-pulse"></div>
                       </div>
                       <span className="text-xs md:text-sm font-medium text-slate-700 truncate">Recording ({formatTime(recordingDuration)})</span>
                     </div>
@@ -342,7 +342,7 @@ export function ChatInterface() {
       {/* Input area */}
       <div className="border-t border-slate-200 bg-white p-4">
         <div
-          className={`border ${isDragActive ? 'border-orange-400 bg-orange-50' : 'border-slate-200 hover:border-slate-300'
+          className={`border ${isDragActive ? 'border-indigo-400 bg-indigo-50' : 'border-slate-200 hover:border-slate-300'
             } bg-slate-50 rounded-2xl p-3 transition-all duration-200`}
         >
           {/* Recording indicator */}
@@ -363,7 +363,7 @@ export function ChatInterface() {
               <div className="flex-1 px-4 hidden sm:block">
                 <div className="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
                   <div 
-                    className={`h-full transition-all duration-75 ${volume > 50 ? 'bg-orange-500' : 'bg-orange-600'}`}
+                    className={`h-full transition-all duration-75 ${volume > 50 ? 'bg-indigo-500' : 'bg-indigo-600'}`}
                     style={{ 
                       width: `${Math.min(100, (volume / 128) * 100)}%`,
                       boxShadow: volume > 30 ? '0 0 10px rgba(234, 106, 26, 0.25)' : 'none'
@@ -425,7 +425,7 @@ export function ChatInterface() {
                 type="button"
                 disabled={(!inputValue.trim() && attachments.length === 0) || isLoading || isRecording}
                 onClick={handleSendMessage}
-                className="flex items-center justify-center h-9 w-9 rounded-xl bg-orange-700 text-white shadow-sm hover:bg-orange-800 hover:scale-105 transition-all disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100 cursor-pointer"
+                className="flex items-center justify-center h-9 w-9 rounded-xl bg-indigo-700 text-white shadow-sm hover:bg-indigo-800 hover:scale-105 transition-all disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100 cursor-pointer"
                 title="Send message"
               >
                 <Send className="h-4 w-4" />
@@ -441,12 +441,12 @@ export function ChatInterface() {
 
       {/* Upgrade Banner */}
       {showUpgrade && (
-        <div className="flex flex-col sm:flex-row justify-center items-center bg-orange-50 border border-orange-200 rounded-2xl p-4 mx-4 mb-4 gap-3 sm:gap-0">
-          <span className="text-orange-950 font-semibold mb-2 sm:mb-0 sm:mr-4 text-sm">
+        <div className="flex flex-col sm:flex-row justify-center items-center bg-indigo-50 border border-indigo-200 rounded-2xl p-4 mx-4 mb-4 gap-3 sm:gap-0">
+          <span className="text-indigo-950 font-semibold mb-2 sm:mb-0 sm:mr-4 text-sm">
             You've reached the free limit. Go Premium for unlimited access.
           </span>
           <Link href="/upgrade" className="w-full sm:w-auto">
-            <button className="w-full sm:w-auto px-5 py-2 rounded-xl bg-orange-700 text-white font-bold text-sm hover:bg-orange-800 transition-all cursor-pointer shadow-sm">
+            <button className="w-full sm:w-auto px-5 py-2 rounded-xl bg-indigo-700 text-white font-bold text-sm hover:bg-indigo-800 transition-all cursor-pointer shadow-sm">
               Upgrade to Premium
             </button>
           </Link>

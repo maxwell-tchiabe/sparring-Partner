@@ -56,19 +56,19 @@ export default function UpgradePage() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-transparent px-4 py-10">
       <div className="surface-card w-full max-w-5xl rounded-3xl p-6 sm:p-10 flex flex-col items-center">
-        <p className="mb-3 text-sm font-bold uppercase tracking-[0.16em] text-orange-800">Plans for every learner</p>
+        <p className="mb-3 text-sm font-bold uppercase tracking-[0.16em] text-indigo-800">Plans for every learner</p>
         <h1 className="text-center text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-950 mb-2">
           Upgrade Your Plan
         </h1>
         <div className="flex gap-2 mb-8">
           <button
-            className={`px-4 py-2 rounded-l-lg font-semibold border transition-all ${billing === 'monthly' ? 'bg-orange-700 text-white border-orange-700' : 'bg-white text-gray-700 border-gray-300'}`}
+            className={`px-4 py-2 rounded-l-lg font-semibold border transition-all ${billing === 'monthly' ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white text-gray-700 border-gray-300'}`}
             onClick={() => setBilling('monthly')}
           >
             Monthly
           </button>
           <button
-            className={`px-4 py-2 rounded-r-lg font-semibold border transition-all ${billing === 'yearly' ? 'bg-orange-700 text-white border-orange-700' : 'bg-white text-gray-700 border-gray-300'}`}
+            className={`px-4 py-2 rounded-r-lg font-semibold border transition-all ${billing === 'yearly' ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white text-gray-700 border-gray-300'}`}
             onClick={() => setBilling('yearly')}
           >
             Yearly
@@ -78,10 +78,10 @@ export default function UpgradePage() {
           {plans.map((plan) => (
             <div
               key={plan.name}
-              className={`flex flex-col items-center rounded-2xl border shadow-sm p-6 bg-white relative ${plan.highlight ? 'border-orange-400 ring-2 ring-orange-100' : 'border-slate-200'}`}
+              className={`flex flex-col items-center rounded-2xl border shadow-sm p-6 bg-white relative ${plan.highlight ? 'border-indigo-400 ring-2 ring-indigo-100' : 'border-slate-200'}`}
             >
               {plan.highlight && (
-                <span className="absolute top-3 right-3 bg-orange-700 text-white text-xs px-3 py-1 rounded-full font-bold">
+                <span className="absolute top-3 right-3 bg-indigo-700 text-white text-xs px-3 py-1 rounded-full font-bold">
                   Most Popular
                 </span>
               )}
@@ -120,7 +120,7 @@ export default function UpgradePage() {
                 <a href="mailto:sales@example.com" className="w-full">
                   <Button
                     variant="outline"
-                    className="w-full border-orange-300 text-orange-800 font-bold hover:bg-orange-50"
+                    className="w-full border-indigo-300 text-indigo-800 font-bold hover:bg-indigo-50"
                   >
                     {plan.cta}
                   </Button>
@@ -129,7 +129,7 @@ export default function UpgradePage() {
                 <Link href="/checkout" className="w-full">
                   <Button
                     variant={plan.highlight ? 'primary' : 'outline'}
-                    className={`w-full ${plan.highlight ? 'bg-orange-700 text-white font-bold hover:bg-orange-800' : 'border-orange-300 text-orange-800 font-bold hover:bg-orange-50'}`}
+                    className={`w-full ${plan.highlight ? 'bg-gradient-to-r from-cyan-700 to-indigo-700 text-white font-bold hover:from-cyan-800 hover:to-indigo-800' : 'border-indigo-300 text-indigo-800 font-bold hover:bg-indigo-50'}`}
                   >
                     {plan.cta}
                   </Button>

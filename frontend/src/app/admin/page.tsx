@@ -48,7 +48,7 @@ export default function AdminPage() {
     <div className="min-h-screen bg-transparent px-4 py-10 sm:px-8">
       <div className="mx-auto max-w-7xl">
       <header className="mb-10 text-center">
-        <p className="mb-2 text-sm font-bold uppercase tracking-[0.16em] text-orange-800">Workspace</p>
+        <p className="mb-2 text-sm font-bold uppercase tracking-[0.16em] text-indigo-800">Workspace</p>
         <h1 className="text-4xl font-extrabold tracking-tight text-slate-950">Admin dashboard</h1>
         <p className="mt-3 text-gray-600">Manage courses, students, and export data</p>
       </header>

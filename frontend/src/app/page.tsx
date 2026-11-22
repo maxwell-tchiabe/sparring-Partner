@@ -70,16 +70,16 @@ export default function Home() {
     <Layout>
       <div className="min-h-screen overflow-hidden bg-transparent text-slate-950">
         <section className="relative isolate px-6 pb-24 pt-20 sm:pt-28 lg:pb-32">
-          <div className="pointer-events-none absolute left-1/2 top-16 -z-10 h-64 w-[min(90vw,56rem)] -translate-x-1/2 rounded-full bg-orange-100/70 blur-3xl" />
+          <div className="pointer-events-none absolute left-1/2 top-16 -z-10 h-64 w-[min(90vw,56rem)] -translate-x-1/2 rounded-full bg-indigo-100/70 blur-3xl" />
 
           <div className="mx-auto max-w-5xl text-center">
-            <div className="mx-auto mb-7 inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white/90 px-4 py-2 text-sm font-semibold text-orange-800 shadow-sm">
+            <div className="mx-auto mb-7 inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-white/90 px-4 py-2 text-sm font-semibold text-indigo-800 shadow-sm">
               <Sparkles className="h-4 w-4" aria-hidden="true" />
               A more personal way to practice
             </div>
             <h1 className="mx-auto max-w-4xl text-balance text-5xl font-extrabold tracking-tight text-slate-950 sm:text-6xl lg:text-7xl">
               Build real fluency,
-              <span className="block text-orange-700">one conversation at a time.</span>
+              <span className="block bg-gradient-to-r from-cyan-700 to-indigo-700 bg-clip-text text-transparent">one conversation at a time.</span>
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-pretty text-lg leading-8 text-slate-600 sm:text-xl">
               EvoChat listens, remembers what you are learning, and creates
@@ -89,7 +89,7 @@ export default function Home() {
               <button
                 type="button"
                 onClick={() => handleProtectedAction('/chat')}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-orange-700 px-7 py-3 font-bold text-white shadow-md shadow-orange-900/10 transition hover:-translate-y-0.5 hover:bg-orange-800"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-cyan-700 to-indigo-700 px-7 py-3 font-bold text-white shadow-md shadow-indigo-900/10 transition hover:-translate-y-0.5 hover:from-cyan-800 hover:to-indigo-800"
               >
                 Start for free
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -117,7 +117,7 @@ export default function Home() {
           <div className="mx-auto mt-16 max-w-3xl rounded-3xl border border-slate-200 bg-white p-5 shadow-[0_24px_70px_-35px_rgba(15,23,42,0.28)] sm:p-8">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-orange-100 text-orange-800">
+                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-800">
                   <BrainCircuit className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <div>
@@ -130,7 +130,7 @@ export default function Home() {
               </span>
             </div>
             <div className="space-y-4 py-6">
-              <div className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-orange-700 px-4 py-3 text-sm leading-6 text-white sm:max-w-[70%]">
+              <div className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-indigo-700 px-4 py-3 text-sm leading-6 text-white sm:max-w-[70%]">
                 I would like to order a coffee and something to eat.
               </div>
               <div className="max-w-[90%] rounded-2xl rounded-bl-md bg-slate-100 px-4 py-3 text-sm leading-6 text-slate-700 sm:max-w-[78%]">
@@ -139,7 +139,7 @@ export default function Home() {
               </div>
             </div>
             <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-500">
-              <MessageSquare className="h-4 w-4 text-orange-700" aria-hidden="true" />
+              <MessageSquare className="h-4 w-4 text-indigo-700" aria-hidden="true" />
               Your next message starts the practice
             </div>
           </div>
@@ -148,7 +148,7 @@ export default function Home() {
         <section className="px-6 py-20 sm:py-24">
           <div className="mx-auto max-w-7xl">
             <header className="mx-auto mb-14 max-w-2xl text-center">
-              <p className="text-sm font-bold uppercase tracking-[0.16em] text-orange-700">
+              <p className="text-sm font-bold uppercase tracking-[0.16em] text-indigo-700">
                 Connected learning
               </p>
               <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
@@ -186,8 +186,8 @@ export default function Home() {
                   />
                 </div>
                 <div className="order-first flex justify-center md:order-none">
-                  <div className="relative z-10 flex min-h-44 w-full max-w-sm flex-col items-center justify-center rounded-3xl border border-orange-200 bg-white p-7 text-center shadow-[0_18px_48px_-24px_rgba(234,106,26,0.32)]">
-                    <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-100 text-orange-800">
+                  <div className="relative z-10 flex min-h-44 w-full max-w-sm flex-col items-center justify-center rounded-3xl border border-indigo-200 bg-white p-7 text-center shadow-[0_18px_48px_-24px_rgba(99,102,241,0.28)]">
+                    <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-800">
                       <BrainCircuit className="h-6 w-6" aria-hidden="true" />
                     </div>
                     <h3 className="text-xl font-extrabold text-slate-950">EvoChat</h3>
@@ -216,7 +216,7 @@ export default function Home() {
         <section className="border-y border-slate-200 bg-white px-6 py-20 sm:py-24">
           <div className="mx-auto max-w-7xl">
             <header className="mx-auto mb-12 max-w-2xl text-center">
-              <p className="text-sm font-bold uppercase tracking-[0.16em] text-orange-700">
+              <p className="text-sm font-bold uppercase tracking-[0.16em] text-indigo-700">
                 Built around you
               </p>
               <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
@@ -230,7 +230,7 @@ export default function Home() {
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {capabilities.map(({ icon: Icon, title, description }) => (
                 <article key={title} className="surface-card p-6">
-                  <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-orange-100 text-orange-800">
+                  <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-800">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <h3 className="text-lg font-bold text-slate-950">{title}</h3>
@@ -244,7 +244,7 @@ export default function Home() {
         <section className="px-6 py-20 sm:py-24">
           <div className="mx-auto max-w-5xl">
             <header className="mx-auto mb-10 max-w-2xl text-center">
-              <p className="text-sm font-bold uppercase tracking-[0.16em] text-orange-700">
+              <p className="text-sm font-bold uppercase tracking-[0.16em] text-indigo-700">
                 Learners say
               </p>
               <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
@@ -254,7 +254,7 @@ export default function Home() {
             <div className="grid gap-5 md:grid-cols-2">
               {testimonials.map(({ quote, author, role }) => (
                 <article key={author} className="surface-card p-7 sm:p-8">
-                  <div className="mb-5 flex gap-1 text-orange-600" role="img" aria-label="5 out of 5 stars">
+                  <div className="mb-5 flex gap-1 text-indigo-600" role="img" aria-label="5 out of 5 stars">
                     {Array.from({ length: 5 }, (_, index) => (
                       <Star key={index} className="h-4 w-4 fill-current" aria-hidden="true" />
                     ))}
@@ -274,7 +274,7 @@ export default function Home() {
 
         <section className="px-6 pb-20 sm:pb-24">
           <div className="mx-auto max-w-5xl rounded-3xl bg-slate-900 px-6 py-14 text-center text-white shadow-xl shadow-slate-900/10 sm:px-12">
-            <Globe2 className="mx-auto h-8 w-8 text-orange-300" aria-hidden="true" />
+            <Globe2 className="mx-auto h-8 w-8 text-indigo-300" aria-hidden="true" />
             <h2 className="mx-auto mt-5 max-w-2xl text-3xl font-extrabold tracking-tight sm:text-4xl">
               Ready to make your next conversation count?
             </h2>
@@ -284,7 +284,7 @@ export default function Home() {
             <button
               type="button"
               onClick={() => handleProtectedAction('/chat')}
-              className="mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-orange-700 px-7 py-3 font-bold text-white transition hover:bg-orange-800"
+              className="mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-cyan-700 to-indigo-700 px-7 py-3 font-bold text-white transition hover:from-cyan-800 hover:to-indigo-800"
             >
               Start practicing
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -307,7 +307,7 @@ function IntegrationCard({
 }) {
   return (
     <article className="relative z-10 min-h-36 rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_30px_-20px_rgba(15,23,42,0.32)] transition hover:-translate-y-0.5 hover:shadow-md">
-      <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-orange-800">
+      <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-800">
         <Icon className="h-4 w-4" aria-hidden="true" />
       </div>
       <h3 className="font-bold text-slate-950">{title}</h3>

@@ -1,8 +1,9 @@
 :root {
   --evochat-bg: #f5f6f8;
   --evochat-panel: #ffffff;
-  --evochat-primary: #c2410c;
-  --evochat-primary-hover: #9a3412;
+  --evochat-primary: #4f46e5;
+  --evochat-primary-hover: #4338ca;
+  --evochat-cyan: #0891b2;
   --evochat-text: #111827;
   --evochat-muted: #4b5563;
   --evochat-border: #d7dce2;
@@ -19,8 +20,8 @@ body {
   color: var(--evochat-text);
   background-image:
     radial-gradient(rgb(148 163 184 / 42%) 1.25px, transparent 1.25px),
-    radial-gradient(ellipse at 18% 18%, rgb(234 106 26 / 8%), transparent 42%),
-    radial-gradient(ellipse at 82% 76%, rgb(234 106 26 / 6%), transparent 40%) !important;
+    radial-gradient(ellipse at 18% 18%, rgb(34 211 238 / 12%), transparent 42%),
+    radial-gradient(ellipse at 82% 76%, rgb(139 92 246 / 10%), transparent 40%) !important;
   background-size: 22px 22px, auto, auto;
   background-attachment: fixed;
 }
@@ -126,25 +127,25 @@ input[type="checkbox"] {
 #kc-login {
   color: #ffffff !important;
   font-weight: 700;
-  background: var(--evochat-primary) !important;
+  background: linear-gradient(100deg, var(--evochat-cyan), var(--evochat-primary)) !important;
   border: 0 !important;
   border-radius: 0.7rem !important;
-  box-shadow: 0 8px 20px rgb(154 52 18 / 18%);
+  box-shadow: 0 8px 20px rgb(79 70 229 / 20%);
 }
 
 .pf-v5-c-button.pf-m-primary:hover,
 #kc-login:hover {
-  background: var(--evochat-primary-hover) !important;
+  background: linear-gradient(100deg, #0e7490, var(--evochat-primary-hover)) !important;
 }
 
 a,
 .pf-v5-c-login__main a {
-  color: #9a3412;
+  color: #4338ca;
 }
 
 a:hover,
 .pf-v5-c-login__main a:hover {
-  color: #7c2d12;
+  color: #3730a3;
 }
 
 .pf-v5-c-login__main-footer-band,

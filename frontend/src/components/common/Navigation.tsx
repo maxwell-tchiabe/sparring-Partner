@@ -109,7 +109,7 @@ export function Navigation() {
         className={`fixed z-50 md:hidden m-4 p-2 rounded-lg ${
           isOpen
             ? 'right-4 border border-slate-200 bg-white text-slate-700'
-            : 'right-4 bg-orange-700 text-white'
+            : 'right-4 bg-indigo-700 text-white'
         } shadow-lg transition-all cursor-pointer`}
         aria-label="Toggle navigation"
       >
@@ -147,11 +147,11 @@ export function Navigation() {
 
                 const content = (
                   <>
-                    <item.icon className={cn('mr-3 h-5 w-5', isActive ? 'text-orange-700' : 'text-slate-500', isComingSoon && 'text-slate-600')} />
+                    <item.icon className={cn('mr-3 h-5 w-5', isActive ? 'text-indigo-700' : 'text-slate-500', isComingSoon && 'text-slate-600')} />
                     <span>{item.name}</span>
                     {isComingSoon && <ComingSoonBadge />}
                     {isActive && !isComingSoon && (
-                      <span className="ml-auto h-1.5 w-1.5 rounded-full bg-orange-600"></span>
+                      <span className="ml-auto h-1.5 w-1.5 rounded-full bg-indigo-600"></span>
                     )}
                   </>
                 );
@@ -169,7 +169,7 @@ export function Navigation() {
                         className={cn(
                           'flex items-center px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200',
                           isActive
-                            ? 'bg-orange-50 text-orange-800 border border-orange-200'
+                            ? 'bg-indigo-50 text-indigo-800 border border-indigo-200'
                             : 'text-slate-600 hover:text-slate-950 hover:bg-slate-100'
                         )}
                       >
@@ -186,9 +186,9 @@ export function Navigation() {
           <div className="px-2 py-2">
             <button
               onClick={handleNewChat}
-              className="w-full flex items-center px-4 py-2.5 text-sm font-semibold text-slate-700 hover:text-slate-950 bg-white hover:bg-orange-50 border border-slate-200 hover:border-orange-200 rounded-xl transition-all duration-200 cursor-pointer group"
+              className="w-full flex items-center px-4 py-2.5 text-sm font-semibold text-slate-700 hover:text-slate-950 bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-200 rounded-xl transition-all duration-200 cursor-pointer group"
             >
-              <Plus className="mr-3 h-5 w-5 text-orange-600 group-hover:rotate-90 transition-transform duration-300" />
+              <Plus className="mr-3 h-5 w-5 text-indigo-600 group-hover:rotate-90 transition-transform duration-300" />
               <span>New Session</span>
             </button>
           </div>
@@ -228,7 +228,7 @@ export function Navigation() {
                 <li className="border-t border-slate-100 mt-1 pt-1">
                   <button
                     onClick={handleLogout}
-                    className="w-full flex items-center px-4 py-3 text-orange-700 hover:bg-orange-50 rounded-xl transition-colors text-left cursor-pointer"
+                    className="w-full flex items-center px-4 py-3 text-indigo-700 hover:bg-indigo-50 rounded-xl transition-colors text-left cursor-pointer"
                   >
                     <LogOut className="w-4 h-4 mr-3" />
                     <span>Log out</span>
@@ -243,7 +243,7 @@ export function Navigation() {
               onClick={() => setProfileMenuOpen((prev) => !prev)}
               className="w-full flex items-center text-left rounded-xl hover:bg-slate-100 p-2 transition-colors cursor-pointer"
             >
-              <div className="flex-shrink-0 h-9 w-9 rounded-full bg-orange-100 text-orange-800 flex items-center justify-center font-bold text-sm">
+              <div className="flex-shrink-0 h-9 w-9 rounded-full bg-indigo-100 text-indigo-800 flex items-center justify-center font-bold text-sm">
                 {userInitials}
               </div>
               <div className="flex-1 min-w-0 ml-3">

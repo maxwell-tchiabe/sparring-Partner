@@ -18,7 +18,7 @@ export function ProgressCard({ title, current, total, icon, color }: ProgressCar
   
   return (
     <Card className="group relative overflow-hidden border border-slate-200 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-slate-900/5">
-      <div className="absolute inset-0 bg-gradient-to-br from-orange-50/60 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+      <div className="absolute inset-0 bg-gradient-to-br from-indigo-50/60 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
       
       <CardContent className="p-6 relative z-10">
         <div className="flex flex-row items-center justify-between mb-6">
@@ -30,7 +30,7 @@ export function ProgressCard({ title, current, total, icon, color }: ProgressCar
              </div>
           </div>
           <div className={cn(
-            "p-3 rounded-2xl border border-orange-200 bg-orange-50 text-orange-800 transition-transform duration-300 group-hover:scale-105",
+            "p-3 rounded-2xl border border-indigo-200 bg-indigo-50 text-indigo-800 transition-transform duration-300 group-hover:scale-105",
           )}>
             {icon}
           </div>
@@ -53,7 +53,7 @@ export function ProgressCard({ title, current, total, icon, color }: ProgressCar
           </div>
           <div className="flex justify-between items-center text-[10px] font-bold tracking-widest uppercase">
             <span className="text-slate-500">Progress</span>
-            <span className="text-slate-800 group-hover:text-orange-700 transition-colors">{progress}%</span>
+            <span className="text-slate-800 group-hover:text-indigo-700 transition-colors">{progress}%</span>
           </div>
         </div>
       </CardContent>

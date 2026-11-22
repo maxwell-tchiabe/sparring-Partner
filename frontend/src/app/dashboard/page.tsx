@@ -81,9 +81,9 @@ export default function DashboardPage() {
     <div className="min-h-screen bg-transparent px-4 py-10 sm:px-8">
     <div className="mx-auto max-w-7xl space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
     <header className="space-y-4 text-center">
-      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-orange-200">
-        <Sparkles className="w-3 h-3 text-orange-700" />
-        <span className="text-xs font-bold uppercase tracking-[0.16em] text-orange-800">Personal dashboard</span>
+      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-indigo-200">
+        <Sparkles className="w-3 h-3 text-indigo-700" />
+        <span className="text-xs font-bold uppercase tracking-[0.16em] text-indigo-800">Personal dashboard</span>
         </div>
         <div>
         <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-950">
@@ -98,7 +98,7 @@ export default function DashboardPage() {
       {/* Progress Cards Grid */}
       <section className="space-y-6">
         <div className="flex items-center gap-3">
-          <TrendingUp className="w-5 h-5 text-orange-700" />
+          <TrendingUp className="w-5 h-5 text-indigo-700" />
           <h2 className="text-sm font-bold uppercase tracking-[0.16em] text-slate-600">Vital stats</h2>
         </div>
         {stats && (
@@ -129,7 +129,7 @@ export default function DashboardPage() {
               current={stats.weeklyProgress.daysActive}
               total={stats.weeklyProgress.daysTotal}
               icon={<TrendingUp className="h-5 w-5" />}
-              color="bg-orange-500 shadow-orange-500/20"
+              color="bg-indigo-500 shadow-indigo-500/20"
             />
           </div>
         )}
@@ -139,7 +139,7 @@ export default function DashboardPage() {
       <section className="space-y-8">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Sparkles className="w-5 h-5 text-orange-700" />
+            <Sparkles className="w-5 h-5 text-indigo-700" />
               <h2 className="text-sm font-bold uppercase tracking-[0.16em] text-slate-600">AI training insights</h2>
           </div>
           <div className="h-px flex-1 bg-gradient-to-r from-slate-200 to-transparent ml-6" />
@@ -152,7 +152,7 @@ export default function DashboardPage() {
         {/* Badges */}
         <section className="space-y-8">
           <div className="flex items-center gap-3">
-            <Award className="text-orange-700 w-5 h-5" />
+            <Award className="text-indigo-700 w-5 h-5" />
             <h2 className="text-sm font-bold uppercase tracking-[0.16em] text-slate-600">Your achievements</h2>
           </div>
           <BadgeGrid badges={badges} />
@@ -161,7 +161,7 @@ export default function DashboardPage() {
         {/* Error History */}
         <section className="space-y-8">
           <div className="flex items-center gap-3">
-            <Book className="text-orange-700 w-5 h-5" />
+            <Book className="text-indigo-700 w-5 h-5" />
             <h2 className="text-sm font-bold uppercase tracking-[0.16em] text-slate-600">Learning focus</h2>
           </div>
           <ErrorHistory errors={errors} />

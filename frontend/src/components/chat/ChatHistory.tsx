@@ -120,7 +120,7 @@ export const ChatHistory = ({ onChatSelect }: { onChatSelect?: () => void }) => 
               onClick={() => !editingId && handleChatSelect(session.id)}
               className={`group flex items-center justify-between px-3 py-2.5 rounded-xl transition-all duration-150 cursor-pointer ${
                 isActive
-                  ? 'bg-orange-50 border border-orange-200 text-orange-950'
+                  ? 'bg-indigo-50 border border-indigo-200 text-indigo-950'
                   : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950 border border-transparent'
               }`}
             >
@@ -130,7 +130,7 @@ export const ChatHistory = ({ onChatSelect }: { onChatSelect?: () => void }) => 
                     type="text"
                     value={editTitle}
                     onChange={(e) => setEditTitle(e.target.value)}
-                    className="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 text-sm text-slate-900 focus:outline-none focus:border-orange-500"
+                    className="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 text-sm text-slate-900 focus:outline-none focus:border-indigo-500"
                     onClick={(e) => e.stopPropagation()}
                     autoFocus
                   />
@@ -153,7 +153,7 @@ export const ChatHistory = ({ onChatSelect }: { onChatSelect?: () => void }) => 
                 <>
                   <div className="min-w-0 flex-1">
                     <div className="text-sm font-medium truncate">{session.title}</div>
-                    <div className={`text-xs truncate mt-0.5 ${isActive ? 'text-orange-800' : 'text-slate-500'}`}>
+                    <div className={`text-xs truncate mt-0.5 ${isActive ? 'text-indigo-800' : 'text-slate-500'}`}>
                       {formatDate(session.created_at)}
                     </div>
                   </div>

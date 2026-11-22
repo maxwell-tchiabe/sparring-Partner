@@ -59,7 +59,7 @@ export function Header() {
             <button
               type="button"
               onClick={() => signOut()}
-              className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-orange-200 hover:bg-orange-50 hover:text-orange-800"
+              className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-800"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
               Sign out
@@ -67,7 +67,7 @@ export function Header() {
           ) : (
             <Link
               href="/login"
-              className="inline-flex items-center gap-2 rounded-full bg-orange-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-orange-800"
+              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-cyan-700 to-indigo-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:from-cyan-800 hover:to-indigo-800"
             >
               <LogIn className="h-4 w-4" aria-hidden="true" />
               Get started
@@ -96,7 +96,7 @@ export function Header() {
                 onClick={() => handleProtectedAction(path)}
                 className="flex items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold text-slate-700 hover:bg-slate-100"
               >
-                <Icon className="h-4 w-4 text-orange-600" aria-hidden="true" />
+                <Icon className="h-4 w-4 text-indigo-600" aria-hidden="true" />
                 {label}
               </button>
             ))}
@@ -109,14 +109,14 @@ export function Header() {
                 }}
                 className="flex items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold text-slate-700 hover:bg-slate-100"
               >
-                <LogOut className="h-4 w-4 text-orange-600" aria-hidden="true" />
+                <LogOut className="h-4 w-4 text-indigo-600" aria-hidden="true" />
                 Sign out
               </button>
             ) : (
               <Link
                 href="/login"
                 onClick={() => setMobileMenuOpen(false)}
-                className="mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-orange-700 px-4 py-3 text-sm font-bold text-white"
+                className="mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-700 to-indigo-700 px-4 py-3 text-sm font-bold text-white"
               >
                 <LogIn className="h-4 w-4" aria-hidden="true" />
                 Get started

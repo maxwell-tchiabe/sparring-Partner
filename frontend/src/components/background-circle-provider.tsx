@@ -147,34 +147,34 @@ export default { BackgroundCircleProvider }
 const COLOR_VARIANTS = {
     primary: {
         border: [
-            "border-orange-500/45",
-            "border-amber-400/40",
+            "border-indigo-500/45",
+            "border-cyan-400/40",
             "border-slate-400/30",
         ],
-        gradient: "from-orange-500/25",
+        gradient: "from-indigo-500/25",
     },
     secondary: {
         border: [
-            "border-amber-500/45",
-            "border-orange-400/40",
+            "border-cyan-500/45",
+            "border-indigo-400/40",
             "border-slate-400/30",
         ],
-        gradient: "from-amber-500/25",
+        gradient: "from-cyan-500/25",
     },
     senary: {
         border: [
-            "border-amber-500/40",
-            "border-orange-300/35",
+            "border-cyan-500/40",
+            "border-indigo-300/35",
             "border-slate-400/30",
         ],
-        gradient: "from-amber-400/25",
+        gradient: "from-cyan-400/25",
     }, // blue
     octonary: {
         border: [
-            "border-orange-500/45",
-            "border-amber-400/40",
+            "border-indigo-500/45",
+            "border-cyan-400/40",
             "border-slate-400/30",
         ],
-        gradient: "from-orange-500/25",
+        gradient: "from-indigo-500/25",
     },
 } as const;

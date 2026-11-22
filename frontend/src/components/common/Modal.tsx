@@ -43,13 +43,13 @@ export const Modal: React.FC<ModalProps> = ({
   const getIconColor = () => {
     switch (type) {
       case 'warning':
-        return 'text-orange-700';
+        return 'text-indigo-700';
       case 'error':
         return 'text-red-600';
       case 'success':
         return 'text-green-600';
       default:
-        return 'text-orange-700';
+        return 'text-indigo-700';
     }
   };
 

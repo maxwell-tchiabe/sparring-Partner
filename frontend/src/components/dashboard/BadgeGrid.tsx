@@ -37,15 +37,15 @@ function BadgeCard({ badge }: { badge: Badge }) {
 
   return (
     <Card className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md">
-      <div className="absolute inset-0 bg-gradient-to-br from-orange-50/70 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+      <div className="absolute inset-0 bg-gradient-to-br from-indigo-50/70 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
       
       <CardContent className="p-0 relative z-10">
-        <div className="h-36 flex items-center justify-center bg-gradient-to-br from-orange-50 to-slate-100 relative overflow-hidden">
+        <div className="h-36 flex items-center justify-center bg-gradient-to-br from-indigo-50 to-slate-100 relative overflow-hidden">
           <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm transition-transform duration-300 group-hover:scale-105">
-            <IconComponent className="w-10 h-10 text-orange-700" />
+            <IconComponent className="w-10 h-10 text-indigo-700" />
           </div>
           {/* Decorative particles for premium feel */}
-          <div className="absolute top-4 right-4 w-2 h-2 rounded-full bg-orange-300" />
+          <div className="absolute top-4 right-4 w-2 h-2 rounded-full bg-indigo-300" />
           <div className="absolute bottom-6 left-8 w-1 h-1 rounded-full bg-slate-300" />
         </div>
         
@@ -55,7 +55,7 @@ function BadgeCard({ badge }: { badge: Badge }) {
           
           <div className="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between">
             <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Achieved</span>
-            <span className="text-xs font-bold text-orange-800">{formatDate(badge.earnedAt)}</span>
+            <span className="text-xs font-bold text-indigo-800">{formatDate(badge.earnedAt)}</span>
           </div>
         </div>
       </CardContent>

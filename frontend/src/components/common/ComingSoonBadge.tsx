@@ -15,11 +15,11 @@ export function ComingSoonBadge({ className, text = 'SOON', showDot = false }: C
   return (
     <span 
       className={cn(
-        "ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold tracking-wider bg-orange-50 text-orange-800 border border-orange-200 leading-none select-none shrink-0 gap-1",
+        "ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold tracking-wider bg-indigo-50 text-indigo-800 border border-indigo-200 leading-none select-none shrink-0 gap-1",
         className
       )}
     >
-      {showDot && <span className="w-1.5 h-1.5 rounded-full bg-orange-600" />}
+      {showDot && <span className="w-1.5 h-1.5 rounded-full bg-indigo-600" />}
       {text}
     </span>
   );

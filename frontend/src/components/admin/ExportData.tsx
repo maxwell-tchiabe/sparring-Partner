@@ -90,7 +90,7 @@ function ExportCard({ title, description, icon, onExport, isLoading }: ExportCar
   return (
     <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-4">
       <div className="flex items-center mb-3">
-        <div className="mr-3 rounded-xl bg-orange-50 p-2 text-orange-700">
+        <div className="mr-3 rounded-xl bg-indigo-50 p-2 text-indigo-700">
           {icon}
         </div>
         <h3 className="font-bold text-slate-900">{title}</h3>

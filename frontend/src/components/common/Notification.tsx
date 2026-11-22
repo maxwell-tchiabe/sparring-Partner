@@ -38,7 +38,7 @@ export const Notification: React.FC<NotificationProps> = ({
       case 'error':
         return <AlertCircle className="h-5 w-5 text-red-700" />;
       case 'warning':
-        return <AlertTriangle className="h-5 w-5 text-amber-700" />;
+        return <AlertTriangle className="h-5 w-5 text-yellow-700" />;
       case 'info':
         return <Info className="h-5 w-5 text-blue-700" />;
     }

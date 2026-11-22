@@ -12,8 +12,8 @@ export function MessageList({ messages, isLoading }: MessageListProps) {
   if (messages.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center h-full text-slate-500 select-none">
-        <div className="w-16 h-16 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center mb-5">
-          <BrainCircuit className="h-8 w-8 text-orange-700" />
+        <div className="w-16 h-16 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center mb-5">
+          <BrainCircuit className="h-8 w-8 text-indigo-700" />
         </div>
         <p className="text-base font-semibold text-slate-800">Start a conversation</p>
         <p className="text-sm text-slate-500 mt-1">Ask a question or upload content to begin</p>
@@ -32,14 +32,14 @@ export function MessageList({ messages, isLoading }: MessageListProps) {
         <div className="flex justify-start">
           <div className="flex items-end gap-3 max-w-[80%]">
             {/* Bot avatar */}
-            <div className="flex-shrink-0 w-8 h-8 rounded-full bg-orange-700 flex items-center justify-center shadow-sm">
+            <div className="flex-shrink-0 w-8 h-8 rounded-full bg-indigo-700 flex items-center justify-center shadow-sm">
               <BrainCircuit className="w-4 h-4 text-white" />
             </div>
             <div className="bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-5 py-4 shadow-sm">
               <div className="flex space-x-1.5 items-center h-4">
-                <div className="w-2 h-2 bg-orange-600/70 rounded-full animate-bounce"></div>
-                <div className="w-2 h-2 bg-orange-600/70 rounded-full animate-bounce [animation-delay:0.2s]"></div>
-                <div className="w-2 h-2 bg-orange-600/70 rounded-full animate-bounce [animation-delay:0.4s]"></div>
+                <div className="w-2 h-2 bg-indigo-600/70 rounded-full animate-bounce"></div>
+                <div className="w-2 h-2 bg-indigo-600/70 rounded-full animate-bounce [animation-delay:0.2s]"></div>
+                <div className="w-2 h-2 bg-indigo-600/70 rounded-full animate-bounce [animation-delay:0.4s]"></div>
               </div>
             </div>
           </div>
@@ -62,7 +62,7 @@ function MessageItem({ message }: { message: Message }) {
               <User className="w-3.5 h-3.5 md:w-4 md:h-4 text-slate-600" />
             </div>
           ) : (
-            <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-orange-700 flex items-center justify-center">
+            <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-indigo-700 flex items-center justify-center">
               <BrainCircuit className="w-3.5 h-3.5 md:w-4 md:h-4 text-white" />
             </div>
           )}
@@ -73,7 +73,7 @@ function MessageItem({ message }: { message: Message }) {
           <div
             className={
               isUser
-                ? 'bg-orange-700 text-white rounded-2xl rounded-tr-sm px-3.5 py-2.5 md:px-4 md:py-3 shadow-sm'
+                ? 'bg-indigo-700 text-white rounded-2xl rounded-tr-sm px-3.5 py-2.5 md:px-4 md:py-3 shadow-sm'
                 : 'bg-white border border-slate-200 text-slate-800 rounded-2xl rounded-tl-sm px-3.5 py-2.5 md:px-4 md:py-3 shadow-sm'
             }
           >
@@ -134,10 +134,10 @@ function AudioPlayer({ audioData, audioFile, isUser }: { audioData?: string; aud
 
   return (
     <div className="w-full min-w-[200px] sm:min-w-[280px]">
-      <div className={`flex items-center gap-3 p-2 rounded-xl ${isUser ? 'bg-orange-50' : 'bg-slate-50'} border border-slate-200`}>
-        <div className={`flex-shrink-0 p-2 rounded-lg ${isUser ? 'bg-orange-100 border border-orange-200' : 'bg-white border border-slate-200'} shadow-sm`}>
+      <div className={`flex items-center gap-3 p-2 rounded-xl ${isUser ? 'bg-indigo-50' : 'bg-slate-50'} border border-slate-200`}>
+        <div className={`flex-shrink-0 p-2 rounded-lg ${isUser ? 'bg-indigo-100 border border-indigo-200' : 'bg-white border border-slate-200'} shadow-sm`}>
           <div className="relative">
-            <Mic className={`h-4 w-4 ${isUser ? 'text-orange-800' : 'text-slate-600'}`} />
+            <Mic className={`h-4 w-4 ${isUser ? 'text-indigo-800' : 'text-slate-600'}`} />
             <div className={`absolute -top-1 -right-1 h-2 w-2 rounded-full ${isUser ? 'bg-indigo-400' : 'bg-cyan-400'} animate-pulse`}></div>
           </div>
         </div>
@@ -200,7 +200,7 @@ function renderMessageContent(message: Message, isUser: boolean) {
   const subtleText = isUser ? 'text-white/90' : 'text-slate-600';
   const linkClass = isUser
     ? 'text-white underline-offset-2 hover:underline'
-    : 'text-orange-800 hover:underline';
+    : 'text-indigo-800 hover:underline';
 
   switch (message.content.type) {
     case 'conversation':
@@ -251,8 +251,8 @@ function renderMessageContent(message: Message, isUser: boolean) {
     case 'pdf':
       return (
         <div className="flex flex-col">
-          <div className={`flex items-center gap-3 p-3 rounded-xl ${isUser ? 'bg-orange-800' : 'bg-slate-100'} border border-slate-200`}>
-            <div className={`p-2 rounded-lg ${isUser ? 'bg-orange-700' : 'bg-white border border-slate-200'}`}>
+          <div className={`flex items-center gap-3 p-3 rounded-xl ${isUser ? 'bg-indigo-800' : 'bg-slate-100'} border border-slate-200`}>
+            <div className={`p-2 rounded-lg ${isUser ? 'bg-indigo-700' : 'bg-white border border-slate-200'}`}>
               <FileText className={`h-5 w-5 ${isUser ? 'text-white' : 'text-slate-600'}`} />
             </div>
             <a

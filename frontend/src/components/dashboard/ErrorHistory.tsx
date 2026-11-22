@@ -14,8 +14,8 @@ export function ErrorHistory({ errors }: ErrorHistoryProps) {
   if (errors.length === 0) {
     return (
       <div className="p-12 text-center bg-white rounded-3xl border border-dashed border-slate-300">
-        <div className="p-4 rounded-full bg-orange-50 w-fit mx-auto mb-4">
-          <History className="w-8 h-8 text-orange-700/70" />
+        <div className="p-4 rounded-full bg-indigo-50 w-fit mx-auto mb-4">
+          <History className="w-8 h-8 text-indigo-700/70" />
         </div>
         <p className="text-slate-600 font-medium leading-relaxed max-w-xs mx-auto">
           No errors recorded yet. Your progress is looking great!
@@ -36,12 +36,12 @@ export function ErrorHistory({ errors }: ErrorHistoryProps) {
 function ErrorItem({ error }: { error: LearningError }) {
   return (
     <Card className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:shadow-md">
-      <div className="absolute inset-0 bg-gradient-to-br from-orange-50/50 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+      <div className="absolute inset-0 bg-gradient-to-br from-indigo-50/50 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
       
       <CardContent className="p-8 relative z-10">
         <div className="flex flex-col gap-6">
           <div className="flex items-center justify-between">
-            <span className="px-3 py-1 rounded-full bg-orange-50 text-orange-800 text-xs font-bold uppercase tracking-wider border border-orange-200">
+            <span className="px-3 py-1 rounded-full bg-indigo-50 text-indigo-800 text-xs font-bold uppercase tracking-wider border border-indigo-200">
               {error.category}
             </span>
             <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
@@ -56,7 +56,7 @@ function ErrorItem({ error }: { error: LearningError }) {
             </div>
             
             <div className="p-2 rounded-full bg-white border border-slate-200 transition-transform duration-300 group-hover:scale-105">
-               <ArrowRight className="w-4 h-4 text-orange-700" />
+               <ArrowRight className="w-4 h-4 text-indigo-700" />
             </div>
 
             <div className="p-5 rounded-2xl bg-emerald-50 border border-emerald-200 relative">

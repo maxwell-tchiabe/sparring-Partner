@@ -18,8 +18,8 @@ export function AIInsights({ insights }: AIInsightsProps) {
   if (insights.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center p-12 bg-white rounded-3xl border border-dashed border-slate-300">
-        <div className="p-4 rounded-full bg-orange-50 mb-4">
-          <Sparkles className="h-8 w-8 text-orange-600/70 animate-pulse" />
+        <div className="p-4 rounded-full bg-indigo-50 mb-4">
+          <Sparkles className="h-8 w-8 text-indigo-600/70 animate-pulse" />
         </div>
         <p className="text-slate-600 font-medium text-center max-w-xs leading-relaxed">
           Continue practicing to receive personalized insights from our AI.
@@ -43,9 +43,9 @@ function InsightItem({ insight }: { insight: Insight }) {
       case 'improvement':
         return <TrendingUp className="h-5 w-5 text-emerald-400" />;
       case 'suggestion':
-        return <Lightbulb className="h-5 w-5 text-orange-700" />;
+        return <Lightbulb className="h-5 w-5 text-indigo-700" />;
       case 'warning':
-        return <AlertTriangle className="h-5 w-5 text-amber-700" />;
+        return <AlertTriangle className="h-5 w-5 text-yellow-700" />;
     }
   };
 
@@ -65,9 +65,9 @@ function InsightItem({ insight }: { insight: Insight }) {
         };
       case 'warning':
         return {
-          glow: 'group-hover:shadow-amber-500/10',
-          iconBg: 'bg-amber-500/10 border-amber-500/20',
-          label: 'text-amber-500/80'
+          glow: 'group-hover:shadow-yellow-500/10',
+          iconBg: 'bg-yellow-500/10 border-yellow-500/20',
+          label: 'text-yellow-700'
         };
     }
   };
@@ -79,7 +79,7 @@ function InsightItem({ insight }: { insight: Insight }) {
       "p-6 rounded-2xl border border-slate-200 transition-all duration-300 group bg-white relative hover:-translate-y-0.5 shadow-sm hover:shadow-md",
       colors.glow
     )}>
-      <div className="absolute inset-0 bg-gradient-to-br from-orange-50/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-2xl" />
+      <div className="absolute inset-0 bg-gradient-to-br from-indigo-50/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-2xl" />
       
       <div className="flex flex-col gap-6 relative z-10">
         <div className="flex items-center gap-4">

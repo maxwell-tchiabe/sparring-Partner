@@ -7,13 +7,13 @@ body,
   --pf-t--global--background--color--tertiary--default: #ffffff;
   --pf-t--global--background--color--floating--default: #ffffff;
   --pf-t--global--background--color--control--default: #ffffff;
-  --pf-t--global--color--brand--default: #c2410c;
-  --pf-t--global--color--brand--hover: #9a3412;
-  --pf-t--global--color--brand--clicked: #7c2d12;
+  --pf-t--global--color--brand--default: #4f46e5;
+  --pf-t--global--color--brand--hover: #4338ca;
+  --pf-t--global--color--brand--clicked: #3730a3;
   --pf-t--global--text--color--regular: #111827;
   --pf-t--global--text--color--subtle: #4b5563;
-  --pf-t--global--text--color--link--default: #9a3412;
-  --pf-t--global--text--color--link--hover: #7c2d12;
+  --pf-t--global--text--color--link--default: #4338ca;
+  --pf-t--global--text--color--link--hover: #3730a3;
 }
 
 html,
@@ -50,31 +50,33 @@ body,
 
 .pf-v6-c-form-control:focus-within,
 .pf-v6-c-form-control:focus {
-  border-color: #c2410c;
-  box-shadow: 0 0 0 1px #c2410c;
+  border-color: #6366f1;
+  box-shadow: 0 0 0 1px #6366f1;
 }
 
 .pf-v6-c-button.pf-m-primary {
   color: #ffffff;
-  background-color: #c2410c;
-  border-color: #c2410c;
+  background-color: #4f46e5;
+  background-image: linear-gradient(100deg, #0891b2, #4f46e5);
+  border-color: #4f46e5;
   border-radius: 0.7rem;
 }
 
 .pf-v6-c-button.pf-m-primary:hover {
-  background-color: #9a3412;
-  border-color: #9a3412;
+  background-color: #4338ca;
+  background-image: linear-gradient(100deg, #0e7490, #4338ca);
+  border-color: #4338ca;
 }
 
 a {
-  color: #9a3412;
+  color: #4338ca;
 }
 
 a:hover {
-  color: #7c2d12;
+  color: #3730a3;
 }
 
 :focus-visible {
-  outline: 3px solid rgb(194 65 12 / 50%);
+  outline: 3px solid rgb(99 102 241 / 55%);
   outline-offset: 3px;
 }

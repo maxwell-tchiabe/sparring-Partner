@@ -26,7 +26,7 @@ export function Footer() {
               <li key={href}>
                 <Link
                   href={href}
-                  className="text-sm font-medium text-slate-600 underline-offset-4 transition hover:text-orange-700 hover:underline"
+                  className="text-sm font-medium text-slate-600 underline-offset-4 transition hover:text-indigo-700 hover:underline"
                 >
                   {label}
                 </Link>

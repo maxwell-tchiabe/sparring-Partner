@@ -88,7 +88,7 @@ export function AIVoiceInput({
             'group w-16 h-16 cursor-pointer rounded-xl flex items-center justify-center transition-colors',
             active
               ? 'bg-rose-50 hover:bg-rose-100 border border-rose-200'
-              : 'bg-white hover:bg-orange-50 border border-slate-200'
+              : 'bg-white hover:bg-indigo-50 border border-slate-200'
           )}
           type="button"
           onClick={active ? handleStop : handleStart}
@@ -96,13 +96,13 @@ export function AIVoiceInput({
         >
           {status === 'connecting' ? (
             <div
-              className="w-6 h-6 rounded-sm animate-spin bg-orange-700 cursor-pointer pointer-events-auto"
+              className="w-6 h-6 rounded-sm animate-spin bg-indigo-700 cursor-pointer pointer-events-auto"
               style={{ animationDuration: '3s' }}
             />
           ) : active ? (
             <Square className="w-6 h-6 text-red-500" />
           ) : (
-            <Mic className="w-6 h-6 text-orange-800" />
+            <Mic className="w-6 h-6 text-indigo-800" />
           )}
         </button>
 

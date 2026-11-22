@@ -16,67 +16,67 @@ interface BackgroundCirclesProps {
 const COLOR_VARIANTS = {
     primary: {
         border: [
-            "border-orange-500/45",
-            "border-amber-400/40",
+            "border-indigo-500/45",
+            "border-cyan-400/40",
             "border-slate-400/30",
         ],
-        gradient: "from-orange-500/25",
+        gradient: "from-indigo-500/25",
     },
     secondary: {
         border: [
-            "border-amber-500/45",
-            "border-orange-400/40",
+            "border-cyan-500/45",
+            "border-indigo-400/40",
             "border-slate-400/30",
         ],
-        gradient: "from-amber-500/25",
+        gradient: "from-cyan-500/25",
     },
     tertiary: {
         border: [
-            "border-orange-500/50",
-            "border-amber-400/40",
+            "border-indigo-500/50",
+            "border-cyan-400/40",
             "border-slate-400/30",
         ],
-        gradient: "from-orange-500/30",
+        gradient: "from-indigo-500/30",
     },
     quaternary: {
         border: [
             "border-rose-400/40",
-            "border-orange-300/40",
+            "border-indigo-300/40",
             "border-slate-400/30",
         ],
         gradient: "from-rose-400/25",
     },
     quinary: {
         border: [
-            "border-orange-600/40",
+            "border-indigo-600/40",
             "border-rose-400/30",
             "border-slate-400/30",
         ],
-        gradient: "from-orange-500/25",
+        gradient: "from-indigo-500/25",
     }, // red
     senary: {
         border: [
-            "border-amber-500/40",
-            "border-orange-300/35",
+            "border-cyan-500/40",
+            "border-indigo-300/35",
             "border-slate-400/30",
         ],
-        gradient: "from-amber-400/25",
+        gradient: "from-cyan-400/25",
     }, // blue
     septenary: {
         border: [
             "border-slate-400/40",
-            "border-orange-300/35",
+            "border-indigo-300/35",
             "border-slate-300/30",
         ],
         gradient: "from-slate-400/20",
     },
     octonary: {
         border: [
-            "border-orange-500/45",
-            "border-amber-400/40",
+            "border-indigo-500/45",
+            "border-cyan-400/40",
             "border-slate-400/30",
         ],
-        gradient: "from-orange-500/25",
+        gradient: "from-indigo-500/25",
     },
 } as const;
 
@@ -315,7 +315,7 @@ export function DemoCircles() {
             <div className="absolute top-12 right-12">
                 <button
                     type="button"
-                    className="bg-orange-700 text-white px-4 py-2 rounded-full z-10 text-sm font-semibold shadow-sm"
+                    className="bg-indigo-700 text-white px-4 py-2 rounded-full z-10 text-sm font-semibold shadow-sm"
                     onClick={() => {
                         setCurrentVariant(getNextVariant());
                     }}

@@ -26,8 +26,8 @@ export function CourseManagement({ courses }: CourseManagementProps) {
       {courses.length === 0 ? (
         <Card variant="outline">
           <CardContent className="flex flex-col items-center justify-center py-12">
-            <div className="mb-4 rounded-2xl bg-orange-50 p-4">
-              <FileText className="h-8 w-8 text-orange-700" />
+            <div className="mb-4 rounded-2xl bg-indigo-50 p-4">
+              <FileText className="h-8 w-8 text-indigo-700" />
             </div>
             <h3 className="mb-2 text-lg font-bold text-slate-950">No Courses Yet</h3>
             <p className="mb-6 max-w-md text-center text-slate-600">
@@ -114,7 +114,7 @@ function CourseDetail({ course, onClose }: { course: Course; onClose: () => void
             <button
               className={`py-2 px-1 border-b-2 font-medium text-sm ${
                 activeTab === 'students'
-                  ? 'border-orange-700 text-orange-800'
+                  ? 'border-indigo-700 text-indigo-800'
                     : 'border-transparent text-slate-600 hover:text-slate-950'
               }`}
               onClick={() => setActiveTab('students')}
@@ -124,7 +124,7 @@ function CourseDetail({ course, onClose }: { course: Course; onClose: () => void
             <button
               className={`py-2 px-1 border-b-2 font-medium text-sm ${
                 activeTab === 'assignments'
-                  ? 'border-orange-700 text-orange-800'
+                  ? 'border-indigo-700 text-indigo-800'
                     : 'border-transparent text-slate-600 hover:text-slate-950'
               }`}
               onClick={() => setActiveTab('assignments')}
