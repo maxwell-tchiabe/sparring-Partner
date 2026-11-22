@@ -1,10 +1,11 @@
 :root {
-  --evochat-bg: #05050a;
-  --evochat-panel: rgba(15, 23, 42, 0.94);
-  --evochat-cyan: #22d3ee;
-  --evochat-indigo: #6366f1;
-  --evochat-text: #f8fafc;
-  --evochat-muted: #94a3b8;
+  --evochat-bg: #f5f6f8;
+  --evochat-panel: #ffffff;
+  --evochat-primary: #c2410c;
+  --evochat-primary-hover: #9a3412;
+  --evochat-text: #111827;
+  --evochat-muted: #4b5563;
+  --evochat-border: #d7dce2;
 }
 
 html,
@@ -17,17 +18,52 @@ body,
 body {
   color: var(--evochat-text);
   background-image:
-    radial-gradient(ellipse at 18% 18%, rgb(34 211 238 / 14%), transparent 42%),
-    radial-gradient(ellipse at 82% 76%, rgb(99 102 241 / 18%), transparent 40%) !important;
+    radial-gradient(rgb(148 163 184 / 42%) 1.25px, transparent 1.25px),
+    radial-gradient(ellipse at 18% 18%, rgb(234 106 26 / 8%), transparent 42%),
+    radial-gradient(ellipse at 82% 76%, rgb(234 106 26 / 6%), transparent 40%) !important;
+  background-size: 22px 22px, auto, auto;
+  background-attachment: fixed;
+}
+
+.pf-v5-c-login {
+  background-image: none !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+.pf-v5-c-login__container {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: min(100%, 34rem);
+  margin: 0 auto;
+  padding: 2rem 2.25rem 2.25rem;
+  background: var(--evochat-panel);
+  border: 1px solid rgb(15 23 42 / 9%);
+  border-radius: 1.25rem;
+  box-shadow: 0 24px 70px -35px rgb(15 23 42 / 28%);
+}
+
+.pf-v5-c-login__header {
+  order: -1;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin: 0 0 1.25rem;
+  padding: 0;
 }
 
 .pf-v5-c-login__main {
   color: var(--evochat-text);
-  background: var(--evochat-panel);
-  border: 1px solid rgb(255 255 255 / 10%);
-  border-radius: 1.25rem;
-  box-shadow: 0 24px 80px rgb(0 0 0 / 45%), 0 0 44px rgb(34 211 238 / 8%);
-  backdrop-filter: blur(18px);
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .pf-v5-c-login__main-header,
@@ -47,9 +83,9 @@ body {
 .pf-v5-c-brand,
 #kc-header-wrapper {
   display: block;
-  width: 180px;
-  height: 110px;
-  margin: 0 auto 1rem;
+  width: 96px;
+  height: 96px;
+  margin: 0 auto;
   overflow: hidden;
   color: transparent;
   font-size: 0;
@@ -57,42 +93,58 @@ body {
   background: url("../img/evochat_logo.png") center / contain no-repeat;
 }
 
+.pf-v5-c-form__label,
+.pf-v5-c-check__label,
+.pf-v5-c-login__main .pf-v5-c-form__label-text {
+  color: var(--evochat-text);
+  font-weight: 600;
+}
+
 .pf-v5-c-form-control,
 input[type="text"],
 input[type="password"],
 input[type="email"] {
   color: var(--evochat-text) !important;
-  background-color: rgb(255 255 255 / 5%) !important;
-  border-color: rgb(255 255 255 / 14%) !important;
-  border-radius: 0.65rem !important;
+  background-color: #ffffff !important;
+  border-color: var(--evochat-border) !important;
+  border-radius: 0.7rem !important;
 }
 
 .pf-v5-c-form-control:focus,
 input[type="text"]:focus,
 input[type="password"]:focus,
 input[type="email"]:focus {
-  border-color: var(--evochat-cyan) !important;
-  box-shadow: 0 0 0 1px var(--evochat-cyan) !important;
+  border-color: var(--evochat-primary) !important;
+  box-shadow: 0 0 0 1px var(--evochat-primary) !important;
+}
+
+input[type="checkbox"] {
+  accent-color: var(--evochat-primary);
 }
 
 .pf-v5-c-button.pf-m-primary,
 #kc-login {
-  color: #fff !important;
+  color: #ffffff !important;
   font-weight: 700;
-  background: linear-gradient(100deg, #0891b2, var(--evochat-indigo)) !important;
+  background: var(--evochat-primary) !important;
   border: 0 !important;
   border-radius: 0.7rem !important;
-  box-shadow: 0 8px 24px rgb(34 211 238 / 18%);
+  box-shadow: 0 8px 20px rgb(154 52 18 / 18%);
 }
 
 .pf-v5-c-button.pf-m-primary:hover,
 #kc-login:hover {
-  filter: brightness(1.12);
+  background: var(--evochat-primary-hover) !important;
 }
 
 a,
 .pf-v5-c-login__main a {
-  color: var(--evochat-cyan);
+  color: #9a3412;
+}
+
+a:hover,
+.pf-v5-c-login__main a:hover {
+  color: #7c2d12;
 }
 
 .pf-v5-c-login__main-footer-band,
@@ -101,13 +153,20 @@ a,
   color: var(--evochat-muted);
 }
 
+.pf-v5-c-alert,
+.pf-v5-c-form__helper-text.pf-m-error {
+  color: #b42318;
+}
+
 @media (max-width: 767px) {
-  .pf-v5-c-login__main {
+  .pf-v5-c-login__container {
+    padding: 1.5rem 1.25rem 1.75rem;
     border-radius: 1rem;
   }
 
   .pf-v5-c-brand,
   #kc-header-wrapper {
-    height: 90px;
+    width: 80px;
+    height: 80px;
   }
 }

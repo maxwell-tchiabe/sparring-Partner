@@ -1,28 +1,80 @@
 :root,
-body {
-  --pf-t--global--color--brand--default: #22d3ee;
-  --pf-t--global--color--brand--hover: #67e8f9;
-  --pf-t--global--color--brand--clicked: #0891b2;
-  --pf-t--global--text--color--link--default: #22d3ee;
-  --pf-t--global--text--color--link--hover: #67e8f9;
+body,
+.pf-v6-theme-dark {
+  color-scheme: light;
+  --pf-t--global--background--color--primary--default: #f5f6f8;
+  --pf-t--global--background--color--secondary--default: #ffffff;
+  --pf-t--global--background--color--tertiary--default: #ffffff;
+  --pf-t--global--background--color--floating--default: #ffffff;
+  --pf-t--global--background--color--control--default: #ffffff;
+  --pf-t--global--color--brand--default: #c2410c;
+  --pf-t--global--color--brand--hover: #9a3412;
+  --pf-t--global--color--brand--clicked: #7c2d12;
+  --pf-t--global--text--color--regular: #111827;
+  --pf-t--global--text--color--subtle: #4b5563;
+  --pf-t--global--text--color--link--default: #9a3412;
+  --pf-t--global--text--color--link--hover: #7c2d12;
 }
 
+html,
+body,
 .pf-v6-theme-dark {
-  --pf-t--global--background--color--primary--default: #05050a;
-  --pf-t--global--background--color--secondary--default: #0f172a;
-  --pf-t--global--background--color--tertiary--default: #0b1120;
-  --pf-t--global--background--color--floating--default: #0f172a;
-  --pf-t--global--background--color--control--default: #111827;
-  --pf-t--global--color--brand--default: #22d3ee;
-  --pf-t--global--color--brand--hover: #67e8f9;
-  --pf-t--global--color--brand--clicked: #0891b2;
-  --pf-t--global--text--color--regular: #f8fafc;
-  --pf-t--global--text--color--link--default: #22d3ee;
-  --pf-t--global--text--color--link--hover: #67e8f9;
+  min-height: 100%;
+  color: #111827;
+  background-color: #f5f6f8;
+  background-image: radial-gradient(rgb(148 163 184 / 42%) 1.25px, transparent 1.25px);
+  background-size: 22px 22px;
+  background-attachment: fixed;
 }
 
-.pf-v6-theme-dark {
-  background-image:
-    radial-gradient(ellipse at 18% 18%, rgb(34 211 238 / 10%), transparent 42%),
-    radial-gradient(ellipse at 82% 76%, rgb(99 102 241 / 14%), transparent 40%);
+.pf-v6-c-page,
+.pf-v6-c-page__main,
+.pf-v6-c-page__main-section {
+  background-color: transparent;
+}
+
+.pf-v6-c-card,
+.pf-v6-c-modal-box {
+  border: 1px solid rgb(15 23 42 / 9%);
+  border-radius: 1rem;
+  box-shadow: 0 10px 32px rgb(15 23 42 / 6%);
+}
+
+.pf-v6-c-form-control,
+.pf-v6-c-form-control input {
+  color: #111827;
+  background-color: #ffffff;
+  border-color: #d7dce2;
+  border-radius: 0.7rem;
+}
+
+.pf-v6-c-form-control:focus-within,
+.pf-v6-c-form-control:focus {
+  border-color: #c2410c;
+  box-shadow: 0 0 0 1px #c2410c;
+}
+
+.pf-v6-c-button.pf-m-primary {
+  color: #ffffff;
+  background-color: #c2410c;
+  border-color: #c2410c;
+  border-radius: 0.7rem;
+}
+
+.pf-v6-c-button.pf-m-primary:hover {
+  background-color: #9a3412;
+  border-color: #9a3412;
+}
+
+a {
+  color: #9a3412;
+}
+
+a:hover {
+  color: #7c2d12;
+}
+
+:focus-visible {
+  outline: 3px solid rgb(194 65 12 / 50%);
+  outline-offset: 3px;
 }
