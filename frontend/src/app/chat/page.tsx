@@ -3,16 +3,16 @@ import { ChatInterface } from '@/components/chat/ChatInterface';
 
 export default function ChatPage() {
   return (
-    <div className="flex flex-col h-screen bg-[#05050A]">
-      <header className="bg-[#0A0A0F]/80 backdrop-blur-lg border-b border-white/5 py-3 px-6 flex items-center flex-shrink-0">
+    <div className="flex h-screen flex-col bg-[#F5F6F8]">
+      <header className="flex flex-shrink-0 items-center border-b border-slate-200 bg-white px-6 py-3">
         <img
           src="/evochat_logo.png"
           alt="EvoChat Logo"
-          className="h-8 w-8 mr-3 object-contain rounded-md shadow-[0_0_12px_-2px_rgba(6,182,212,0.5)]"
+          className="mr-3 h-8 w-8 rounded-md object-contain"
         />
-        <h1 className="text-lg font-bold text-white tracking-tight">EvoChat</h1>
-        <span className="ml-3 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-xs font-medium text-cyan-400">
-          <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
+        <h1 className="text-lg font-bold tracking-tight text-slate-950">EvoChat</h1>
+        <span className="ml-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>
           Online
         </span>
       </header>

@@ -108,9 +108,9 @@ export function Navigation() {
         onClick={() => setIsOpen(!isOpen)}
         className={`fixed z-50 md:hidden m-4 p-2 rounded-lg ${
           isOpen
-            ? 'right-4 bg-slate-800 border border-white/10'
-            : 'right-4 bg-gradient-to-br from-cyan-500 to-indigo-600'
-        } text-white shadow-lg transition-all cursor-pointer`}
+            ? 'right-4 border border-slate-200 bg-white text-slate-700'
+            : 'right-4 bg-orange-700 text-white'
+        } shadow-lg transition-all cursor-pointer`}
         aria-label="Toggle navigation"
       >
         {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -119,21 +119,21 @@ export function Navigation() {
       {/* Navigation sidebar */}
       <nav
         className={cn(
-          'fixed md:relative flex flex-col h-[100dvh] bg-[#0A0A0F] border-r border-white/5 text-white w-64 z-40 transition-transform duration-300 ease-in-out',
+          'fixed md:relative flex flex-col h-[100dvh] bg-white border-r border-slate-200 text-slate-900 w-64 z-40 transition-transform duration-300 ease-in-out',
           isMobile && !isOpen ? '-translate-x-full' : 'translate-x-0',
           isMobile && 'shadow-2xl'
         )}
       >
         {/* Logo area */}
-        <div className="flex-shrink-0 p-4 border-b border-white/5 flex items-center">
+        <div className="flex-shrink-0 p-4 border-b border-slate-200 flex items-center">
           <div className="relative">
             <img
               src="/evochat_logo.png"
               alt="EvoChat Logo"
-              className="h-8 w-8 mr-3 object-contain rounded-md shadow-[0_0_12px_-2px_rgba(6,182,212,0.5)]"
+              className="h-8 w-8 mr-3 object-contain rounded-md"
             />
           </div>
-          <h1 className="text-lg font-bold tracking-tight text-white">EvoChat</h1>
+          <h1 className="text-lg font-bold tracking-tight text-slate-950">EvoChat</h1>
         </div>
 
         <div className="flex flex-col flex-1 overflow-hidden">
@@ -147,11 +147,11 @@ export function Navigation() {
 
                 const content = (
                   <>
-                    <item.icon className={cn('mr-3 h-5 w-5', isActive ? 'text-cyan-400' : 'text-slate-500', isComingSoon && 'text-slate-700')} />
+                    <item.icon className={cn('mr-3 h-5 w-5', isActive ? 'text-orange-700' : 'text-slate-500', isComingSoon && 'text-slate-600')} />
                     <span>{item.name}</span>
                     {isComingSoon && <ComingSoonBadge />}
                     {isActive && !isComingSoon && (
-                      <span className="ml-auto h-1.5 w-1.5 rounded-full bg-cyan-400"></span>
+                      <span className="ml-auto h-1.5 w-1.5 rounded-full bg-orange-600"></span>
                     )}
                   </>
                 );
@@ -169,8 +169,8 @@ export function Navigation() {
                         className={cn(
                           'flex items-center px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200',
                           isActive
-                            ? 'bg-gradient-to-r from-indigo-600/30 to-cyan-600/10 text-cyan-400 border border-cyan-500/20'
-                            : 'text-slate-400 hover:text-slate-200 hover:bg-white/5'
+                            ? 'bg-orange-50 text-orange-800 border border-orange-200'
+                            : 'text-slate-600 hover:text-slate-950 hover:bg-slate-100'
                         )}
                       >
                         {content}
@@ -186,24 +186,24 @@ export function Navigation() {
           <div className="px-2 py-2">
             <button
               onClick={handleNewChat}
-              className="w-full flex items-center px-4 py-2.5 text-sm font-medium text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/5 hover:border-white/10 rounded-xl transition-all duration-200 cursor-pointer group"
+              className="w-full flex items-center px-4 py-2.5 text-sm font-semibold text-slate-700 hover:text-slate-950 bg-white hover:bg-orange-50 border border-slate-200 hover:border-orange-200 rounded-xl transition-all duration-200 cursor-pointer group"
             >
-              <Plus className="mr-3 h-5 w-5 text-cyan-500 group-hover:rotate-90 transition-transform duration-300" />
+              <Plus className="mr-3 h-5 w-5 text-orange-600 group-hover:rotate-90 transition-transform duration-300" />
               <span>New Session</span>
             </button>
           </div>
 
           {/* Chat history */}
-          <div className="flex-1 px-2 border-t border-white/5 overflow-hidden">
+          <div className="flex-1 px-2 border-t border-slate-200 overflow-hidden">
             <ChatHistory onChatSelect={() => isMobile && setIsOpen(false)} />
           </div>
         </div>
 
         {/* User Profile Section */}
-        <div ref={profileMenuRef} className="relative p-3 pb-8 md:pb-3 border-t border-white/5">
+        <div ref={profileMenuRef} className="relative p-3 pb-8 md:pb-3 border-t border-slate-200">
           {isProfileMenuOpen && (
-            <div className="absolute bottom-full mb-2 left-3 right-3 bg-[#0F111A] border border-white/10 rounded-2xl shadow-2xl overflow-hidden backdrop-blur-xl">
-              <ul className="text-sm text-slate-300 p-1">
+            <div className="absolute bottom-full mb-2 left-3 right-3 bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden">
+              <ul className="text-sm text-slate-700 p-1">
                 <li>
                   <div className="flex items-center px-4 py-3 text-slate-600 cursor-not-allowed select-none">
                     <Smartphone className="w-4 h-4 mr-3 text-slate-700" />
@@ -225,10 +225,10 @@ export function Navigation() {
                     <ComingSoonBadge />
                   </div>
                 </li>
-                <li className="border-t border-white/5 mt-1 pt-1">
+                <li className="border-t border-slate-100 mt-1 pt-1">
                   <button
                     onClick={handleLogout}
-                    className="w-full flex items-center px-4 py-3 text-pink-400 hover:bg-pink-500/10 rounded-xl transition-colors text-left cursor-pointer"
+                    className="w-full flex items-center px-4 py-3 text-orange-700 hover:bg-orange-50 rounded-xl transition-colors text-left cursor-pointer"
                   >
                     <LogOut className="w-4 h-4 mr-3" />
                     <span>Log out</span>
@@ -241,13 +241,13 @@ export function Navigation() {
           {user ? (
             <button
               onClick={() => setProfileMenuOpen((prev) => !prev)}
-              className="w-full flex items-center text-left rounded-xl hover:bg-white/5 p-2 transition-colors cursor-pointer"
+              className="w-full flex items-center text-left rounded-xl hover:bg-slate-100 p-2 transition-colors cursor-pointer"
             >
-              <div className="flex-shrink-0 h-9 w-9 rounded-full bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center font-bold text-white text-sm shadow-[0_0_10px_-2px_rgba(6,182,212,0.4)]">
+              <div className="flex-shrink-0 h-9 w-9 rounded-full bg-orange-100 text-orange-800 flex items-center justify-center font-bold text-sm">
                 {userInitials}
               </div>
               <div className="flex-1 min-w-0 ml-3">
-                <p className="text-sm font-medium truncate text-slate-200">{userName}</p>
+                <p className="text-sm font-medium truncate text-slate-800">{userName}</p>
                 <p className="text-xs text-slate-500 truncate">Active</p>
               </div>
               <MoreVertical className="w-4 h-4 text-slate-500 ml-2 flex-shrink-0" />
@@ -255,7 +255,7 @@ export function Navigation() {
           ) : (
             <Link
               href="/login"
-              className="flex items-center px-4 py-2 text-slate-400 hover:text-white hover:bg-white/5 rounded-xl transition-colors"
+              className="flex items-center px-4 py-2 text-slate-600 hover:text-slate-950 hover:bg-slate-100 rounded-xl transition-colors"
             >
               <User className="mr-3 h-5 w-5" />
               <span>Login</span>
@@ -267,7 +267,7 @@ export function Navigation() {
       {/* Mobile overlay */}
       {isMobile && isOpen && (
         <div
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-30 md:hidden"
+          className="fixed inset-0 bg-slate-950/20 backdrop-blur-sm z-30 md:hidden"
           onClick={() => setIsOpen(false)}
         />
       )}

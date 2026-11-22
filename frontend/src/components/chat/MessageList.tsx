@@ -11,12 +11,12 @@ interface MessageListProps {
 export function MessageList({ messages, isLoading }: MessageListProps) {
   if (messages.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center h-full text-slate-600 select-none">
-        <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500/10 to-indigo-500/10 border border-white/5 flex items-center justify-center mb-5 shadow-[0_0_30px_-10px_rgba(6,182,212,0.2)]">
-          <BrainCircuit className="h-8 w-8 text-cyan-500/60" />
+      <div className="flex flex-col items-center justify-center h-full text-slate-500 select-none">
+        <div className="w-16 h-16 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center mb-5">
+          <BrainCircuit className="h-8 w-8 text-orange-700" />
         </div>
-        <p className="text-base font-semibold text-slate-400">Start a conversation</p>
-        <p className="text-sm text-slate-600 mt-1">Ask a question or upload content to begin</p>
+        <p className="text-base font-semibold text-slate-800">Start a conversation</p>
+        <p className="text-sm text-slate-500 mt-1">Ask a question or upload content to begin</p>
       </div>
     );
   }
@@ -32,14 +32,14 @@ export function MessageList({ messages, isLoading }: MessageListProps) {
         <div className="flex justify-start">
           <div className="flex items-end gap-3 max-w-[80%]">
             {/* Bot avatar */}
-            <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center shadow-[0_0_12px_-2px_rgba(6,182,212,0.5)]">
+            <div className="flex-shrink-0 w-8 h-8 rounded-full bg-orange-700 flex items-center justify-center shadow-sm">
               <BrainCircuit className="w-4 h-4 text-white" />
             </div>
-            <div className="bg-slate-800/80 backdrop-blur-sm border border-white/5 rounded-2xl rounded-tl-sm px-5 py-4">
+            <div className="bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-5 py-4 shadow-sm">
               <div className="flex space-x-1.5 items-center h-4">
-                <div className="w-2 h-2 bg-cyan-400/60 rounded-full animate-bounce"></div>
-                <div className="w-2 h-2 bg-cyan-400/60 rounded-full animate-bounce [animation-delay:0.2s]"></div>
-                <div className="w-2 h-2 bg-cyan-400/60 rounded-full animate-bounce [animation-delay:0.4s]"></div>
+                <div className="w-2 h-2 bg-orange-600/70 rounded-full animate-bounce"></div>
+                <div className="w-2 h-2 bg-orange-600/70 rounded-full animate-bounce [animation-delay:0.2s]"></div>
+                <div className="w-2 h-2 bg-orange-600/70 rounded-full animate-bounce [animation-delay:0.4s]"></div>
               </div>
             </div>
           </div>
@@ -58,11 +58,11 @@ function MessageItem({ message }: { message: Message }) {
         {/* Avatar */}
         <div className="flex-shrink-0 mb-1">
           {isUser ? (
-            <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-gradient-to-br from-slate-700 to-slate-800 border border-white/10 flex items-center justify-center shadow-lg">
-              <User className="w-3.5 h-3.5 md:w-4 md:h-4 text-slate-300" />
+            <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center">
+              <User className="w-3.5 h-3.5 md:w-4 md:h-4 text-slate-600" />
             </div>
           ) : (
-            <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center shadow-[0_0_15px_-3px_rgba(6,182,212,0.5)]">
+            <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-orange-700 flex items-center justify-center">
               <BrainCircuit className="w-3.5 h-3.5 md:w-4 md:h-4 text-white" />
             </div>
           )}
@@ -73,8 +73,8 @@ function MessageItem({ message }: { message: Message }) {
           <div
             className={
               isUser
-                ? 'bg-gradient-to-br from-indigo-600/90 to-indigo-700/90 backdrop-blur-sm text-white rounded-2xl rounded-tr-sm px-3.5 py-2.5 md:px-4 md:py-3 shadow-[0_4px_15px_-3px_rgba(79,70,229,0.4)] border border-white/10'
-                : 'bg-slate-800/60 backdrop-blur-md border border-white/10 text-slate-200 rounded-2xl rounded-tl-sm px-3.5 py-2.5 md:px-4 md:py-3 shadow-xl'
+                ? 'bg-orange-700 text-white rounded-2xl rounded-tr-sm px-3.5 py-2.5 md:px-4 md:py-3 shadow-sm'
+                : 'bg-white border border-slate-200 text-slate-800 rounded-2xl rounded-tl-sm px-3.5 py-2.5 md:px-4 md:py-3 shadow-sm'
             }
           >
             <div className="text-sm md:text-base leading-relaxed">
@@ -134,10 +134,10 @@ function AudioPlayer({ audioData, audioFile, isUser }: { audioData?: string; aud
 
   return (
     <div className="w-full min-w-[200px] sm:min-w-[280px]">
-      <div className={`flex items-center gap-3 p-2 rounded-xl ${isUser ? 'bg-indigo-900/30' : 'bg-slate-900/40'} border border-white/5 shadow-inner`}>
-        <div className={`flex-shrink-0 p-2 rounded-lg ${isUser ? 'bg-indigo-500/20 border border-indigo-400/30' : 'bg-cyan-500/10 border border-cyan-500/20'} shadow-sm`}>
+      <div className={`flex items-center gap-3 p-2 rounded-xl ${isUser ? 'bg-orange-50' : 'bg-slate-50'} border border-slate-200`}>
+        <div className={`flex-shrink-0 p-2 rounded-lg ${isUser ? 'bg-orange-100 border border-orange-200' : 'bg-white border border-slate-200'} shadow-sm`}>
           <div className="relative">
-            <Mic className={`h-4 w-4 ${isUser ? 'text-indigo-300' : 'text-cyan-400'}`} />
+            <Mic className={`h-4 w-4 ${isUser ? 'text-orange-800' : 'text-slate-600'}`} />
             <div className={`absolute -top-1 -right-1 h-2 w-2 rounded-full ${isUser ? 'bg-indigo-400' : 'bg-cyan-400'} animate-pulse`}></div>
           </div>
         </div>
@@ -146,7 +146,7 @@ function AudioPlayer({ audioData, audioFile, isUser }: { audioData?: string; aud
           <audio 
             ref={audioRef}
             controls 
-            className="h-8 w-full filter invert hue-rotate-180 opacity-90 hover:opacity-100 transition-opacity"
+            className="h-8 w-full opacity-90 transition-opacity hover:opacity-100"
             onError={handleAudioError}
             onPlay={() => console.log(`[AudioPlayer] Started playing: ${url.substring(0, 50)}...`)}
           >
@@ -184,23 +184,23 @@ function ImageMessage({ imageData, imageFile, alt }: { imageData?: string; image
   }, [imageData, imageFile]);
 
   if (!url) {
-    return <p className="text-red-400">Image data not available</p>;
+    return <p className="text-red-700">Image data not available</p>;
   }
 
   return (
     <img
       src={url}
       alt={alt || 'Image'}
-      className="max-w-full rounded-xl border border-white/10"
+      className="max-w-full rounded-xl border border-slate-200"
     />
   );
 }
 
 function renderMessageContent(message: Message, isUser: boolean) {
-  const subtleText = isUser ? 'text-indigo-200' : 'text-slate-400';
+  const subtleText = isUser ? 'text-white/90' : 'text-slate-600';
   const linkClass = isUser
-    ? 'text-cyan-300 hover:underline'
-    : 'text-cyan-400 hover:underline';
+    ? 'text-white underline-offset-2 hover:underline'
+    : 'text-orange-800 hover:underline';
 
   switch (message.content.type) {
     case 'conversation':
@@ -251,9 +251,9 @@ function renderMessageContent(message: Message, isUser: boolean) {
     case 'pdf':
       return (
         <div className="flex flex-col">
-          <div className={`flex items-center gap-3 p-3 rounded-xl ${isUser ? 'bg-indigo-700/50' : 'bg-slate-700/50'} border border-white/5`}>
-            <div className={`p-2 rounded-lg ${isUser ? 'bg-indigo-600/50' : 'bg-slate-600/50'}`}>
-              <FileText className={`h-5 w-5 ${isUser ? 'text-indigo-200' : 'text-slate-300'}`} />
+          <div className={`flex items-center gap-3 p-3 rounded-xl ${isUser ? 'bg-orange-800' : 'bg-slate-100'} border border-slate-200`}>
+            <div className={`p-2 rounded-lg ${isUser ? 'bg-orange-700' : 'bg-white border border-slate-200'}`}>
+              <FileText className={`h-5 w-5 ${isUser ? 'text-white' : 'text-slate-600'}`} />
             </div>
             <a
               href={message.pdf}

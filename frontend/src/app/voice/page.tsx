@@ -1,14 +1,12 @@
 import { BackgroundCircleProvider } from '@/components/background-circle-provider';
-import { ThemeTransition } from '@/components/ui/theme-transition';
 
 export default function VoicePage() {
   return (
-    <div className="flex flex-col h-screen">
-      <header className="bg-white border-b border-gray-200 py-4 px-6">
-        <h1 className="text-xl font-semibold">Voice Interaction</h1>
+    <div className="flex min-h-[100dvh] flex-col bg-transparent">
+      <header className="border-b border-slate-200 bg-white px-6 py-4">
+        <h1 className="text-xl font-bold text-slate-950">Voice practice</h1>
       </header>
       <BackgroundCircleProvider />
-      <ThemeTransition />
     </div>
   );
 }

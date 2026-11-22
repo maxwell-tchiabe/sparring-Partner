@@ -88,12 +88,12 @@ interface ExportCardProps {
 
 function ExportCard({ title, description, icon, onExport, isLoading }: ExportCardProps) {
   return (
-    <div className="border border-gray-200 rounded-lg p-4 flex flex-col">
+    <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-4">
       <div className="flex items-center mb-3">
-        <div className="p-2 bg-gray-100 rounded-full mr-3">
+        <div className="mr-3 rounded-xl bg-orange-50 p-2 text-orange-700">
           {icon}
         </div>
-        <h3 className="font-medium">{title}</h3>
+        <h3 className="font-bold text-slate-900">{title}</h3>
       </div>
       <p className="text-sm text-gray-600 mb-4 flex-1">{description}</p>
       <Button

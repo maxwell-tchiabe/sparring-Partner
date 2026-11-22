@@ -29,13 +29,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" className="light">
       <body className={inter.className}>
         <SessionProvider>
           <AuthProvider>
             <NotificationProvider>
               <AppProvider>
-                <div className="flex h-[100dvh] overflow-hidden">
+                <div className="page-background flex h-[100dvh] overflow-hidden">
                   <Navigation />
                   <main className="flex-1 overflow-auto">{children}</main>
                 </div>

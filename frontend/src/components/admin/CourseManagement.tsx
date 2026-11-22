@@ -15,8 +15,8 @@ export function CourseManagement({ courses }: CourseManagementProps) {
   
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold">Course Management</h2>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <h2 className="text-2xl font-bold tracking-tight text-slate-950">Course Management</h2>
         <Button className="flex items-center">
           <Plus className="mr-2 h-4 w-4" />
           Create Course
@@ -26,11 +26,11 @@ export function CourseManagement({ courses }: CourseManagementProps) {
       {courses.length === 0 ? (
         <Card variant="outline">
           <CardContent className="flex flex-col items-center justify-center py-12">
-            <div className="bg-gray-100 p-4 rounded-full mb-4">
-              <FileText className="h-8 w-8 text-gray-500" />
+            <div className="mb-4 rounded-2xl bg-orange-50 p-4">
+              <FileText className="h-8 w-8 text-orange-700" />
             </div>
-            <h3 className="text-lg font-medium mb-2">No Courses Yet</h3>
-            <p className="text-gray-500 text-center max-w-md mb-6">
+            <h3 className="mb-2 text-lg font-bold text-slate-950">No Courses Yet</h3>
+            <p className="mb-6 max-w-md text-center text-slate-600">
               Create your first course to start assigning lessons and tracking student progress.
             </p>
             <Button className="flex items-center">
@@ -65,28 +65,28 @@ function CourseCard({ course, onSelect }: { course: Course; onSelect: () => void
   return (
     <Card 
       variant="outline" 
-      className="hover:shadow-md transition-shadow cursor-pointer"
+      className="cursor-pointer transition-shadow hover:shadow-md"
       onClick={onSelect}
     >
       <CardContent className="p-6">
         <h3 className="text-lg font-semibold mb-2">{course.title}</h3>
-        <p className="text-gray-600 text-sm mb-4 line-clamp-2">{course.description}</p>
+        <p className="mb-4 line-clamp-2 text-sm text-slate-600">{course.description}</p>
         
-        <div className="flex items-center text-gray-500 text-sm">
+        <div className="flex items-center text-sm text-slate-600">
           <Users className="h-4 w-4 mr-1" />
           <span>{course.students.length} students</span>
         </div>
         
-        <div className="flex items-center text-gray-500 text-sm mt-1">
+        <div className="mt-1 flex items-center text-sm text-slate-600">
           <FileText className="h-4 w-4 mr-1" />
           <span>{course.assignments.length} assignments</span>
         </div>
         
         <div className="flex justify-end mt-4 space-x-2">
-          <Button variant="ghost" size="sm" className="text-gray-500">
+          <Button variant="ghost" size="sm" className="text-slate-600">
             <Edit className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" size="sm" className="text-red-500">
+          <Button variant="ghost" size="sm" className="text-red-700">
             <Trash2 className="h-4 w-4" />
           </Button>
         </div>
@@ -106,7 +106,7 @@ function CourseDetail({ course, onClose }: { course: Course; onClose: () => void
       </CardHeader>
       <CardContent>
         <div className="mb-6">
-          <p className="text-gray-600">{course.description}</p>
+          <p className="text-slate-600">{course.description}</p>
         </div>
         
         <div className="border-b border-gray-200 mb-4">
@@ -114,8 +114,8 @@ function CourseDetail({ course, onClose }: { course: Course; onClose: () => void
             <button
               className={`py-2 px-1 border-b-2 font-medium text-sm ${
                 activeTab === 'students'
-                  ? 'border-blue-500 text-blue-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700'
+                  ? 'border-orange-700 text-orange-800'
+                    : 'border-transparent text-slate-600 hover:text-slate-950'
               }`}
               onClick={() => setActiveTab('students')}
             >
@@ -124,8 +124,8 @@ function CourseDetail({ course, onClose }: { course: Course; onClose: () => void
             <button
               className={`py-2 px-1 border-b-2 font-medium text-sm ${
                 activeTab === 'assignments'
-                  ? 'border-blue-500 text-blue-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700'
+                  ? 'border-orange-700 text-orange-800'
+                    : 'border-transparent text-slate-600 hover:text-slate-950'
               }`}
               onClick={() => setActiveTab('assignments')}
             >
@@ -137,7 +137,7 @@ function CourseDetail({ course, onClose }: { course: Course; onClose: () => void
         {activeTab === 'students' ? (
           <div>
             {course.students.length === 0 ? (
-              <p className="text-gray-500 text-center py-8">No students enrolled yet.</p>
+              <p className="py-8 text-center text-slate-600">No students enrolled yet.</p>
             ) : (
               <div className="space-y-2">
                 {/* Student list would go here */}
@@ -154,7 +154,7 @@ function CourseDetail({ course, onClose }: { course: Course; onClose: () => void
         ) : (
           <div>
             {course.assignments.length === 0 ? (
-              <p className="text-gray-500 text-center py-8">No assignments created yet.</p>
+              <p className="py-8 text-center text-slate-600">No assignments created yet.</p>
             ) : (
               <div className="space-y-2">
                 {/* Assignment list would go here */}
