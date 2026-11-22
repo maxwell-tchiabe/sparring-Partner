@@ -74,6 +74,16 @@ services:
       - "traefik.http.services.keycloak.loadbalancer.server.port=8080"
     restart: unless-stopped
 
+  migrate:
+    image: ghcr.io/maxwell-tchiabe/sparring-partner-api:${IMAGE_TAG:-staging}
+    command: ["alembic", "upgrade", "head"]
+    env_file:
+      - .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
   api:
     image: ghcr.io/maxwell-tchiabe/sparring-partner-api:${IMAGE_TAG:-staging}
     env_file:
@@ -84,6 +94,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     volumes:
       - ./short_term_memory:/app/data
     networks:

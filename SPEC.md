@@ -140,11 +140,15 @@ Model defaults: `openai/gpt-oss-20b` (main and small),
 
 - **Production backend**: push to `main` touching `backend/**` → Docker image to GCP
   Artifact Registry → Cloud Run (`sparring-partner`, port 8080, 4Gi, secrets from
-  Secret Manager, in-memory volume mounted at `/app/data`).
+  Secret Manager, in-memory volume mounted at `/app/data`). Cloud Run migrations
+  remain an explicit pre-deploy `alembic upgrade head` operation.
 - **Staging**: push to `staging` → ruff + mypy → pip-audit → unit + integration tests
   → image to GHCR → Trivy scan (fails on CRITICAL/HIGH, config `trivy.yaml`) →
-  SSH/SCP to VPS running `docker-compose.staging.yml` +
-  `docker-compose.monitoring.yml`.
+  SSH/SCP to VPS running `docker-compose.staging.yml` and
+  `docker-compose.monitoring.yml`; the migration service must succeed before the new
+  API starts.
+- **Local Compose**: the one-shot migration service applies pending Alembic revisions
+  before the API starts; a migration failure blocks API startup.
 - **Frontend**: Vercel (preview on PR to `main`, production on push to `main`).
 - **Observability**: Prometheus `/metrics`, OpenTelemetry → Tempo (10% trace
   sampling, endpoint `tempo:4317`), Loki + Promtail logs, Grafana dashboards —

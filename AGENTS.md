@@ -56,9 +56,10 @@ npx tsc --noEmit # typecheck — this is the only working static check
   `AuthMiddleware` in `main.py` with a `public_prefixes` allowlist: any new
   unauthenticated endpoint (health checks, callbacks) **must be added there** or it
   returns 401.
-- **Storage:** PostgreSQL via SQLAlchemy/Alembic (chat, dashboard data),
-  SQLite short-term memory / LangGraph checkpointer (`/app/data/memory.db` in the
-  container),   Qdrant for long-term vector memory.- **Frontend → backend URL:** same-origin `/api/proxy`, with server-only `BACKEND_URL`
+- **Storage:** PostgreSQL via SQLAlchemy/Alembic (chat, dashboard data, pgvector
+  long-term memory); SQLite short-term memory / LangGraph checkpointer
+  (`/app/data/memory.db` in the container).
+- **Frontend → backend URL:** same-origin `/api/proxy`, with server-only `BACKEND_URL`
   (default `http://localhost:8080`). Exception: `frontend/src/lib/webrtc-client.ts` hardcodes
   `http://localhost:8080/webrtc/offer` (no backend route for it exists yet).
 - **Model calls** go through LangChain/LangGraph (`backend/src/ai_companion/graph/`)
@@ -70,10 +71,14 @@ npx tsc --noEmit # typecheck — this is the only working static check
 - Push to `main` + `backend/**` → Cloud Run (`deploy-backend.yaml`).
 - Push to `staging` + `backend/**` → full check pipeline, image to GHCR, then SSH/SCP to
   VPS running `docker-compose.staging.yml` + `docker-compose.monitoring.yml`
-  (Grafana/Prometheus/Loki/Tempo configs under `backend/monitoring/`).
+  (Grafana/Prometheus/Loki/Tempo configs under `backend/monitoring/`). Staging Compose
+  runs Alembic migrations before starting the API and blocks the new API on failure.
+- Production Cloud Run migrations remain manual: run `uv run alembic upgrade head`
+  before deploying schema-dependent backend changes.
 - PRs to `main` and pushes to `main` → Vercel preview/prod for `frontend/`.
-- Local full stack: `cd backend; docker-compose up --build` (API + Qdrant), then
-  `cd frontend; npm run dev`. Env setup for GCP: `docs/GCP-SETUP.md`.
+- Local full stack: `cd backend; docker-compose up --build` (API, PostgreSQL/pgvector,
+  Keycloak; migrations run automatically before the API), then `cd frontend; npm run dev`.
+  Env setup for GCP: `docs/GCP-SETUP.md`.
 
 ## Other notes
 

@@ -151,6 +151,8 @@ CREATE EXTENSION IF NOT EXISTS vector;
 During the planned maintenance cutover, deploy the migration with
 `uv run alembic upgrade head` from `backend/` before routing traffic to the new API.
 Existing Qdrant memories are not migrated; the pgvector table starts empty.
+This explicit command remains required for production Cloud Run deployments. Local
+and staging Docker Compose stacks run migrations automatically before starting the API.
 
 To deploy your application using Cloud Build:
 
@@ -195,4 +197,7 @@ Ensure all necessary environment variables are properly configured in your Cloud
 
 ## Local Development
 
-For local development, you can use the Docker Compose setup provided in the `backend/docker-compose.yml` file. This ensures consistency between local and production environments.
+For local development, use the Docker Compose setup in
+`backend/docker-compose.yml`; its one-shot migration service applies pending revisions
+before the API starts. Staging Compose uses the same ordering. Cloud Run production
+continues to require the explicit migration step described above.
