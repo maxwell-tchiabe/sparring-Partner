@@ -110,7 +110,11 @@ class TextToImage:
                 max_retries=2,
             )
 
-            structured_llm = llm.with_structured_output(ScenarioPrompt)
+            structured_llm = llm.with_structured_output(
+                ScenarioPrompt,
+                method="json_schema",
+                strict=True,
+            )
 
             chain = (
                 PromptTemplate(
@@ -140,7 +144,11 @@ class TextToImage:
                 max_retries=2,
             )
 
-            structured_llm = llm.with_structured_output(EnhancedPrompt)
+            structured_llm = llm.with_structured_output(
+                EnhancedPrompt,
+                method="json_schema",
+                strict=True,
+            )
 
             chain = (
                 PromptTemplate(

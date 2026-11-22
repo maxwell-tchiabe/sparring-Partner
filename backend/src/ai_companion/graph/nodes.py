@@ -135,17 +135,21 @@ async def memory_extraction_node(state: AICompanionState):
         return {}
 
     memory_manager = get_memory_manager()
-    await memory_manager.extract_and_store_memories(state["messages"][-1])
+    await memory_manager.extract_and_store_memories(
+        state["messages"][-1], user_id=state["user_id"]
+    )
     return {}
 
 
-def memory_injection_node(state: AICompanionState):
+async def memory_injection_node(state: AICompanionState):
     """Retrieve and inject relevant memories into the character card."""
     memory_manager = get_memory_manager()
 
     # Get relevant memories based on recent conversation
     recent_context = " ".join([m.content for m in state["messages"][-3:]])
-    memories = memory_manager.get_relevant_memories(recent_context)
+    memories = await memory_manager.get_relevant_memories(
+        recent_context, user_id=state["user_id"]
+    )
 
     # Format memories for the character card
     memory_context = memory_manager.format_memories_for_prompt(memories)

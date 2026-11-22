@@ -7,9 +7,6 @@ os.environ.setdefault("GROQ_API_KEY", "test-groq-key")
 os.environ.setdefault("ELEVENLABS_API_KEY", "test-elevenlabs-key")
 os.environ.setdefault("ELEVENLABS_VOICE_ID", "test-voice-id")
 os.environ.setdefault("TOGETHER_API_KEY", "test-together-key")
-os.environ.setdefault("QDRANT_URL", "http://localhost:6333")
-os.environ.setdefault("QDRANT_API_KEY", "test-qdrant-key")
-
 from ai_companion.core.auth import verify_token
 
 

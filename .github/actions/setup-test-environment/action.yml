@@ -16,6 +16,4 @@ runs:
           echo "ELEVENLABS_API_KEY=test-elevenlabs-key"
           echo "ELEVENLABS_VOICE_ID=test-voice-id"
           echo "TOGETHER_API_KEY=test-together-key"
-          echo "QDRANT_URL=http://localhost:6333"
-          echo "QDRANT_API_KEY=test-qdrant-key"
         } >> "$GITHUB_ENV"

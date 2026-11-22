@@ -7,9 +7,6 @@ os.environ.setdefault("GROQ_API_KEY", "test-groq-key")
 os.environ.setdefault("ELEVENLABS_API_KEY", "test-elevenlabs-key")
 os.environ.setdefault("ELEVENLABS_VOICE_ID", "test-voice-id")
 os.environ.setdefault("TOGETHER_API_KEY", "test-together-key")
-os.environ.setdefault("QDRANT_URL", "http://localhost:6333")
-os.environ.setdefault("QDRANT_API_KEY", "test-qdrant-key")
-
 from fastapi.testclient import TestClient
 
 from ai_companion.interfaces.api.main import app
@@ -152,6 +149,10 @@ class ApiIntegrationTests(unittest.TestCase):
         self.assertEqual(response.json()["sender"], "assistant")
         self.assertEqual(response.json()["content"]["text"], "Hello back")
         graph.ainvoke.assert_awaited_once()
+        self.assertEqual(
+            graph.ainvoke.await_args.args[0]["user_id"],
+            "user-1",
+        )
         self.assertEqual(self.database.save_message.await_count, 2)
 
     def test_chat_without_input_returns_bad_request(self):

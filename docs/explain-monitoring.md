@@ -480,7 +480,7 @@ Tempo stores distributed traces received via OpenTelemetry protocol.
 │       │   └── Duration: 1.8s                                    │
 │       │   ├── Child Span: groq.api_call                        │
 │       │   │   └── Duration: 1.5s                                │
-│       │   └── Child Span: qdrant.search                        │
+│       │   └── Child Span: PostgreSQL pgvector memory search    │
 │       │       └── Duration: 200ms                               │
 │       │                                                         │
 │       └── Child Span: database.insert                          │

@@ -248,7 +248,10 @@ async def chat_handler(
         ) as short_term_memory:
             graph = graph_builder.compile(checkpointer=short_term_memory)
             await graph.ainvoke(
-                {"messages": [HumanMessage(content=llm_content)]},
+                {
+                    "messages": [HumanMessage(content=llm_content)],
+                    "user_id": user_id,
+                },
                 {"configurable": {"thread_id": session_id}},
             )
 

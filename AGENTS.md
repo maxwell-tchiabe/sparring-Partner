@@ -27,7 +27,7 @@ $env:PYTHONPATH="src"; uv run python -m unittest discover -s tests -v    # full 
   `ModuleNotFoundError: No module named 'ai_companion'`.
 - Importing most `ai_companion` modules instantiates `settings = Settings()` at import
   time, which **requires env vars** (`DATABASE_URL`, `KEYCLOAK_ISSUER`, `GROQ_API_KEY`, `ELEVENLABS_*`,
-  `TOGETHER_API_KEY`, `QDRANT_URL`, …). Locally `backend/.env` covers this; tests also
+  `TOGETHER_API_KEY`, …). Locally `backend/.env` covers this; tests also
   `setdefault` fakes. See `backend/.env.example`.
 - CI order (`.github/workflows/deploy-vps-staging.yaml`): `ruff` + `mypy` → unit tests →
   integration tests (`tests.test_api_integration`) → Trivy image scan (`trivy.yaml` at

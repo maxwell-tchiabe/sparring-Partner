@@ -146,7 +146,11 @@ class DashboardService:
                 return
 
             # 1. Detect Errors using LLM
-            model = get_chat_model(temperature=0).with_structured_output(DashboardAnalysis)
+            model = get_chat_model(temperature=0).with_structured_output(
+                DashboardAnalysis,
+                method="json_schema",
+                strict=True,
+            )
             prompt = ChatPromptTemplate.from_messages([
                 ("system", "You are a professional language tutor. Analyze the user's message for any linguistic errors (grammar, vocabulary, syntax). If you find any, extract them. Also provide a brief pedagogical insight if relevant."),
                 ("user", "{text}")

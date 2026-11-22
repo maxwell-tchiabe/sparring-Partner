@@ -18,13 +18,8 @@ class Settings(BaseSettings):
     ELEVENLABS_VOICE_ID: str
     TOGETHER_API_KEY: str
 
-    QDRANT_API_KEY: str | None
-    QDRANT_URL: str
-    QDRANT_PORT: str = "6333"
-    QDRANT_HOST: str | None = None
-
-    TEXT_MODEL_NAME: str = "llama-3.3-70b-versatile"
-    SMALL_TEXT_MODEL_NAME: str = "llama-3.1-8b-instant"
+    TEXT_MODEL_NAME: str = "openai/gpt-oss-20b"
+    SMALL_TEXT_MODEL_NAME: str = "openai/gpt-oss-20b"
     STT_MODEL_NAME: str = "whisper-large-v3-turbo"
     TTS_MODEL_NAME: str = "eleven_multilingual_v2"
     TTI_MODEL_NAME: str = "black-forest-labs/FLUX.1-schnell-Free"

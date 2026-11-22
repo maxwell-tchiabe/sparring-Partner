@@ -63,8 +63,8 @@ on the JWT subject when present, otherwise client IP (`get_user_identifier` in
      + user caption become the LLM input; raw image base64-persisted.
    - `message` → passed through.
 3. Persist the user message (`sender="user"`, `content.type` = `conversation`/`audio`/`image`).
-4. Run the LangGraph agent with `AsyncSqliteSaver` as checkpointer, `thread_id` =
-   `session_id` — so **conversation state is per chat session** in SQLite
+4. Run the LangGraph agent with the authenticated `user_id`, `AsyncSqliteSaver` as
+   checkpointer, `thread_id` = `session_id` — so **conversation state is per chat session** in SQLite
    (`settings.SHORT_TERM_MEMORY_DB_PATH`, `/app/data/memory.db` in the container).
 5. Read back final state: `workflow` field selects response type
    (`conversation` | `audio` | `image`); for `audio` the `audio_buffer` (bytes or
@@ -86,7 +86,8 @@ START → memory_extraction_node → router_node → context_injection_node
       → {should_summarize_conversation} → summarize_conversation_node | END
 ```
 
-- `memory_extraction_node` extracts long-term memories from the latest user message.
+- `memory_extraction_node` extracts long-term memories from the latest user message,
+  scoped to the authenticated user.
 - `router_node` decides the `workflow`; `context_injection_node` adds schedule/current
   activity; `memory_injection_node` adds retrieved long-term memories to the prompt.
 - Summarization triggers when the checkpointed message count exceeds
@@ -102,7 +103,7 @@ START → memory_extraction_node → router_node → context_injection_node
 |---|---|---|
 | Sessions, messages, dashboard data | PostgreSQL | SQLAlchemy: `database/repository.py`; migrations: `migrations/` |
 | Conversation checkpoints / short-term | SQLite via `langgraph-checkpoint-sqlite` | `/app/data/memory.db` (Cloud Run in-memory volume; local `backend/short_term_memory/`) |
-| Long-term memories | Qdrant vector store + sentence-transformers | `modules/memory/long_term/`; local `docker-compose` service on :6333 |
+| Long-term memories | PostgreSQL + pgvector, embedded with sentence-transformers | `long_term_memories` table; vectors are user-scoped and searched by cosine distance |
 
 PostgreSQL tables: `chat_sessions (id, title, created_at, user_id)`,
 `messages (id, session_id FK cascade, sender check user|assistant, content jsonb,
@@ -128,10 +129,9 @@ timestamp, audio, image, pdf)`.
 Backend settings (`settings.py`, pydantic-settings, reads `backend/.env`; all listed
 secrets are required at import — see `backend/.env.example`):
 `DATABASE_URL`, `KEYCLOAK_ISSUER`, `KEYCLOAK_AUDIENCE`, `GROQ_API_KEY`,
-`ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`, `TOGETHER_API_KEY`, `QDRANT_URL`,
-`QDRANT_API_KEY`, plus `ENVIRONMENT`.
+`ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`, `TOGETHER_API_KEY`, plus `ENVIRONMENT`.
 
-Model defaults: `llama-3.3-70b-versatile` (main), `llama-3.1-8b-instant` (small),
+Model defaults: `openai/gpt-oss-20b` (main and small),
 `whisper-large-v3-turbo` (STT), `eleven_multilingual_v2` (TTS),
 `FLUX.1-schnell-Free` (text-to-image), `llama-4-scout-17b-16e-instruct`
 (image-to-text).

@@ -71,11 +71,6 @@ echo -n "your_elevenlabs_voice_id" | gcloud secrets create ELEVENLABS_VOICE_ID -
 
 echo -n "your_together_api_key" | gcloud secrets create TOGETHER_API_KEY --replication-policy="automatic" --data-file=-
 
-# Vector Database Configuration
-echo -n "your_qdrant_url" | gcloud secrets create QDRANT_URL --replication-policy="automatic" --data-file=-
-
-echo -n "your_qdrant_api_key" | gcloud secrets create QDRANT_API_KEY --replication-policy="automatic" --data-file=-
-
 # PostgreSQL + Keycloak configuration
 echo -n "postgresql+asyncpg://...@/db?host=/cloudsql/PROJECT:REGION:INSTANCE" | gcloud secrets create DATABASE_URL --replication-policy="automatic" --data-file=-
 
@@ -108,17 +103,6 @@ echo -n "your_together_api_key" |
   --replication-policy="automatic" \
   --data-file=-
 
-# Vector Database Configuration
-echo -n "your_qdrant_url" |
-  gcloud secrets create QDRANT_URL \
-  --replication-policy="automatic" \
-  --data-file=-
-
-echo -n "your_qdrant_api_key" |
-  gcloud secrets create QDRANT_API_KEY \
-  --replication-policy="automatic" \
-  --data-file=-
-
 # PostgreSQL + Keycloak Configuration
 echo -n "postgresql+asyncpg://...@/db?host=/cloudsql/PROJECT:REGION:INSTANCE" |
   gcloud secrets create DATABASE_URL --replication-policy="automatic" --data-file=-
@@ -140,8 +124,6 @@ Here's a reference for all the required environment variables:
 | `ELEVENLABS_API_KEY`  | API key for ElevenLabs voice synthesis |
 | `ELEVENLABS_VOICE_ID` | Voice ID for ElevenLabs synthesis      |
 | `TOGETHER_API_KEY`    | API key for Together AI services       |
-| `QDRANT_URL`          | URL for Qdrant vector database         |
-| `QDRANT_API_KEY`      | API key for Qdrant vector database     |
 | `DATABASE_URL` | PostgreSQL async SQLAlchemy DSN |
 | `KEYCLOAK_ISSUER` | Keycloak realm issuer URL |
 | `KEYCLOAK_AUDIENCE` | Backend JWT audience |
@@ -157,6 +139,18 @@ gcloud projects add-iam-policy-binding <PROJECT_ID> \
 ```
 
 ## Deployment
+
+Long-term memory vectors are stored in PostgreSQL with pgvector. Before deploying
+the application, ensure the Cloud SQL PostgreSQL instance supports the `vector`
+extension and enable it in the application database:
+
+```sql
+CREATE EXTENSION IF NOT EXISTS vector;
+```
+
+During the planned maintenance cutover, deploy the migration with
+`uv run alembic upgrade head` from `backend/` before routing traffic to the new API.
+Existing Qdrant memories are not migrated; the pgvector table starts empty.
 
 To deploy your application using Cloud Build:
 

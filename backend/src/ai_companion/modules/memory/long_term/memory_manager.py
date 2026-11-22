@@ -35,14 +35,20 @@ class MemoryManager:
             api_key=clean_env_var(settings.GROQ_API_KEY),
             temperature=0.1,
             max_retries=2,
-        ).with_structured_output(MemoryAnalysis)
+        ).with_structured_output(
+            MemoryAnalysis,
+            method="json_schema",
+            strict=True,
+        )
 
     async def _analyze_memory(self, message: str) -> MemoryAnalysis:
         """Analyze a message to determine importance and format if needed."""
         prompt = MEMORY_ANALYSIS_PROMPT.format(message=message)
         return await self.llm.ainvoke(prompt)
 
-    async def extract_and_store_memories(self, message: BaseMessage) -> None:
+    async def extract_and_store_memories(
+        self, message: BaseMessage, user_id: str
+    ) -> None:
         """Extract important information from a message and store in vector store."""
         if message.type != "human":
             return
@@ -51,7 +57,9 @@ class MemoryManager:
         analysis = await self._analyze_memory(message.content)
         if analysis.is_important and analysis.formatted_memory:
             # Check if similar memory exists
-            similar = self.vector_store.find_similar_memory(analysis.formatted_memory)
+            similar = await self.vector_store.find_similar_memory(
+                analysis.formatted_memory, user_id=user_id
+            )
             if similar:
                 # Skip storage if we already have a similar memory
                 self.logger.info(
@@ -61,17 +69,20 @@ class MemoryManager:
 
             # Store new memory
             self.logger.info(f"Storing new memory: '{analysis.formatted_memory}'")
-            self.vector_store.store_memory(
+            await self.vector_store.store_memory(
                 text=analysis.formatted_memory,
+                user_id=user_id,
                 metadata={
                     "id": str(uuid.uuid4()),
                     "timestamp": datetime.now(UTC).isoformat(),
                 },
             )
 
-    def get_relevant_memories(self, context: str) -> list[str]:
+    async def get_relevant_memories(self, context: str, user_id: str) -> list[str]:
         """Retrieve relevant memories based on the current context."""
-        memories = self.vector_store.search_memories(context, k=settings.MEMORY_TOP_K)
+        memories = await self.vector_store.search_memories(
+            context, user_id=user_id, k=settings.MEMORY_TOP_K
+        )
         if memories:
             for memory in memories:
                 self.logger.debug(
