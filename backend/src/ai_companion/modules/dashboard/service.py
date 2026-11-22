@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 from langchain_core.prompts import ChatPromptTemplate
 from pydantic import BaseModel, Field
 
-from ai_companion.database.supabase import db
+from ai_companion.database.repository import db
 from ai_companion.graph.utils.helpers import get_chat_model
 from ai_companion.models.dashboard import (
     AIInsight,
@@ -48,9 +48,8 @@ class DashboardService:
                 user_msgs = [m for m in msgs if m.sender == "user"]
                 all_messages.extend(user_msgs)
                 for m in user_msgs:
-                    # Parse ISO string to datetime object
-                    ts = m.timestamp.replace('Z', '+00:00')
-                    dt = datetime.fromisoformat(ts)
+                    ts = m.timestamp
+                    dt = ts if isinstance(ts, datetime) else datetime.fromisoformat(str(ts))
                     active_days.add(dt.date())
 
             # Vocabulary: Unique words

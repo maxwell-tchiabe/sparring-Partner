@@ -43,6 +43,8 @@ COPY --from=builder /app/.venv /app/.venv
 
 # Copy the application source (already installed, just needs the files at runtime)
 COPY --from=builder /app/ai_companion /app/ai_companion
+COPY alembic.ini /app/alembic.ini
+COPY migrations/ /app/migrations/
 
 # Persistent data volume (SQLite short-term memory, etc.)
 VOLUME ["/app/data"]

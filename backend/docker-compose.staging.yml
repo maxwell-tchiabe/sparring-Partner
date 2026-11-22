@@ -31,11 +31,59 @@ services:
       - default
       - monitoring
 
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: sparring
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d sparring"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    command: ["start", "--optimized", "--import-realm"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: postgres
+      KC_DB_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      KC_HOSTNAME: https://auth.${DOMAIN_NAME}
+      KC_PROXY_HEADERS: xforwarded
+      KC_HTTP_ENABLED: "true"
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-change-me}
+    volumes:
+      - ./keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json:ro
+      - ./keycloak/themes:/opt/keycloak/themes:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.keycloak.rule=Host(`auth.${DOMAIN_NAME}`)"
+      - "traefik.http.routers.keycloak.entrypoints=websecure"
+      - "traefik.http.routers.keycloak.tls.certresolver=myresolver"
+      - "traefik.http.services.keycloak.loadbalancer.server.port=8080"
+    restart: unless-stopped
+
   api:
     image: ghcr.io/maxwell-tchiabe/sparring-partner-api:${IMAGE_TAG:-staging}
     env_file:
       - .env
+    environment:
+      KEYCLOAK_JWKS_URL: http://keycloak:8080/realms/sparring/protocol/openid-connect/certs
     restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
     volumes:
       - ./short_term_memory:/app/data
     networks:
@@ -60,20 +108,10 @@ services:
       - "traefik.http.middlewares.api-ratelimit.ratelimit.period=1m"
       - "traefik.http.middlewares.api-ratelimit.ratelimit.burst=50"
 
-      # Chat Specific Router (protect resource)
-      - "traefik.http.routers.api-chat.rule=Host(`${DOMAIN_NAME}`) && Path(`/api/chat`)"
-      - "traefik.http.routers.api-chat.entrypoints=websecure"
-      - "traefik.http.routers.api-chat.tls.certresolver=myresolver"
-      - "traefik.http.routers.api-chat.middlewares=api-cors,chat-ratelimit"
-      - "traefik.http.routers.api-chat.priority=100"
-      - "traefik.http.routers.api-chat.service=api" # REQUIRED: point to the api backend service
-
-      # Chat Specific Rate Limit: 10 requests per minute, burst of 5
-      - "traefik.http.middlewares.chat-ratelimit.ratelimit.average=10"
-      - "traefik.http.middlewares.chat-ratelimit.ratelimit.period=1h"
-      - "traefik.http.middlewares.chat-ratelimit.ratelimit.burst=5"
-
       - "traefik.http.services.api.loadbalancer.server.port=8080"
+
+volumes:
+  postgres_data:
 
 networks:
   monitoring:

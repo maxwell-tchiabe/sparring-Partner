@@ -19,7 +19,7 @@ from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from slowapi.util import get_remote_address
 
 from ai_companion.core.auth import verify_token
-from ai_companion.database.supabase import db
+from ai_companion.database.repository import db
 from ai_companion.graph import graph_builder
 from ai_companion.models.chat_session import ChatSession
 from ai_companion.models.message import Message, MessageContent

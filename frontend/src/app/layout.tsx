@@ -5,6 +5,7 @@ import { AppProvider } from '@/contexts/AppContext';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { Navigation } from '@/components/common/Navigation';
 import { NotificationProvider } from '@/contexts/NotificationContext';
+import { SessionProvider } from 'next-auth/react';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -30,16 +31,18 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={inter.className}>
-        <AuthProvider>
-          <NotificationProvider>
-            <AppProvider>
-              <div className="flex h-[100dvh] overflow-hidden">
-                <Navigation />
-                <main className="flex-1 overflow-auto">{children}</main>
-              </div>
-            </AppProvider>
-          </NotificationProvider>
-        </AuthProvider>
+        <SessionProvider>
+          <AuthProvider>
+            <NotificationProvider>
+              <AppProvider>
+                <div className="flex h-[100dvh] overflow-hidden">
+                  <Navigation />
+                  <main className="flex-1 overflow-auto">{children}</main>
+                </div>
+              </AppProvider>
+            </NotificationProvider>
+          </AuthProvider>
+        </SessionProvider>
       </body>
     </html>
   );

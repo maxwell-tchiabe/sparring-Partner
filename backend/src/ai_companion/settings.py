@@ -6,11 +6,13 @@ class Settings(BaseSettings):
         env_file=".env", extra="ignore", env_file_encoding="utf-8"
     )
 
-    # Supabase configuration
-    SUPABASE_URL: str
-    SUPABASE_KEY: str
+    DATABASE_URL: str = "postgresql+asyncpg://postgres:postgres@localhost:5432/sparring"
+    DATABASE_POOL_SIZE: int = 5
+    DATABASE_MAX_OVERFLOW: int = 2
+    KEYCLOAK_ISSUER: str = "http://localhost:8081/realms/sparring"
+    KEYCLOAK_AUDIENCE: str = "sparring-api"
+    KEYCLOAK_JWKS_URL: str | None = None
     ENVIRONMENT: str = "development"
-    COOKIE_DOMAIN: str | None = None
     GROQ_API_KEY: str
     ELEVENLABS_API_KEY: str
     ELEVENLABS_VOICE_ID: str

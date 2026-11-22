@@ -59,6 +59,7 @@ jobs:
             --add-volume=name=short-term-memory,type=in-memory,size-limit=1Gi
             --add-volume-mount=volume=short-term-memory,mount-path=/app/data
             --allow-unauthenticated
+            --add-cloudsql-instances=${{ env.PROJECT_ID }}:${{ env.LOCATION }}:sparring-postgres
           secrets: |
             GROQ_API_KEY=GROQ_API_KEY:latest
             ELEVENLABS_API_KEY=ELEVENLABS_API_KEY:latest
@@ -66,6 +67,6 @@ jobs:
             TOGETHER_API_KEY=TOGETHER_API_KEY:latest
             QDRANT_URL=QDRANT_URL:latest
             QDRANT_API_KEY=QDRANT_API_KEY:latest
-            SUPABASE_URL=SUPABASE_URL:latest
-            SUPABASE_KEY=SUPABASE_KEY:latest
-            SUPABASE_JWT_SECRET=SUPABASE_JWT_SECRET:latest
+            DATABASE_URL=DATABASE_URL:latest
+            KEYCLOAK_ISSUER=KEYCLOAK_ISSUER:latest
+            KEYCLOAK_AUDIENCE=KEYCLOAK_AUDIENCE:latest

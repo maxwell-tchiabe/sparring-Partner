@@ -26,7 +26,7 @@ $env:PYTHONPATH="src"; uv run python -m unittest discover -s tests -v    # full 
   `.github/actions/setup-test-environment/action.yml`), otherwise every test fails with
   `ModuleNotFoundError: No module named 'ai_companion'`.
 - Importing most `ai_companion` modules instantiates `settings = Settings()` at import
-  time, which **requires env vars** (`SUPABASE_URL`, `GROQ_API_KEY`, `ELEVENLABS_*`,
+  time, which **requires env vars** (`DATABASE_URL`, `KEYCLOAK_ISSUER`, `GROQ_API_KEY`, `ELEVENLABS_*`,
   `TOGETHER_API_KEY`, `QDRANT_URL`, …). Locally `backend/.env` covers this; tests also
   `setdefault` fakes. See `backend/.env.example`.
 - CI order (`.github/workflows/deploy-vps-staging.yaml`): `ruff` + `mypy` → unit tests →
@@ -49,20 +49,17 @@ npx tsc --noEmit # typecheck — this is the only working static check
 ## Architecture gotchas
 
 - **API entrypoint:** `backend/src/ai_companion/interfaces/api/main.py` → uvicorn on
-  port **8080**; routers: `routes.py` (chat), `dashboard.py`, `auth.py`.
-- **Auth is cookie-based:** both sides read the `sb-access-token` HttpOnly cookie
-  (Supabase JWT). The Next.js route gate is `frontend/src/proxy.ts` (Next 16 renamed
+  port **8080**; routers: `routes.py` (chat) and `dashboard.py`.
+- **Auth is BFF-based:** Next.js Auth.js holds the Keycloak session server-side and the `/api/proxy`
+  route forwards a Bearer access token to FastAPI. The Next.js route gate is `frontend/src/proxy.ts` (Next 16 renamed
   middleware to `proxy.ts` — do not add `middleware.ts`). The backend gate is
   `AuthMiddleware` in `main.py` with a `public_prefixes` allowlist: any new
   unauthenticated endpoint (health checks, callbacks) **must be added there** or it
   returns 401.
-- **Storage:** Supabase (chat data, schema in `docs/MIGRATION-001-mongodb-to-supabase.md`),
+- **Storage:** PostgreSQL via SQLAlchemy/Alembic (chat, dashboard data),
   SQLite short-term memory / LangGraph checkpointer (`/app/data/memory.db` in the
-  container), Qdrant for long-term vector memory. The root `README.md` still says
-  MongoDB — that migration is done; trust the code and the migration doc instead.
-  (`MONGO_URI` in `backend/docker-compose.yml` is leftover.)
-- **Frontend → backend URL:** `NEXT_PUBLIC_API_BASE_URL`, defaulting to
-  `http://localhost:8080`. Exception: `frontend/src/lib/webrtc-client.ts` hardcodes
+  container),   Qdrant for long-term vector memory.- **Frontend → backend URL:** same-origin `/api/proxy`, with server-only `BACKEND_URL`
+  (default `http://localhost:8080`). Exception: `frontend/src/lib/webrtc-client.ts` hardcodes
   `http://localhost:8080/webrtc/offer` (no backend route for it exists yet).
 - **Model calls** go through LangChain/LangGraph (`backend/src/ai_companion/graph/`)
   with providers Groq, Together, ElevenLabs; model names are settings fields in
@@ -84,5 +81,5 @@ npx tsc --noEmit # typecheck — this is the only working static check
   `ai_companion` directly from `/app`, unlike local dev where it's `backend/src`.
 - `.agent/` (local agent skills) is gitignored; `AGENTS.md` is not.
 - Useful docs: `SPEC.md` (system as implemented — keep it current),
-  `docs/MIGRATION-001-mongodb-to-supabase.md` (Supabase schema + env var changes),
+  `docs/MIGRATION-002-supabase-to-postgres-keycloak.md` (PostgreSQL + Keycloak migration),
   `docs/explain-monitoring.md`, mermaid diagrams in `docs/`.

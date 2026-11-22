@@ -2,7 +2,7 @@
 
 AI companion platform: Python/FastAPI backend (`backend/`) and Next.js frontend
 (`frontend/`). This file describes the system **as implemented**; where the root
-`README.md` disagrees (e.g. MongoDB), the code wins. Verification commands live in
+`README.md` disagreements, the code wins. Verification commands live in
 `AGENTS.md`.
 
 ## 1. Systems
@@ -12,21 +12,20 @@ AI companion platform: Python/FastAPI backend (`backend/`) and Next.js frontend
 | API | FastAPI, Python 3.12, uv | `backend/src/ai_companion/interfaces/api/main.py` (uvicorn, port 8080) |
 | Agent | LangGraph + LangChain (Groq, Together, ElevenLabs) | `backend/src/ai_companion/graph/graph.py` |
 | Web | Next.js 16 App Router, React 19 | `frontend/src/app/` |
-| Auth provider | Supabase (JWT, HS256) | `backend/src/ai_companion/core/auth.py` |
+| Auth provider | Keycloak (OIDC, JWT RS256) | `backend/src/ai_companion/core/auth.py` |
 
 ## 2. Authentication
 
-- Supabase issues JWTs; the backend validates them with `SUPABASE_JWT_SECRET`
-  (HS256, `verify_aud: false`), taking `sub` or `user_id` as the identity.
-- **Token transport is cookies, not headers**: the frontend posts Supabase tokens to
-  `POST /api/auth/session`, which stores them as HttpOnly cookies
-  (`sb-access-token`, `sb-refresh-token`; `max_age` 7 days, `samesite=lax`, `secure`
-  in production, `domain` from `COOKIE_DOMAIN`). `GET /api/auth/me` rehydrates the
-  session; `DELETE /api/auth/session` clears it.
-- `AuthMiddleware` in `main.py` reads the cookie first, then `Authorization: Bearer`.
+- Keycloak issues OIDC access tokens; FastAPI verifies RS256 signatures through JWKS,
+  issuer, and audience (`sparring-api`), taking `sub` as the identity.
+- **Token transport is the Next.js BFF**: Auth.js stores the Keycloak tokens server-side.
+- The `sparring` Keycloak theme brands login and account pages; fresh realm imports
+  select it for both. Existing realms are not overwritten by realm import and need
+  both themes selected in Realm settings → Themes.
+- `AuthMiddleware` in `main.py` accepts only `Authorization: Bearer`.
   On success it sets `request.state.user_id`; handlers must take identity from there.
-- Paths in `public_prefixes` (`/api/health`, `/docs`, `/api/auth/session`,
-  `/api/auth/me`, `/metrics`, …) bypass auth. Adding to this list is an auth bypass.
+- Paths in `public_prefixes` (`/api/health`, `/docs`, `/metrics`, …) bypass auth.
+  Adding to this list is an auth bypass.
 
 **Known gap (accepted):** the four `/api/dashboard/*` endpoints take `user_id` in the
 path and do not compare it to the authenticated user — a logged-in user can read
@@ -101,37 +100,36 @@ START → memory_extraction_node → router_node → context_injection_node
 
 | Data | Store | Location |
 |---|---|---|
-| Sessions, messages, dashboard data | Supabase (Postgres) | schema: `docs/MIGRATION-001-mongodb-to-supabase.md`; client: `database/supabase.py` |
+| Sessions, messages, dashboard data | PostgreSQL | SQLAlchemy: `database/repository.py`; migrations: `migrations/` |
 | Conversation checkpoints / short-term | SQLite via `langgraph-checkpoint-sqlite` | `/app/data/memory.db` (Cloud Run in-memory volume; local `backend/short_term_memory/`) |
 | Long-term memories | Qdrant vector store + sentence-transformers | `modules/memory/long_term/`; local `docker-compose` service on :6333 |
 
-Supabase tables: `chat_sessions (id, title, created_at, user_id)`,
+PostgreSQL tables: `chat_sessions (id, title, created_at, user_id)`,
 `messages (id, session_id FK cascade, sender check user|assistant, content jsonb,
-timestamp, audio, image, pdf)`. MongoDB is gone from the code; `MONGO_URI` in
-`backend/docker-compose.yml` is dead config.
+timestamp, audio, image, pdf)`.
 
 ## 7. Frontend
 
 - Route gate: `frontend/src/proxy.ts` (Next 16 middleware). Public paths: `/`,
   `/login`, `/signup`, `/contact`, `/reset-password`, `/terms`, `/privacy`,
-  `/impressum`. Missing `sb-access-token` → redirect to `/login?redirectTo=…`.
+  `/impressum`. Missing Auth.js session → redirect to `/login?redirectTo=…`.
 - Pages: `/` (landing), `/login`, `/signup`, `/reset-password`, `/chat`,
   `/chat/[sessionId]`, `/dashboard`, `/admin`, `/voice`, `/upgrade`, legal pages.
 - API base: `NEXT_PUBLIC_API_BASE_URL` (fallback `http://localhost:8080`), used in
   `src/services/api.ts` and `src/services/auth.ts`. Exception: `src/lib/webrtc-client.ts`
   hardcodes `http://localhost:8080/webrtc/offer` — **no matching backend route exists**
   (frontend WebRTC calling a not-yet-implemented endpoint).
-- Auth state: `src/contexts/AuthContext.tsx` + Supabase browser client
-  (`src/lib/supabase.ts`, `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY`);
+- Auth state: `src/contexts/AuthContext.tsx` wraps Auth.js `useSession`;
+  login flows run through `/api/auth/[...nextauth]` and Keycloak.
   the session is synced to the backend cookie via `/api/auth/session`.
 
 ## 8. Configuration
 
 Backend settings (`settings.py`, pydantic-settings, reads `backend/.env`; all listed
 secrets are required at import — see `backend/.env.example`):
-`SUPABASE_URL`, `SUPABASE_KEY`, `SUPABASE_JWT_SECRET`, `GROQ_API_KEY`,
+`DATABASE_URL`, `KEYCLOAK_ISSUER`, `KEYCLOAK_AUDIENCE`, `GROQ_API_KEY`,
 `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`, `TOGETHER_API_KEY`, `QDRANT_URL`,
-`QDRANT_API_KEY`, plus `ENVIRONMENT`, `COOKIE_DOMAIN`.
+`QDRANT_API_KEY`, plus `ENVIRONMENT`.
 
 Model defaults: `llama-3.3-70b-versatile` (main), `llama-3.1-8b-instant` (small),
 `whisper-large-v3-turbo` (STT), `eleven_multilingual_v2` (TTS),
@@ -157,7 +155,7 @@ Model defaults: `llama-3.3-70b-versatile` (main), `llama-3.1-8b-instant` (small)
 ## 10. Test strategy
 
 - Stdlib `unittest`, run with `PYTHONPATH=src`; tests must `setdefault` required env
-  vars before importing `ai_companion`. No network calls — Supabase/LLM are mocked.
+  vars before importing `ai_companion`. No network calls — PostgreSQL/LLM are mocked.
 - Two CI groups: unit (6 modules, listed explicitly in the workflow) and integration
   (`tests.test_api_integration`, FastAPI `TestClient` with `verify_token` patched).
 - Frontend has no tests; `tsc --noEmit` is the only static check.

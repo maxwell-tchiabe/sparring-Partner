@@ -1,0 +1,28 @@
+:root,
+body {
+  --pf-t--global--color--brand--default: #22d3ee;
+  --pf-t--global--color--brand--hover: #67e8f9;
+  --pf-t--global--color--brand--clicked: #0891b2;
+  --pf-t--global--text--color--link--default: #22d3ee;
+  --pf-t--global--text--color--link--hover: #67e8f9;
+}
+
+.pf-v6-theme-dark {
+  --pf-t--global--background--color--primary--default: #05050a;
+  --pf-t--global--background--color--secondary--default: #0f172a;
+  --pf-t--global--background--color--tertiary--default: #0b1120;
+  --pf-t--global--background--color--floating--default: #0f172a;
+  --pf-t--global--background--color--control--default: #111827;
+  --pf-t--global--color--brand--default: #22d3ee;
+  --pf-t--global--color--brand--hover: #67e8f9;
+  --pf-t--global--color--brand--clicked: #0891b2;
+  --pf-t--global--text--color--regular: #f8fafc;
+  --pf-t--global--text--color--link--default: #22d3ee;
+  --pf-t--global--text--color--link--hover: #67e8f9;
+}
+
+.pf-v6-theme-dark {
+  background-image:
+    radial-gradient(ellipse at 18% 18%, rgb(34 211 238 / 10%), transparent 42%),
+    radial-gradient(ellipse at 82% 76%, rgb(99 102 241 / 14%), transparent 40%);
+}

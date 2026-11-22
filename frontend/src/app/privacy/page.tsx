@@ -41,9 +41,9 @@ export default function PrivacyPage() {
       </section>
 
       <section>
-        <h2>4. Supabase and Infrastructure</h2>
+        <h2>4. PostgreSQL and Keycloak Infrastructure</h2>
         <p>
-          We use Supabase for authentication and database management. Your data is stored on servers located within the EU (Frankfurt region) to ensure compliance with German data protection standards.
+          Application data is stored in PostgreSQL and identity authentication is provided by Keycloak. Depending on deployment, data is hosted on the VPS or in the configured cloud database region.
         </p>
       </section>
 
@@ -57,7 +57,7 @@ export default function PrivacyPage() {
       <section>
         <h2>6. Cookies and Tracking</h2>
         <p>
-          We use strictly necessary cookies for authentication (sb-access-token). We do not use third-party marketing or tracking cookies without your explicit consent.
+          We use strictly necessary Auth.js session cookies for authentication. We do not use third-party marketing or tracking cookies without your explicit consent.
         </p>
       </section>
     </LegalLayout>

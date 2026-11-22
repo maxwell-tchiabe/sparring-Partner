@@ -1,0 +1,113 @@
+:root {
+  --evochat-bg: #05050a;
+  --evochat-panel: rgba(15, 23, 42, 0.94);
+  --evochat-cyan: #22d3ee;
+  --evochat-indigo: #6366f1;
+  --evochat-text: #f8fafc;
+  --evochat-muted: #94a3b8;
+}
+
+html,
+body,
+.pf-v5-c-login {
+  min-height: 100%;
+  background-color: var(--evochat-bg) !important;
+}
+
+body {
+  color: var(--evochat-text);
+  background-image:
+    radial-gradient(ellipse at 18% 18%, rgb(34 211 238 / 14%), transparent 42%),
+    radial-gradient(ellipse at 82% 76%, rgb(99 102 241 / 18%), transparent 40%) !important;
+}
+
+.pf-v5-c-login__main {
+  color: var(--evochat-text);
+  background: var(--evochat-panel);
+  border: 1px solid rgb(255 255 255 / 10%);
+  border-radius: 1.25rem;
+  box-shadow: 0 24px 80px rgb(0 0 0 / 45%), 0 0 44px rgb(34 211 238 / 8%);
+  backdrop-filter: blur(18px);
+}
+
+.pf-v5-c-login__main-header,
+.pf-v5-c-login__main-body,
+.pf-v5-c-login__main-footer-band {
+  color: var(--evochat-text);
+  background: transparent;
+}
+
+.pf-v5-c-login__main-header .pf-v5-c-title,
+#kc-page-title {
+  color: var(--evochat-text);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.pf-v5-c-brand,
+#kc-header-wrapper {
+  display: block;
+  width: 180px;
+  height: 110px;
+  margin: 0 auto 1rem;
+  overflow: hidden;
+  color: transparent;
+  font-size: 0;
+  background-color: transparent;
+  background: url("../img/evochat_logo.png") center / contain no-repeat;
+}
+
+.pf-v5-c-form-control,
+input[type="text"],
+input[type="password"],
+input[type="email"] {
+  color: var(--evochat-text) !important;
+  background-color: rgb(255 255 255 / 5%) !important;
+  border-color: rgb(255 255 255 / 14%) !important;
+  border-radius: 0.65rem !important;
+}
+
+.pf-v5-c-form-control:focus,
+input[type="text"]:focus,
+input[type="password"]:focus,
+input[type="email"]:focus {
+  border-color: var(--evochat-cyan) !important;
+  box-shadow: 0 0 0 1px var(--evochat-cyan) !important;
+}
+
+.pf-v5-c-button.pf-m-primary,
+#kc-login {
+  color: #fff !important;
+  font-weight: 700;
+  background: linear-gradient(100deg, #0891b2, var(--evochat-indigo)) !important;
+  border: 0 !important;
+  border-radius: 0.7rem !important;
+  box-shadow: 0 8px 24px rgb(34 211 238 / 18%);
+}
+
+.pf-v5-c-button.pf-m-primary:hover,
+#kc-login:hover {
+  filter: brightness(1.12);
+}
+
+a,
+.pf-v5-c-login__main a {
+  color: var(--evochat-cyan);
+}
+
+.pf-v5-c-login__main-footer-band,
+.pf-v5-c-form__helper-text,
+.pf-v5-c-check__label {
+  color: var(--evochat-muted);
+}
+
+@media (max-width: 767px) {
+  .pf-v5-c-login__main {
+    border-radius: 1rem;
+  }
+
+  .pf-v5-c-brand,
+  #kc-header-wrapper {
+    height: 90px;
+  }
+}

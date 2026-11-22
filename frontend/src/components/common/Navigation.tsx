@@ -98,7 +98,7 @@ export function Navigation() {
     { name: 'Admin', href: '/admin', icon: Settings, adminOnly: true },
   ];
 
-  const userName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'User';
+  const userName = user?.name || user?.email?.split('@')[0] || 'User';
   const userInitials = (userName[0] || '').toUpperCase();
 
   return (
