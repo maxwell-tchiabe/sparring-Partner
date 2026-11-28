@@ -5,14 +5,19 @@ import { useAuth } from '@/contexts/AuthContext';
 import {
   ArrowRight,
   BarChart3,
+  BookOpen,
   BrainCircuit,
   CheckCircle2,
-  Globe2,
+  FileText,
+  Home as HomeIcon,
+  Landmark,
   MessageSquare,
   Mic,
+  Scale,
+  Search,
+  ShieldCheck,
   Sparkles,
-  Star,
-  Upload,
+  TrendingUp,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
@@ -43,18 +48,86 @@ const capabilities = [
   },
 ];
 
-const testimonials = [
+const knowledgeDomains = [
   {
-    quote:
-      'It feels like having a tutor who remembers what I am working on and helps me keep moving.',
-    author: 'Sarah B.',
-    role: 'Language learner',
+    icon: TrendingUp,
+    title: 'Investments & ETFs',
+    description: 'Risk, diversification, and long-term investing concepts.',
   },
   {
-    quote:
-      'The feedback helped me spot patterns I had been missing for years. Practice feels personal.',
-    author: 'Michael T.',
-    role: 'Bilingual professional',
+    icon: Landmark,
+    title: 'Mortgages & financing',
+    description: 'Loan types, rates, and the trade-offs behind them.',
+  },
+  {
+    icon: HomeIcon,
+    title: 'Real estate',
+    description: 'Buying, renting, valuing, and managing property.',
+  },
+  {
+    icon: Scale,
+    title: 'Tax & legal',
+    description: 'Finance- and property-related tax and legal basics.',
+  },
+];
+
+const knowledgeHonesty = [
+  {
+    icon: Search,
+    text: 'Retrieves before it answers — no citation, no claim.',
+  },
+  {
+    icon: FileText,
+    text: 'Cites the page — source, institution, date, and page numbers when available.',
+  },
+  {
+    icon: ShieldCheck,
+    text: 'Admits gaps — if the library has no match, it says so instead of inventing a source.',
+  },
+  {
+    icon: BookOpen,
+    text: 'Stays general — informational guidance, not individualized financial, legal, or tax advice.',
+  },
+];
+
+const knowledgeSteps = [
+  {
+    step: '01',
+    title: 'Detect the topic',
+    description: 'EvoChat recognizes finance, property, and related questions.',
+  },
+  {
+    step: '02',
+    title: 'Retrieve the excerpts',
+    description: 'Relevant passages are pulled from the document library.',
+  },
+  {
+    step: '03',
+    title: 'Answer with citations',
+    description: 'The reply includes the source and page numbers to check.',
+  },
+];
+
+const exampleQuestions = [
+  {
+    icon: Landmark,
+    domain: 'Mortgages & financing',
+    question: 'How do fixed and variable mortgage rates differ?',
+  },
+  {
+    icon: HomeIcon,
+    domain: 'Real estate',
+    question: 'What should I check before buying a property?',
+  },
+  {
+    icon: TrendingUp,
+    domain: 'Investments & ETFs',
+    question: 'How should I think about risk when investing in ETFs?',
+  },
+  {
+    icon: Scale,
+    domain: 'Tax & legal',
+    question: 'How are ETF gains taxed in Germany?',
   },
 ];
 
@@ -75,15 +148,18 @@ export default function Home() {
           <div className="mx-auto max-w-5xl text-center">
             <div className="mx-auto mb-7 inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-white/90 px-4 py-2 text-sm font-semibold text-indigo-800 shadow-sm">
               <Sparkles className="h-4 w-4" aria-hidden="true" />
-              A more personal way to practice
+              New · Finance &amp; property knowledge base
             </div>
             <h1 className="mx-auto max-w-4xl text-balance text-5xl font-extrabold tracking-tight text-slate-950 sm:text-6xl lg:text-7xl">
-              Build real fluency,
-              <span className="block bg-gradient-to-r from-cyan-700 to-indigo-700 bg-clip-text text-transparent">one conversation at a time.</span>
+              Build real fluency.
+              <span className="block bg-gradient-to-r from-cyan-700 to-indigo-700 bg-clip-text text-transparent">
+                Get grounded answers.
+              </span>
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-pretty text-lg leading-8 text-slate-600 sm:text-xl">
-              EvoChat listens, remembers what you are learning, and creates
-              practical conversation practice that grows with you.
+              EvoChat is your conversation partner for language practice — and a
+              careful guide to finance, mortgages, real estate, and related
+              tax/legal questions. Answers come with the sources behind them.
             </p>
             <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
               <button
@@ -94,53 +170,213 @@ export default function Home() {
                 Start for free
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
-              <button
-                type="button"
-                onClick={() => handleProtectedAction('/dashboard')}
+              <a
+                href="#knowledge-base"
                 className="inline-flex min-h-12 items-center justify-center rounded-full border border-slate-300 bg-white px-7 py-3 font-semibold text-slate-800 transition hover:border-slate-400 hover:bg-slate-50"
               >
-                See how it works
-              </button>
+                Explore the knowledge base
+              </a>
             </div>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-slate-500">
               <span className="inline-flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+                <CheckCircle2
+                  className="h-4 w-4 text-emerald-700"
+                  aria-hidden="true"
+                />
                 No credit card required
               </span>
               <span className="inline-flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-emerald-700" aria-hidden="true" />
-                Practice at your own pace
+                <CheckCircle2
+                  className="h-4 w-4 text-emerald-700"
+                  aria-hidden="true"
+                />
+                Page-level citations
+              </span>
+              <span className="inline-flex items-center gap-2">
+                <CheckCircle2
+                  className="h-4 w-4 text-emerald-700"
+                  aria-hidden="true"
+                />
+                General information, not professional advice
               </span>
             </div>
           </div>
 
-          <div className="mx-auto mt-16 max-w-3xl rounded-3xl border border-slate-200 bg-white p-5 shadow-[0_24px_70px_-35px_rgba(15,23,42,0.28)] sm:p-8">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-800">
-                  <BrainCircuit className="h-5 w-5" aria-hidden="true" />
+          <div className="mx-auto mt-16 grid max-w-5xl gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.85fr)] lg:items-start">
+            <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-[0_24px_70px_-35px_rgba(15,23,42,0.28)] sm:p-8">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-800">
+                    <BrainCircuit className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <p className="font-bold text-slate-900">
+                      Your conversation
+                    </p>
+                    <p className="text-sm text-slate-500">French · At a café</p>
+                  </div>
                 </div>
-                <div>
-                  <p className="font-bold text-slate-900">Your conversation</p>
-                  <p className="text-sm text-slate-500">French · At a café</p>
+                <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
+                  Ready when you are
+                </span>
+              </div>
+              <div className="space-y-4 py-6">
+                <div className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-indigo-700 px-4 py-3 text-sm leading-6 text-white sm:max-w-[70%]">
+                  I would like to order a coffee and something to eat.
+                </div>
+                <div className="max-w-[90%] rounded-2xl rounded-bl-md bg-slate-100 px-4 py-3 text-sm leading-6 text-slate-700 sm:max-w-[78%]">
+                  Bien sûr. Vous pouvez dire : « Je voudrais un café et quelque
+                  chose à manger. » Would you like to try ordering a pastry too?
                 </div>
               </div>
-              <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
-                Ready when you are
-              </span>
-            </div>
-            <div className="space-y-4 py-6">
-              <div className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-indigo-700 px-4 py-3 text-sm leading-6 text-white sm:max-w-[70%]">
-                I would like to order a coffee and something to eat.
-              </div>
-              <div className="max-w-[90%] rounded-2xl rounded-bl-md bg-slate-100 px-4 py-3 text-sm leading-6 text-slate-700 sm:max-w-[78%]">
-                Bien sûr. Vous pouvez dire : « Je voudrais un café et quelque
-                chose à manger. » Would you like to try ordering a pastry too?
+              <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-500">
+                <MessageSquare
+                  className="h-4 w-4 text-indigo-700"
+                  aria-hidden="true"
+                />
+                Your next message starts the practice
               </div>
             </div>
-            <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-500">
-              <MessageSquare className="h-4 w-4 text-indigo-700" aria-hidden="true" />
-              Your next message starts the practice
+
+            <div className="rounded-3xl border border-indigo-200 bg-white p-6 shadow-[0_18px_48px_-24px_rgba(99,102,241,0.28)] lg:mt-12">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-indigo-700">
+                <FileText className="h-4 w-4" aria-hidden="true" />
+                Grounded answer
+              </div>
+              <p className="mt-4 text-sm font-semibold leading-6 text-slate-950">
+                What should I compare before choosing a mortgage?
+              </p>
+              <p className="mt-3 text-sm leading-6 text-slate-600">
+                Compare the fixed-rate period, fees, early-repayment rules, and
+                what happens at the end of the term — not just the headline
+                rate.
+              </p>
+              <div className="mt-4 rounded-2xl border border-indigo-100 bg-indigo-50 px-4 py-3">
+                <p className="flex items-start gap-2 text-xs font-semibold text-indigo-900">
+                  <FileText
+                    className="mt-0.5 h-4 w-4 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>Source · Financing guide · pp. 1–2</span>
+                </p>
+              </div>
+              <p className="mt-3 text-xs text-slate-500">
+                Illustrative example. General information only.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section
+          id="knowledge-base"
+          className="scroll-mt-24 px-6 py-20 sm:py-24"
+        >
+          <div className="mx-auto max-w-6xl rounded-[2rem] border border-indigo-100 bg-indigo-50/70 p-6 sm:p-10 lg:p-12">
+            <header className="mx-auto max-w-2xl text-center">
+              <p className="text-sm font-bold uppercase tracking-[0.16em] text-indigo-700">
+                New · Knowledge base
+              </p>
+              <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+                Practical questions, answered with sources.
+              </h2>
+              <p className="mt-4 text-lg leading-7 text-slate-600">
+                Ask about investments, mortgages, property, or related tax and
+                legal topics. EvoChat searches a curated document library and
+                answers with the source title, institution, date, and page
+                numbers — so you can check the evidence yourself.
+              </p>
+            </header>
+
+            <div className="mt-10 grid gap-6 lg:grid-cols-2 lg:items-start">
+              <div className="rounded-3xl border border-indigo-100 bg-white p-6 shadow-sm sm:p-8">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">
+                  You ask
+                </p>
+                <p className="mt-2 text-lg font-bold leading-7 text-slate-950">
+                  What should I compare before choosing a mortgage?
+                </p>
+                <div className="mt-5 rounded-2xl bg-slate-100 px-4 py-4">
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">
+                    EvoChat answers
+                  </p>
+                  <p className="mt-2 text-sm leading-6 text-slate-700">
+                    Look beyond the headline rate: compare the fixed-rate
+                    period, monthly payment, fees, early-repayment rules, and
+                    what happens at the end of the fixed term. The right
+                    trade-off depends on your budget and how long you plan to
+                    stay.
+                  </p>
+                </div>
+                <div className="mt-4 flex items-start gap-2 rounded-2xl border border-indigo-100 bg-indigo-50 px-4 py-3 text-xs font-semibold text-indigo-900">
+                  <FileText
+                    className="mt-0.5 h-4 w-4 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>Source · Financing guide · pp. 1–2</span>
+                </div>
+                <p className="mt-4 text-xs text-slate-500">
+                  Illustrative example. General information only.
+                </p>
+              </div>
+
+              <div className="space-y-6">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {knowledgeDomains.map(
+                    ({ icon: Icon, title, description }) => (
+                      <article
+                        key={title}
+                        className="rounded-2xl border border-indigo-100 bg-white p-5 shadow-sm"
+                      >
+                        <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-800">
+                          <Icon className="h-4 w-4" aria-hidden="true" />
+                        </div>
+                        <h3 className="font-bold text-slate-950">{title}</h3>
+                        <p className="mt-1 text-sm leading-5 text-slate-600">
+                          {description}
+                        </p>
+                      </article>
+                    )
+                  )}
+                </div>
+
+                <div className="rounded-3xl border border-indigo-100 bg-white p-6">
+                  <h3 className="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.14em] text-indigo-800">
+                    <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                    How it stays honest
+                  </h3>
+                  <ul className="mt-4 space-y-3">
+                    {knowledgeHonesty.map(({ icon: Icon, text }) => (
+                      <li
+                        key={text}
+                        className="flex items-start gap-3 text-sm leading-6 text-slate-700"
+                      >
+                        <Icon
+                          className="mt-0.5 h-4 w-4 shrink-0 text-indigo-700"
+                          aria-hidden="true"
+                        />
+                        <span>{text}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-8 grid gap-3 sm:grid-cols-3">
+              {knowledgeSteps.map(({ step, title, description }) => (
+                <div
+                  key={step}
+                  className="rounded-2xl border border-indigo-100 bg-white/80 p-4"
+                >
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-indigo-700">
+                    Step {step}
+                  </p>
+                  <p className="mt-1 font-bold text-slate-950">{title}</p>
+                  <p className="mt-1 text-sm leading-5 text-slate-600">
+                    {description}
+                  </p>
+                </div>
+              ))}
             </div>
           </div>
         </section>
@@ -149,14 +385,14 @@ export default function Home() {
           <div className="mx-auto max-w-7xl">
             <header className="mx-auto mb-14 max-w-2xl text-center">
               <p className="text-sm font-bold uppercase tracking-[0.16em] text-indigo-700">
-                Connected learning
+                One partner
               </p>
               <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
-                Your learning tools, working together
+                Practice and practical questions, connected
               </h2>
               <p className="mt-4 text-lg leading-7 text-slate-600">
-                Each conversation connects practice, memory, and progress into
-                one clear learning journey.
+                Conversation, memory, progress, and a sourced knowledge base
+                work together in one place.
               </p>
             </header>
 
@@ -180,9 +416,9 @@ export default function Home() {
                     description="Practice with scenarios that feel real."
                   />
                   <IntegrationCard
-                    icon={Upload}
-                    title="Your materials"
-                    description="Bring notes, images, and documents."
+                    icon={BookOpen}
+                    title="Knowledge base"
+                    description="Ask finance and property questions with cited answers."
                   />
                 </div>
                 <div className="order-first flex justify-center md:order-none">
@@ -190,9 +426,11 @@ export default function Home() {
                     <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-800">
                       <BrainCircuit className="h-6 w-6" aria-hidden="true" />
                     </div>
-                    <h3 className="text-xl font-extrabold text-slate-950">EvoChat</h3>
+                    <h3 className="text-xl font-extrabold text-slate-950">
+                      EvoChat
+                    </h3>
                     <p className="mt-1 text-sm text-slate-600">
-                      One partner for your progress
+                      One partner for practice and practical questions
                     </p>
                   </div>
                 </div>
@@ -220,11 +458,12 @@ export default function Home() {
                 Built around you
               </p>
               <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
-                Beyond flashcards. Practice that remembers.
+                Beyond flashcards. Practice that remembers — and answers that
+                show their work.
               </h2>
               <p className="mt-4 text-lg leading-7 text-slate-600">
-                EvoChat helps you turn everyday practice into lasting language
-                confidence.
+                EvoChat helps you turn everyday practice into lasting
+                confidence, with practical questions backed by sources.
               </p>
             </header>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -234,7 +473,9 @@ export default function Home() {
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <h3 className="text-lg font-bold text-slate-950">{title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-slate-600">{description}</p>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">
+                    {description}
+                  </p>
                 </article>
               ))}
             </div>
@@ -245,48 +486,66 @@ export default function Home() {
           <div className="mx-auto max-w-5xl">
             <header className="mx-auto mb-10 max-w-2xl text-center">
               <p className="text-sm font-bold uppercase tracking-[0.16em] text-indigo-700">
-                Learners say
+                Try a question
               </p>
               <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
-                A little more confidence with every session
+                What would you ask?
               </h2>
+              <p className="mt-4 text-lg leading-7 text-slate-600">
+                These are examples of the finance and property topics EvoChat
+                can help with. Answers are general information with sources, not
+                individualized advice.
+              </p>
             </header>
-            <div className="grid gap-5 md:grid-cols-2">
-              {testimonials.map(({ quote, author, role }) => (
-                <article key={author} className="surface-card p-7 sm:p-8">
-                  <div className="mb-5 flex gap-1 text-indigo-600" role="img" aria-label="5 out of 5 stars">
-                    {Array.from({ length: 5 }, (_, index) => (
-                      <Star key={index} className="h-4 w-4 fill-current" aria-hidden="true" />
-                    ))}
+            <div className="grid gap-5 sm:grid-cols-2">
+              {exampleQuestions.map(({ icon: Icon, domain, question }) => (
+                <article key={question} className="surface-card p-6 sm:p-7">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-indigo-700">
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                    {domain}
                   </div>
-                  <blockquote className="text-lg leading-7 text-slate-700">
-                    “{quote}”
-                  </blockquote>
-                  <div className="mt-6 border-t border-slate-100 pt-4">
-                    <p className="font-bold text-slate-950">{author}</p>
-                    <p className="text-sm text-slate-500">{role}</p>
-                  </div>
+                  <p className="mt-4 text-lg font-bold leading-7 text-slate-950">
+                    “{question}”
+                  </p>
                 </article>
               ))}
+            </div>
+            <div className="mt-8 text-center">
+              <button
+                type="button"
+                onClick={() => handleProtectedAction('/chat')}
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-cyan-700 to-indigo-700 px-7 py-3 font-bold text-white shadow-md shadow-indigo-900/10 transition hover:-translate-y-0.5 hover:from-cyan-800 hover:to-indigo-800"
+              >
+                Ask your own question
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <p className="mx-auto mt-3 max-w-xl text-xs leading-5 text-slate-500">
+                Examples only. EvoChat provides general information, not
+                individualized financial, legal, or tax advice.
+              </p>
             </div>
           </div>
         </section>
 
         <section className="px-6 pb-20 sm:pb-24">
           <div className="mx-auto max-w-5xl rounded-3xl bg-slate-900 px-6 py-14 text-center text-white shadow-xl shadow-slate-900/10 sm:px-12">
-            <Globe2 className="mx-auto h-8 w-8 text-indigo-300" aria-hidden="true" />
+            <BookOpen
+              className="mx-auto h-8 w-8 text-indigo-300"
+              aria-hidden="true"
+            />
             <h2 className="mx-auto mt-5 max-w-2xl text-3xl font-extrabold tracking-tight sm:text-4xl">
-              Ready to make your next conversation count?
+              Ready to practice — or get a straight answer?
             </h2>
             <p className="mx-auto mt-4 max-w-xl leading-7 text-slate-300">
-              Start practicing with a partner that remembers where you are going.
+              Start a conversation, or ask a finance or property question and
+              see the sources for yourself.
             </p>
             <button
               type="button"
               onClick={() => handleProtectedAction('/chat')}
               className="mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-cyan-700 to-indigo-700 px-7 py-3 font-bold text-white transition hover:from-cyan-800 hover:to-indigo-800"
             >
-              Start practicing
+              Start for free
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
