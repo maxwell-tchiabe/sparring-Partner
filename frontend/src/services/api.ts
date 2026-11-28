@@ -2,6 +2,15 @@
 
 const API_BASE_URL = '/api/proxy'
 
+type ChatMessageResponse = Pick<Message, 'sender' | 'content'> & {
+  _id: string
+  session_id: string
+  timestamp: string
+  audio?: string | null
+  image?: string | null
+  pdf?: string | null
+}
+
 async function requestJson<T>(path: string, init: RequestInit = {}): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${path}`, init)
   if (!response.ok) {
@@ -41,7 +50,17 @@ export const sendMessage = async (sessionId: string, text = '', audioFile: File 
     if (response.status === 429) throw new Error('Too many requests. Please wait before sending more messages.')
     throw new Error(error.detail || `Request failed with status ${response.status}`)
   }
-  return response.json() as Promise<Message>
+  const message = await response.json() as ChatMessageResponse
+  return {
+    id: message._id,
+    sessionId: message.session_id,
+    sender: message.sender,
+    content: message.content,
+    timestamp: new Date(message.timestamp),
+    audio: message.audio ?? undefined,
+    image: message.image ?? undefined,
+    pdf: message.pdf ?? undefined,
+  }
 }
 
 export const sendWebrtcOffer = (offer: RTCSessionDescriptionInit) =>
