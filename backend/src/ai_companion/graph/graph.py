@@ -10,7 +10,9 @@ from ai_companion.graph.nodes import (
     audio_node,
     context_injection_node,
     conversation_node,
+    domain_detection_node,
     image_node,
+    knowledge_retrieval_node,
     memory_extraction_node,
     memory_injection_node,
     router_node,
@@ -26,8 +28,10 @@ def create_workflow_graph():
     # Add all nodes
     graph_builder.add_node("memory_extraction_node", memory_extraction_node)
     graph_builder.add_node("router_node", router_node)
+    graph_builder.add_node("domain_detection_node", domain_detection_node)
     graph_builder.add_node("context_injection_node", context_injection_node)
     graph_builder.add_node("memory_injection_node", memory_injection_node)
+    graph_builder.add_node("knowledge_retrieval_node", knowledge_retrieval_node)
     graph_builder.add_node("conversation_node", conversation_node)
     graph_builder.add_node("image_node", image_node)
     graph_builder.add_node("audio_node", audio_node)
@@ -41,11 +45,15 @@ def create_workflow_graph():
     graph_builder.add_edge("memory_extraction_node", "router_node")
 
     # Then inject both context and memories
-    graph_builder.add_edge("router_node", "context_injection_node")
+    graph_builder.add_edge("router_node", "domain_detection_node")
+    graph_builder.add_edge("domain_detection_node", "context_injection_node")
     graph_builder.add_edge("context_injection_node", "memory_injection_node")
+    graph_builder.add_edge("memory_injection_node", "knowledge_retrieval_node")
 
     # Then proceed to appropriate response node
-    graph_builder.add_conditional_edges("memory_injection_node", select_workflow)
+    graph_builder.add_conditional_edges(
+        "knowledge_retrieval_node", select_workflow
+    )
 
     # Check for summarization after any response
     graph_builder.add_conditional_edges(

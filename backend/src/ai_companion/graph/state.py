@@ -1,3 +1,5 @@
+from typing import Any
+
 from langgraph.graph import MessagesState
 
 
@@ -22,4 +24,6 @@ class AICompanionState(MessagesState):
     current_activity: str
     apply_activity: bool
     memory_context: str
+    detected_domain: str
+    retrieved_evidence: list[dict[str, Any]]
     user_id: str

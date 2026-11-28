@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     ITT_MODEL_NAME: str = "meta-llama/llama-4-scout-17b-16e-instruct"
 
     MEMORY_TOP_K: int = 3
+    KNOWLEDGE_BASE_INDEX_TTL_SECONDS: int = 300
     ROUTER_MESSAGES_TO_ANALYZE: int = 3
     TOTAL_MESSAGES_SUMMARY_TRIGGER: int = 20
     TOTAL_MESSAGES_AFTER_SUMMARY: int = 5

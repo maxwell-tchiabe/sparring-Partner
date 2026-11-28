@@ -1,12 +1,20 @@
+import logging
 import os
 from uuid import uuid4
 
 from langchain_core.messages import AIMessage, HumanMessage, RemoveMessage
 from langchain_core.runnables import RunnableConfig
 
+from ai_companion.core.prompts import (
+    DOMAIN_ROLE_INSTRUCTIONS,
+    NO_DOMAIN_ROLE_INSTRUCTIONS,
+    format_knowledge_evidence,
+)
 from ai_companion.graph.state import AICompanionState
 from ai_companion.graph.utils.chains import (
     get_character_response_chain,
+    get_domain_detection_chain,
+    get_hyde_chain,
     get_router_chain,
 )
 from ai_companion.graph.utils.helpers import (
@@ -14,9 +22,14 @@ from ai_companion.graph.utils.helpers import (
     get_text_to_image_module,
     get_text_to_speech_module,
 )
+from ai_companion.modules.knowledge_base.retriever import (
+    get_knowledge_base_retriever,
+)
 from ai_companion.modules.memory.long_term.memory_manager import get_memory_manager
 from ai_companion.modules.schedules.context_generation import ScheduleContextGenerator
 from ai_companion.settings import settings
+
+logger = logging.getLogger(__name__)
 
 
 async def router_node(state: AICompanionState):
@@ -27,6 +40,42 @@ async def router_node(state: AICompanionState):
     return {"workflow": response.response_type}
 
 
+async def domain_detection_node(state: AICompanionState):
+    chain = get_domain_detection_chain()
+    result = await chain.ainvoke(
+        {"messages": state["messages"][-settings.ROUTER_MESSAGES_TO_ANALYZE :]}
+    )
+    return {"detected_domain": result.domain}
+
+
+async def knowledge_retrieval_node(state: AICompanionState):
+    domain = state.get("detected_domain", "none")
+    if domain == "none":
+        return {"retrieved_evidence": []}
+
+    messages = state.get("messages") or []
+    if not messages or messages[-1].type != "human":
+        logger.warning("Skipping knowledge retrieval: latest message is not from the user")
+        return {"retrieved_evidence": []}
+
+    query = messages[-1].content
+    if not isinstance(query, str):
+        logger.warning("Skipping knowledge retrieval: latest message is not text")
+        return {"retrieved_evidence": []}
+
+    hypothetical_document = await get_hyde_chain().ainvoke({"query": query})
+    if not hypothetical_document.strip():
+        logger.warning("Skipping knowledge retrieval: HyDE returned no text")
+        return {"retrieved_evidence": []}
+
+    evidence = await get_knowledge_base_retriever().retrieve(
+        original_query=query,
+        hypothetical_document=hypothetical_document,
+        domain=domain,
+    )
+    return {"retrieved_evidence": evidence}
+
+
 def context_injection_node(state: AICompanionState):
     schedule_context = ScheduleContextGenerator.get_current_activity()
     if schedule_context != state.get("current_activity", ""):
@@ -34,6 +83,22 @@ def context_injection_node(state: AICompanionState):
     else:
         apply_activity = False
     return {"apply_activity": apply_activity, "current_activity": schedule_context}
+
+
+def _character_prompt_context(state: AICompanionState) -> dict[str, str]:
+    domain = state.get("detected_domain", "none")
+    knowledge_section = ""
+    if domain != "none":
+        knowledge_section = (
+            "# Retrieved Knowledge-Base Evidence\n\n"
+            f"{format_knowledge_evidence(state.get('retrieved_evidence', []))}"
+        )
+    return {
+        "domain_instructions": DOMAIN_ROLE_INSTRUCTIONS.get(
+            domain, NO_DOMAIN_ROLE_INSTRUCTIONS
+        ),
+        "knowledge_section": knowledge_section,
+    }
 
 
 async def conversation_node(state: AICompanionState, config: RunnableConfig):
@@ -47,6 +112,7 @@ async def conversation_node(state: AICompanionState, config: RunnableConfig):
             "messages": state["messages"],
             "current_activity": current_activity,
             "memory_context": memory_context,
+            **_character_prompt_context(state),
         },
         config,
     )
@@ -76,6 +142,7 @@ async def image_node(state: AICompanionState, config: RunnableConfig):
             "messages": updated_messages,
             "current_activity": current_activity,
             "memory_context": memory_context,
+            **_character_prompt_context(state),
         },
         config,
     )
@@ -95,6 +162,7 @@ async def audio_node(state: AICompanionState, config: RunnableConfig):
             "messages": state["messages"],
             "current_activity": current_activity,
             "memory_context": memory_context,
+            **_character_prompt_context(state),
         },
         config,
     )

@@ -1,8 +1,26 @@
+from typing import Literal
+
+from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from pydantic import BaseModel, Field
 
-from ai_companion.core.prompts import CHARACTER_CARD_PROMPT, ROUTER_PROMPT
+from ai_companion.core.prompts import (
+    CHARACTER_CARD_PROMPT,
+    DOMAIN_DETECTION_PROMPT,
+    HYDE_PROMPT,
+    ROUTER_PROMPT,
+)
 from ai_companion.graph.utils.helpers import AsteriskRemovalParser, get_chat_model
+
+
+class DomainClassification(BaseModel):
+    domain: Literal[
+        "finance_investing",
+        "financing_mortgages",
+        "real_estate",
+        "taxes_legal",
+        "none",
+    ] = Field(description="The most relevant domain for the user's latest intent")
 
 
 class RouterResponse(BaseModel):
@@ -23,6 +41,31 @@ def get_router_chain():
     )
 
     return prompt | model
+
+
+def get_domain_detection_chain():
+    model = get_chat_model(temperature=0.0).with_structured_output(
+        DomainClassification,
+        method="json_schema",
+        strict=True,
+    )
+    prompt = ChatPromptTemplate.from_messages(
+        [
+            ("system", DOMAIN_DETECTION_PROMPT),
+            MessagesPlaceholder(variable_name="messages"),
+        ]
+    )
+    return prompt | model
+
+
+def get_hyde_chain():
+    prompt = ChatPromptTemplate.from_messages(
+        [
+            ("system", HYDE_PROMPT),
+            ("human", "User question:\n{query}"),
+        ]
+    )
+    return prompt | get_chat_model(temperature=0.2) | StrOutputParser()
 
 
 def get_character_response_chain(summary: str = ""):

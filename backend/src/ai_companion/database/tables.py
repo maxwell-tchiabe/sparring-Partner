@@ -1,18 +1,21 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 from uuid import UUID, uuid4
 
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
+    BigInteger,
     CheckConstraint,
+    Date,
     DateTime,
     ForeignKey,
     Index,
+    Integer,
     String,
     Text,
 )
 from sqlalchemy import text as sql_text
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -92,3 +95,80 @@ Index(
     postgresql_using="hnsw",
     postgresql_ops={"embedding": "vector_cosine_ops"},
 )
+
+
+class KnowledgeDocument(Base):
+    __tablename__ = "knowledge_documents"
+
+    document_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    source_path: Mapped[str] = mapped_column(Text, nullable=False, unique=True)
+    source_url: Mapped[str | None] = mapped_column(Text)
+    sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    page_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    institution: Mapped[str | None] = mapped_column(Text)
+    publication_date: Mapped[date | None] = mapped_column(Date)
+    legal_validity: Mapped[str | None] = mapped_column(Text)
+    category: Mapped[str | None] = mapped_column(Text)
+    language: Mapped[str | None] = mapped_column(Text)
+    version: Mapped[str | None] = mapped_column(Text)
+    embedding_model: Mapped[str] = mapped_column(
+        Text, nullable=False, server_default=sql_text("''")
+    )
+    document_metadata: Mapped[dict[str, Any]] = mapped_column(
+        "metadata",
+        JSONB,
+        nullable=False,
+        default=dict,
+        server_default=sql_text("'{}'::jsonb"),
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=sql_text("now()")
+    )
+
+    __table_args__ = (
+        CheckConstraint("page_count >= 0", name="knowledge_documents_page_count_check"),
+        Index("knowledge_documents_category_idx", "category"),
+    )
+
+
+class KnowledgeDocumentChunk(Base):
+    __tablename__ = "knowledge_document_chunks"
+
+    chunk_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    document_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("knowledge_documents.document_id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    chunk_index: Mapped[int] = mapped_column(Integer, nullable=False)
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    page_start: Mapped[int] = mapped_column(Integer, nullable=False)
+    page_end: Mapped[int] = mapped_column(Integer, nullable=False)
+    page_numbers: Mapped[list[int]] = mapped_column(ARRAY(Integer), nullable=False)
+    section_title: Mapped[str | None] = mapped_column(Text)
+    embedding: Mapped[list[float]] = mapped_column(Vector(384), nullable=False)
+
+    __table_args__ = (
+        CheckConstraint(
+            "page_end >= page_start", name="knowledge_document_chunks_page_range_check"
+        ),
+        CheckConstraint(
+            "chunk_index >= 0", name="knowledge_document_chunks_index_check"
+        ),
+        CheckConstraint(
+            "page_start >= 1", name="knowledge_document_chunks_page_start_check"
+        ),
+        Index(
+            "knowledge_document_chunks_document_index_key",
+            "document_id",
+            "chunk_index",
+            unique=True,
+        ),
+        Index(
+            "knowledge_document_chunks_embedding_hnsw_idx",
+            "embedding",
+            postgresql_using="hnsw",
+            postgresql_ops={"embedding": "vector_cosine_ops"},
+        ),
+    )

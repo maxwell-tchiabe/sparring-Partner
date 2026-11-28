@@ -49,7 +49,7 @@ class VectorStore:
             self.session_factory = AsyncSessionLocal
             self._initialized = True
 
-    async def _encode(self, text: str) -> list[float]:
+    async def encode_text(self, text: str) -> list[float]:
         embedding = await asyncio.to_thread(self.model.encode, text)
         return embedding.tolist()
 
@@ -76,7 +76,7 @@ class VectorStore:
         self, text: str, user_id: str, metadata: dict[str, Any]
     ) -> None:
         """Insert a memory or update a similar memory belonging to the same user."""
-        embedding = await self._encode(text)
+        embedding = await self.encode_text(text)
         distance = LongTermMemory.embedding.cosine_distance(embedding)
         similarity = (1 - distance).label("similarity")
         statement = (
@@ -110,7 +110,7 @@ class VectorStore:
         self, query: str, user_id: str, k: int = 5
     ) -> list[Memory]:
         """Return the nearest memories for one user, ordered by cosine similarity."""
-        query_embedding = await self._encode(query)
+        query_embedding = await self.encode_text(query)
         distance = LongTermMemory.embedding.cosine_distance(query_embedding)
         similarity = (1 - distance).label("similarity")
         statement = (

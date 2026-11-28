@@ -83,6 +83,7 @@ jobs:
           tests.test_dashboard_module
           tests.test_helpers
           tests.test_image_modules
+          tests.test_knowledge_base
           tests.test_memory_modules
           tests.test_schedule_context
           tests.test_speech_modules

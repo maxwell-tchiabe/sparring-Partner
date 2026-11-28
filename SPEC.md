@@ -66,23 +66,29 @@ on the JWT subject when present, otherwise client IP (`get_user_identifier` in
 4. Run the LangGraph agent with the authenticated `user_id`, `AsyncSqliteSaver` as
    checkpointer, `thread_id` = `session_id` — so **conversation state is per chat session** in SQLite
    (`settings.SHORT_TERM_MEMORY_DB_PATH`, `/app/data/memory.db` in the container).
-5. Read back final state: `workflow` field selects response type
+5. Classify the latest user intent using recent conversation context. For finance,
+    financing, real-estate, or related tax/legal topics, retrieve document evidence
+    using HyDE + original-query BM25 + HyDE vector search + RRF + original-query
+    reranking. Other topics skip document retrieval.
+6. Read back final state: `workflow` field selects response type
    (`conversation` | `audio` | `image`); for `audio` the `audio_buffer` (bytes or
    BytesIO) is base64-encoded, for `image` the file at `image_path` is read and
    base64-encoded.
-6. Persist the assistant message; queue `DashboardService.process_message_for_dashboard`
+7. Persist the assistant message; queue `DashboardService.process_message_for_dashboard`
    as a FastAPI `BackgroundTasks` job (badges, error/insight analysis).
-7. Return message JSON (`_id`, `timestamp`, `sender`, `session_id`, `content`, `audio`, `image`).
+8. Return message JSON (`_id`, `timestamp`, `sender`, `session_id`, `content`, `audio`, `image`).
 
 ## 5. Agent graph
 
 Defined in `graph/graph.py`, state in `graph/state.py` (`AICompanionState` extends
-LangGraph `MessagesState`; extra keys: `summary`, `workflow`, `audio_buffer`,
-`image_path`, `current_activity`, `apply_activity`, `memory_context`).
+LangGraph `MessagesState`; extra keys include `summary`, `workflow`, `audio_buffer`,
+`image_path`, `current_activity`, `apply_activity`, `memory_context`,
+`detected_domain`, and `retrieved_evidence`).
 
 ```
-START → memory_extraction_node → router_node → context_injection_node
-      → memory_injection_node → {select_workflow} → conversation | image | audio node
+START → memory_extraction_node → router_node → domain_detection_node
+      → context_injection_node → memory_injection_node → knowledge_retrieval_node
+      → {select_workflow} → conversation | image | audio node
       → {should_summarize_conversation} → summarize_conversation_node | END
 ```
 
@@ -90,6 +96,17 @@ START → memory_extraction_node → router_node → context_injection_node
   scoped to the authenticated user.
 - `router_node` decides the `workflow`; `context_injection_node` adds schedule/current
   activity; `memory_injection_node` adds retrieved long-term memories to the prompt.
+- `domain_detection_node` uses structured LLM output and recent conversation context
+  to detect finance/investing, financing/mortgages, real-estate, and tax/legal topics.
+  `knowledge_retrieval_node` skips other topics; for detected domains it performs
+  HyDE, BM25 over the original query, vector search over the hypothetical passage,
+  Reciprocal Rank Fusion, and reranking against the original query. Retrieved
+  excerpts and citation metadata are passed to Ava's system prompt as untrusted
+  reference evidence (the section is omitted for non-domain turns); without matches,
+  the assistant must not invent citations. The in-process BM25 index refreshes after
+  `KNOWLEDGE_BASE_INDEX_TTL_SECONDS` (default 300, `<= 0` disables refresh), and the
+  node degrades to empty evidence when the latest message is not usable text or HyDE
+  returns nothing.
 - Summarization triggers when the checkpointed message count exceeds
   `TOTAL_MESSAGES_SUMMARY_TRIGGER` (20): the summarize node extends the running
   `summary` and deletes all but the last `TOTAL_MESSAGES_AFTER_SUMMARY` (5)
@@ -104,6 +121,7 @@ START → memory_extraction_node → router_node → context_injection_node
 | Sessions, messages, dashboard data | PostgreSQL | SQLAlchemy: `database/repository.py`; migrations: `migrations/` |
 | Conversation checkpoints / short-term | SQLite via `langgraph-checkpoint-sqlite` | `/app/data/memory.db` (Cloud Run in-memory volume; local `backend/short_term_memory/`) |
 | Long-term memories | PostgreSQL + pgvector, embedded with sentence-transformers | `long_term_memories` table; vectors are user-scoped and searched by cosine distance |
+| Domain knowledge base | PostgreSQL + pgvector | Alembic-managed `knowledge_documents` and `knowledge_document_chunks`; existing 384-dimensional vectors are imported from the external SQL dump |
 
 PostgreSQL tables: `chat_sessions (id, title, created_at, user_id)`,
 `messages (id, session_id FK cascade, sender check user|assistant, content jsonb,
@@ -149,6 +167,9 @@ Model defaults: `openai/gpt-oss-20b` (main and small),
   API starts.
 - **Local Compose**: the one-shot migration service applies pending Alembic revisions
   before the API starts; a migration failure blocks API startup.
+- The finance/property SQL dump is external to Git. Import it separately in local and
+  staging using the secure procedure in `docs/FINANCE-KNOWLEDGE-BASE.md`; it is not
+  transferred by the deployment workflow.
 - **Frontend**: Vercel (preview on PR to `main`, production on push to `main`).
 - **Observability**: Prometheus `/metrics`, OpenTelemetry → Tempo (10% trace
   sampling, endpoint `tempo:4317`), Loki + Promtail logs, Grafana dashboards —
@@ -160,6 +181,6 @@ Model defaults: `openai/gpt-oss-20b` (main and small),
 
 - Stdlib `unittest`, run with `PYTHONPATH=src`; tests must `setdefault` required env
   vars before importing `ai_companion`. No network calls — PostgreSQL/LLM are mocked.
-- Two CI groups: unit (6 modules, listed explicitly in the workflow) and integration
+- Two CI groups: unit (7 modules, listed explicitly in the workflow) and integration
   (`tests.test_api_integration`, FastAPI `TestClient` with `verify_token` patched).
 - Frontend has no tests; `tsc --noEmit` is the only static check.
