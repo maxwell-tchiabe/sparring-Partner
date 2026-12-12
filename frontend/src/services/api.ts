@@ -2,6 +2,13 @@
 
 const API_BASE_URL = '/api/proxy'
 
+function redirectToLogin() {
+  if (typeof window === 'undefined') return
+  const loginUrl = new URL('/login', window.location.origin)
+  loginUrl.searchParams.set('redirectTo', window.location.pathname)
+  window.location.assign(loginUrl)
+}
+
 type ChatMessageResponse = Pick<Message, 'sender' | 'content'> & {
   _id: string
   session_id: string
@@ -14,6 +21,7 @@ type ChatMessageResponse = Pick<Message, 'sender' | 'content'> & {
 async function requestJson<T>(path: string, init: RequestInit = {}): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${path}`, init)
   if (!response.ok) {
+    if (response.status === 401) redirectToLogin()
     const error = await response.json().catch(() => ({})) as { detail?: string }
     throw new Error(error.detail || `Request failed with status ${response.status}`)
   }
@@ -46,6 +54,7 @@ export const sendMessage = async (sessionId: string, text = '', audioFile: File 
 
   const response = await fetch(`${API_BASE_URL}/api/chat`, { method: 'POST', body: formData })
   if (!response.ok) {
+    if (response.status === 401) redirectToLogin()
     const error = await response.json().catch(() => ({})) as { detail?: string }
     if (response.status === 429) throw new Error('Too many requests. Please wait before sending more messages.')
     throw new Error(error.detail || `Request failed with status ${response.status}`)

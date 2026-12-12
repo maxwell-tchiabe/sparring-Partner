@@ -137,7 +137,11 @@ timestamp, audio, image, pdf)`.
 
 - Route gate: `frontend/src/proxy.ts` (Next 16 middleware). Public paths: `/`,
   `/login`, `/signup`, `/contact`, `/reset-password`, `/terms`, `/privacy`,
-  `/impressum`. Missing Auth.js session → redirect to `/login?redirectTo=…`.
+  `/impressum`. Missing Auth.js session or failed Keycloak token refresh →
+  redirect to `/login?redirectTo=…`. Authenticated users are signed out and
+  redirected to `/login` after 10 minutes without browser activity (pointer,
+  keyboard, touch, wheel, or scroll input) while the frontend is open. API
+  requests that receive `401` also redirect to login.
 - Pages: `/` (landing), `/login`, `/signup`, `/reset-password`, `/chat`,
   `/chat/[sessionId]`, `/dashboard`, `/admin`, `/voice`, `/upgrade`, legal pages.
 - API base: `NEXT_PUBLIC_API_BASE_URL` (fallback `http://localhost:8080`), used in
@@ -146,7 +150,14 @@ timestamp, audio, image, pdf)`.
   (frontend WebRTC calling a not-yet-implemented endpoint).
 - Auth state: `src/contexts/AuthContext.tsx` wraps Auth.js `useSession`;
   login flows run through `/api/auth/[...nextauth]` and Keycloak.
-  the session is synced to the backend cookie via `/api/auth/session`.
+  Keycloak access tokens are refreshed by the Auth.js JWT callback when they are
+  within 60 seconds of expiry. If refresh is missing or fails, the session is
+  treated as expired and the user is signed out to `/login`. The checked-in realm
+  export sets access-token lifetime to 5 minutes and SSO idle timeout to 30 minutes;
+  the frontend 10-minute inactivity timeout is independent of those Keycloak values.
+  Auth.js session `maxAge` is not overridden, so its default JWT lifetime still
+  applies outside the active frontend idle timer.
+  The session is synced to the backend cookie via `/api/auth/session`.
 
 ## 8. Configuration
 

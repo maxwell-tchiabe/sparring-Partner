@@ -2,7 +2,9 @@
 
 import LoadingSpinner from '@/components/ui/LoadingSpinner'
 import { signIn, signOut, useSession } from 'next-auth/react'
-import { createContext, useContext } from 'react'
+import { createContext, useContext, useEffect } from 'react'
+
+const IDLE_TIMEOUT_MS = 10 * 60 * 1000
 
 type AuthUser = { id: string; email?: string | null; name?: string | null }
 
@@ -25,8 +27,50 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined)
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const { data, status } = useSession()
   const loading = status === 'loading'
-  const isAuthenticated = status === 'authenticated'
+  const hasRefreshError = data?.error === 'RefreshTokenError'
+  const isAuthenticated = status === 'authenticated' && !hasRefreshError
   const user = isAuthenticated && data?.user ? { id: data.user.id, email: data.user.email, name: data.user.name } : null
+
+  useEffect(() => {
+    if (!hasRefreshError) return
+    void signOut({ callbackUrl: '/login' })
+  }, [hasRefreshError])
+
+  useEffect(() => {
+    if (!isAuthenticated) return
+
+    let idleTimer: number
+    let lastPointerMove = 0
+    const resetIdleTimer = () => {
+      window.clearTimeout(idleTimer)
+      idleTimer = window.setTimeout(() => {
+        void signOut({ callbackUrl: '/login' })
+      }, IDLE_TIMEOUT_MS)
+    }
+    const handlePointerMove = () => {
+      const now = Date.now()
+      if (now - lastPointerMove < 1000) return
+      lastPointerMove = now
+      resetIdleTimer()
+    }
+    const activityEvents: Array<keyof WindowEventMap> = [
+      'pointerdown',
+      'keydown',
+      'touchstart',
+      'wheel',
+      'scroll',
+    ]
+
+    resetIdleTimer()
+    activityEvents.forEach((event) => window.addEventListener(event, resetIdleTimer, { passive: true }))
+    window.addEventListener('pointermove', handlePointerMove, { passive: true })
+
+    return () => {
+      window.clearTimeout(idleTimer)
+      activityEvents.forEach((event) => window.removeEventListener(event, resetIdleTimer))
+      window.removeEventListener('pointermove', handlePointerMove)
+    }
+  }, [isAuthenticated])
 
   const signInWithKeycloak = async (action: 'login' | 'register' | 'reset' = 'login') => {
     await signIn('keycloak', undefined, action === 'login' ? undefined : { kc_action: action === 'register' ? 'register' : 'UPDATE_PASSWORD' })

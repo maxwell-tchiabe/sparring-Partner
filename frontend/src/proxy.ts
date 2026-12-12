@@ -6,14 +6,15 @@ const publicPaths = ['/', '/login', '/signup', '/contact', '/reset-password', '/
 export default auth((request) => {
   const pathname = request.nextUrl.pathname
   const isPublicPath = publicPaths.some((path) => pathname === path || pathname.startsWith(`${path}/`))
+  const isAuthenticated = Boolean(request.auth && request.auth.error !== 'RefreshTokenError')
 
-  if (!request.auth && !isPublicPath) {
+  if (!isAuthenticated && !isPublicPath) {
     const loginUrl = new URL('/login', request.nextUrl.origin)
     loginUrl.searchParams.set('redirectTo', pathname)
     return NextResponse.redirect(loginUrl)
   }
 
-  if (request.auth && (pathname === '/login' || pathname === '/signup')) {
+  if (isAuthenticated && (pathname === '/login' || pathname === '/signup')) {
     return NextResponse.redirect(new URL('/dashboard', request.nextUrl.origin))
   }
 
