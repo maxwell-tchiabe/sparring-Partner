@@ -37,13 +37,19 @@ $env:PYTHONPATH="src"; uv run python -m unittest discover -s tests -v    # full 
 
 ```powershell
 npm run dev      # dev server on :3000
+npm test         # Jest unit tests + Playwright E2E tests
+npm run test:unit
+npx playwright install chromium  # one-time local browser setup
+npm run test:e2e
 npx tsc --noEmit # typecheck — this is the only working static check
 ```
 
 - `npm run lint` (`next lint`) is **broken on Next 16** — it fails with an "Invalid
   project directory" error. Don't treat it as a signal; use `tsc --noEmit`.
-- There is **no test suite** (no `test` script; CI runs `npm test || true`). Prettier
-  config lives at `frontend/.prettierrc`.
+- Unit tests use Jest with jsdom/React Testing Library. E2E tests use Playwright
+  with a locally generated Auth.js test session and a mock backend; they do not
+  require Keycloak credentials or a running backend. CI runs both suites as
+  required checks. Prettier config lives at `frontend/.prettierrc`.
 - New package deps are rare; `package-lock.json` must stay in sync (CI caches on it).
 
 ## Architecture gotchas

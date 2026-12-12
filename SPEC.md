@@ -200,4 +200,9 @@ Model defaults: `openai/gpt-oss-20b` (main and small),
   vars before importing `ai_companion`. No network calls — PostgreSQL/LLM are mocked.
 - Two CI groups: unit (7 modules, listed explicitly in the workflow) and integration
   (`tests.test_api_integration`, FastAPI `TestClient` with `verify_token` patched).
-- Frontend has no tests; `tsc --noEmit` is the only static check.
+- Frontend unit/component tests use Jest with jsdom and React Testing Library;
+  Playwright E2E tests cover auth gating, dashboard data, and chat session/message
+  flow. E2E uses a signed test-only Auth.js session and a local mock backend, with
+  no Keycloak credentials or production auth bypass. `npm test` runs both suites;
+  preview and production workflows fail when either suite fails. `npx tsc --noEmit`
+  remains the frontend typecheck.
