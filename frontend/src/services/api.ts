@@ -16,6 +16,7 @@ type ChatMessageResponse = Pick<Message, 'sender' | 'content'> & {
   audio?: string | null
   image?: string | null
   pdf?: string | null
+  session_title?: string | null
 }
 
 async function requestJson<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -69,6 +70,7 @@ export const sendMessage = async (sessionId: string, text = '', audioFile: File 
     audio: message.audio ?? undefined,
     image: message.image ?? undefined,
     pdf: message.pdf ?? undefined,
+    ...(message.session_title ? { sessionTitle: message.session_title } : {}),
   }
 }
 

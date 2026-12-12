@@ -88,6 +88,8 @@ on the JWT subject when present, otherwise client IP (`get_user_identifier` in
    a 3-8 word title from the first user and assistant messages and persist it. On
    generation failure, persist a concise fallback from the first user message.
 8. Return message JSON (`_id`, `timestamp`, `sender`, `session_id`, `content`, `audio`, `image`).
+   The response includes `session_title` when the first exchange successfully updates
+   the chat session title.
    Assistant `content.sources` contains `index`, `title`, `institution`,
    `publicationDate`, `pageNumbers`, `sourceUrl`, `legalValidity`, and `version`.
    The frontend renders a source list under the message and links inline `[n]`

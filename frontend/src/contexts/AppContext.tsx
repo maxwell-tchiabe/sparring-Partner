@@ -156,6 +156,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
       )
         .then(async (response) => {
           setMessages((prev) => [...prev, response]);
+          if (response.sessionTitle) {
+            const sessionTitle = response.sessionTitle;
+            setChatHistory((prev) =>
+              prev.map((chat) =>
+                chat.id === messageData.sessionId
+                  ? { ...chat, title: sessionTitle }
+                  : chat
+              )
+            );
+          }
           // Refresh chat history to update UI
           const sessions = await getChatSessions();
           setChatHistory(sessions);

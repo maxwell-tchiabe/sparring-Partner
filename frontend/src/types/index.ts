@@ -62,6 +62,7 @@ export interface Message {
   audio?: string;
   image?: string;
   pdf?: string;
+  sessionTitle?: string;
 }
 
 export interface KnowledgeSource {

@@ -214,6 +214,10 @@ class ApiIntegrationTests(unittest.TestCase):
             )
 
         self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json()["session_title"],
+            "Friendly conversation about greetings",
+        )
         generate_title.assert_awaited_once_with("Hello", "Hello back")
         self.database.update_chat_session.assert_awaited_once_with(
             "session-1",

@@ -301,6 +301,7 @@ async def chat_handler(
 
         # Store assistant's response
         stored_assistant_message = await db.save_message(assistant_message)
+        session_title = None
 
         if session.title == "New Chat Session":
             try:
@@ -317,10 +318,12 @@ async def chat_handler(
                 generated_title = normalize_chat_session_title("", content)
 
             try:
-                await db.update_chat_session(
+                title_updated = await db.update_chat_session(
                     session_id,
                     {"title": generated_title},
                 )
+                if title_updated:
+                    session_title = generated_title
             except Exception as e:
                 logger.warning(
                     "Could not persist title for chat session %s: %s",
@@ -336,7 +339,8 @@ async def chat_handler(
             "session_id": session_id,
             "content": stored_assistant_message.content.model_dump(by_alias=True),
             "audio": stored_assistant_message.audio,
-            "image": stored_assistant_message.image
+            "image": stored_assistant_message.image,
+            "session_title": session_title,
         }
 
         # Trigger background processing for dashboard (errors, badges)

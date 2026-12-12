@@ -249,6 +249,46 @@ describe('AppProvider', () => {
     );
   });
 
+  it('updates chat history with the generated session title', async () => {
+    let resolveHistoryRefresh!: (sessions: ChatSession[]) => void;
+    const historyRefresh = new Promise<ChatSession[]>((resolve) => {
+      resolveHistoryRefresh = resolve;
+    });
+    const generatedTitle = 'Planning a first home purchase';
+
+    mockGetChatSessions
+      .mockResolvedValueOnce([session])
+      .mockReturnValueOnce(historyRefresh);
+    mockSendMessage.mockResolvedValueOnce({
+      ...assistantMessage,
+      sessionTitle: generatedTitle,
+    });
+
+    const { result } = renderHook(() => useApp(), { wrapper });
+    await waitFor(() => {
+      expect(result.current.chatHistory).toEqual([session]);
+    });
+
+    act(() => {
+      result.current.addMessage({
+        sessionId: session.id,
+        sender: 'user',
+        content: { type: 'conversation', text: 'I am planning to buy a home' },
+      });
+    });
+
+    await waitFor(() => {
+      expect(result.current.chatHistory).toEqual([
+        { ...session, title: generatedTitle },
+      ]);
+    });
+
+    await act(async () => {
+      resolveHistoryRefresh([{ ...session, title: generatedTitle }]);
+      await historyRefresh;
+    });
+  });
+
   it('does not navigate when the user is already viewing that session', async () => {
     setPath(`/chat/${session.id}`);
     const { result } = renderHook(() => useApp(), { wrapper });
