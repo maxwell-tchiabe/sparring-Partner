@@ -21,6 +21,10 @@ from slowapi.util import get_remote_address
 from ai_companion.core.auth import verify_token
 from ai_companion.database.repository import db
 from ai_companion.graph import graph_builder
+from ai_companion.graph.utils.chains import (
+    generate_chat_session_title,
+    normalize_chat_session_title,
+)
 from ai_companion.models.chat_session import ChatSession
 from ai_companion.models.message import Message, MessageContent
 from ai_companion.modules.dashboard.service import DashboardService
@@ -28,6 +32,9 @@ from ai_companion.modules.image import ImageToText
 from ai_companion.modules.knowledge_base.citations import build_knowledge_sources
 from ai_companion.modules.speech import SpeechToText, TextToSpeech
 from ai_companion.settings import settings
+
+# API boundary handlers intentionally normalize unexpected failures.
+# ruff: noqa: BLE001
 
 logger = logging.getLogger(__name__)
 
@@ -294,6 +301,32 @@ async def chat_handler(
 
         # Store assistant's response
         stored_assistant_message = await db.save_message(assistant_message)
+
+        if session.title == "New Chat Session":
+            try:
+                generated_title = await generate_chat_session_title(
+                    content,
+                    str(response_message),
+                )
+            except Exception as e:
+                logger.warning(
+                    "Could not generate title for chat session %s: %s",
+                    session_id,
+                    e,
+                )
+                generated_title = normalize_chat_session_title("", content)
+
+            try:
+                await db.update_chat_session(
+                    session_id,
+                    {"title": generated_title},
+                )
+            except Exception as e:
+                logger.warning(
+                    "Could not persist title for chat session %s: %s",
+                    session_id,
+                    e,
+                )
 
         # Prepare response data
         response_data = {

@@ -29,6 +29,75 @@ class RouterResponse(BaseModel):
     )
 
 
+class ChatTitleResponse(BaseModel):
+    title: str = Field(
+        description="A concise chat title containing between 3 and 8 words"
+    )
+
+
+def normalize_chat_session_title(title: str, fallback: str) -> str:
+    printable_title = "".join(
+        character for character in title.strip().strip("\"'") if character.isprintable()
+    )
+    printable_title = " ".join(printable_title.split())
+    words = printable_title.split()
+
+    if 3 <= len(words) <= 8:
+        return " ".join(words)[:255]
+
+    if len(words) > 8:
+        return " ".join(words[:8])[:255]
+
+    fallback_words = fallback.split()
+    if fallback_words:
+        fallback_title = "Chat about " + " ".join(fallback_words[:5])
+        fallback_words = fallback_title.split()
+        if len(fallback_words) >= 3:
+            return " ".join(fallback_words)[:255]
+
+    return "New conversation topic"
+
+
+async def generate_chat_session_title(
+    first_user_message: str,
+    first_assistant_message: str,
+) -> str:
+    prompt = ChatPromptTemplate.from_messages(
+        [
+            (
+                "system",
+                (
+                    "Create a concise title for this first chat exchange. "
+                    "Return exactly 3 to 8 words. Use the main topic, not greetings or "
+                    "generic labels. Do not add quotes or punctuation at the end."
+                ),
+            ),
+            (
+                "human",
+                (
+                    "User message:\n{user_message}\n\n"
+                    "Assistant response:\n{assistant_message}"
+                ),
+            ),
+        ]
+    )
+    model = get_chat_model(temperature=0.2).with_structured_output(
+        ChatTitleResponse,
+        method="json_schema",
+        strict=True,
+    )
+    response = await (prompt | model).ainvoke(
+        {
+            "user_message": first_user_message[:2000],
+            "assistant_message": first_assistant_message[:2000],
+        }
+    )
+    return normalize_chat_session_title(
+        response.title,
+        first_user_message,
+    )
+
+
 def get_router_chain():
     model = get_chat_model(temperature=0.3).with_structured_output(
         RouterResponse,

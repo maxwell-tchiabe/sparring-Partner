@@ -9,6 +9,7 @@ os.environ.setdefault("ELEVENLABS_VOICE_ID", "test-voice-id")
 os.environ.setdefault("TOGETHER_API_KEY", "test-together-key")
 from fastapi.testclient import TestClient
 
+from ai_companion.graph.utils.chains import normalize_chat_session_title
 from ai_companion.interfaces.api.main import app
 from ai_companion.models.chat_session import ChatSession
 from ai_companion.models.message import Message, MessageContent
@@ -40,8 +41,8 @@ class ApiIntegrationTests(unittest.TestCase):
     def _headers(self):
         return {"Authorization": "Bearer test-token"}
 
-    def _session(self, user_id="user-1"):
-        return ChatSession(id="session-1", title="Existing session", user_id=user_id)
+    def _session(self, user_id="user-1", title="Existing session"):
+        return ChatSession(id="session-1", title=title, user_id=user_id)
 
     def test_health_endpoint_returns_ok(self):
         response = self.client.get("/api/health")
@@ -155,6 +156,70 @@ class ApiIntegrationTests(unittest.TestCase):
         )
         self.assertEqual(self.database.save_message.await_count, 2)
 
+    def test_chat_text_message_generates_title_after_first_exchange(self):
+        self.database.get_chat_session.return_value = self._session(
+            title="New Chat Session"
+        )
+        self.database.update_chat_session.return_value = True
+        stored_user_message = Message(
+            session_id="session-1",
+            sender="user",
+            content=MessageContent(type="conversation", text="Hello"),
+        )
+        stored_assistant_message = Message(
+            session_id="session-1",
+            sender="assistant",
+            content=MessageContent(type="conversation", text="Hello back"),
+        )
+        self.database.save_message = AsyncMock(
+            side_effect=[stored_user_message, stored_assistant_message]
+        )
+
+        graph = MagicMock()
+        graph.ainvoke = AsyncMock()
+        graph.aget_state = AsyncMock(
+            return_value=SimpleNamespace(
+                values={
+                    "workflow": "conversation",
+                    "messages": [SimpleNamespace(content="Hello back")],
+                }
+            )
+        )
+        checkpoint = _AsyncCheckpoint()
+        graph_builder = MagicMock()
+        graph_builder.compile.return_value = graph
+        generate_title = AsyncMock(
+            return_value="Friendly conversation about greetings"
+        )
+
+        with (
+            patch("ai_companion.interfaces.api.routes.graph_builder", graph_builder),
+            patch(
+                "ai_companion.interfaces.api.routes.AsyncSqliteSaver.from_conn_string",
+                return_value=checkpoint,
+            ),
+            patch(
+                "ai_companion.interfaces.api.routes.DashboardService.process_message_for_dashboard",
+                new=AsyncMock(),
+            ),
+            patch(
+                "ai_companion.interfaces.api.routes.generate_chat_session_title",
+                generate_title,
+            ),
+        ):
+            response = self.client.post(
+                "/api/chat",
+                headers=self._headers(),
+                data={"session_id": "session-1", "message": "Hello"},
+            )
+
+        self.assertEqual(response.status_code, 200)
+        generate_title.assert_awaited_once_with("Hello", "Hello back")
+        self.database.update_chat_session.assert_awaited_once_with(
+            "session-1",
+            {"title": "Friendly conversation about greetings"},
+        )
+
     def test_chat_text_message_includes_knowledge_sources(self):
         self.database.get_chat_session.return_value = self._session()
 
@@ -226,6 +291,30 @@ class ApiIntegrationTests(unittest.TestCase):
         self.assertEqual(content["sources"][0]["pageNumbers"], [1, 2])
         self.assertEqual(
             content["sources"][0]["sourceUrl"], "https://example.com/guide"
+        )
+
+    def test_chat_title_normalization_keeps_three_to_eight_words(self):
+        self.assertEqual(
+            normalize_chat_session_title(
+                "Mortgage planning and first home purchase",
+                "Tell me about mortgages",
+            ),
+            "Mortgage planning and first home purchase",
+        )
+
+    def test_chat_title_normalization_truncates_to_eight_words(self):
+        self.assertEqual(
+            normalize_chat_session_title(
+                "One two three four five six seven eight nine",
+                "Fallback",
+            ),
+            "One two three four five six seven eight",
+        )
+
+    def test_chat_title_normalization_builds_fallback(self):
+        self.assertEqual(
+            normalize_chat_session_title("Hi", "How do taxes work"),
+            "Chat about How do taxes work",
         )
 
     def test_chat_without_input_returns_bad_request(self):

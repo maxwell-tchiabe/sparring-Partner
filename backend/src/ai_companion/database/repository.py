@@ -26,14 +26,6 @@ class PostgresRepository:
             )
             session.add(row)
 
-            if message.sender == "user":
-                count = await session.scalar(select(func.count()).select_from(MessageRow).where(MessageRow.session_id == UUID(message.session_id)))
-                if count == 1:
-                    title = message.content.text[:30]
-                    if len(message.content.text) > 30:
-                        title += "..."
-                    await session.execute(update(ChatSessionRow).where(ChatSessionRow.id == UUID(message.session_id)).values(title="".join(c for c in title if c.isprintable())))
-
             await session.flush()
             return Message(
                 id=str(row.id), session_id=str(row.session_id), sender=row.sender,

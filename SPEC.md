@@ -53,6 +53,12 @@ mismatch).
 on the JWT subject when present, otherwise client IP (`get_user_identifier` in
 `routes.py`).
 
+- New chat sessions start with the title `New Chat Session`.
+- After the first user/assistant exchange, the backend uses the existing Groq chat
+  model to generate a 3-8 word title from both messages and persists it.
+- If title generation or persistence fails, the chat response succeeds with a
+  concise fallback title derived from the first user message.
+
 ## 4. Chat request lifecycle
 
 1. Verify session ownership; 400 if no input supplied.
@@ -78,6 +84,9 @@ on the JWT subject when present, otherwise client IP (`get_user_identifier` in
    `content.sources` so citations are traceable to retrieval, then queue
    `DashboardService.process_message_for_dashboard` as a FastAPI `BackgroundTasks`
    job (badges, error/insight analysis).
+   If this is the first exchange and the session still has its default title, generate
+   a 3-8 word title from the first user and assistant messages and persist it. On
+   generation failure, persist a concise fallback from the first user message.
 8. Return message JSON (`_id`, `timestamp`, `sender`, `session_id`, `content`, `audio`, `image`).
    Assistant `content.sources` contains `index`, `title`, `institution`,
    `publicationDate`, `pageNumbers`, `sourceUrl`, `legalValidity`, and `version`.
