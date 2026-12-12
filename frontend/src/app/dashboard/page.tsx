@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Book, MessageCircle, Award, TrendingUp, Loader2, Sparkles } from 'lucide-react';
+import { Book, MessageCircle, Award, TrendingUp, Loader2 } from 'lucide-react';
 import { ProgressCard } from '@/components/dashboard/ProgressCard';
 import { BadgeGrid } from '@/components/dashboard/BadgeGrid';
 import { ErrorHistory } from '@/components/dashboard/ErrorHistory';
@@ -82,7 +82,6 @@ export default function DashboardPage() {
     <div className="mx-auto max-w-7xl space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
     <header className="space-y-4 text-center">
       <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-indigo-200">
-        <Sparkles className="w-3 h-3 text-indigo-700" />
         <span className="text-xs font-bold uppercase tracking-[0.16em] text-indigo-800">Personal dashboard</span>
         </div>
         <div>
@@ -139,7 +138,6 @@ export default function DashboardPage() {
       <section className="space-y-8">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Sparkles className="w-5 h-5 text-indigo-700" />
               <h2 className="text-sm font-bold uppercase tracking-[0.16em] text-slate-600">AI training insights</h2>
           </div>
           <div className="h-px flex-1 bg-gradient-to-r from-slate-200 to-transparent ml-6" />

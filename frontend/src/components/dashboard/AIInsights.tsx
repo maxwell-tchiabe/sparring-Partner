@@ -1,7 +1,7 @@
 "use client"
 
 import React from 'react';
-import { Lightbulb, TrendingUp, AlertTriangle, Sparkles } from 'lucide-react';
+import { Lightbulb, TrendingUp, AlertTriangle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface Insight {
@@ -18,9 +18,6 @@ export function AIInsights({ insights }: AIInsightsProps) {
   if (insights.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center p-12 bg-white rounded-3xl border border-dashed border-slate-300">
-        <div className="p-4 rounded-full bg-indigo-50 mb-4">
-          <Sparkles className="h-8 w-8 text-indigo-600/70 animate-pulse" />
-        </div>
         <p className="text-slate-600 font-medium text-center max-w-xs leading-relaxed">
           Continue practicing to receive personalized insights from our AI.
         </p>

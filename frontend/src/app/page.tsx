@@ -16,7 +16,6 @@ import {
   Scale,
   Search,
   ShieldCheck,
-  Sparkles,
   TrendingUp,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -147,7 +146,6 @@ export default function Home() {
 
           <div className="mx-auto max-w-5xl text-center">
             <div className="mx-auto mb-7 inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-white/90 px-4 py-2 text-sm font-semibold text-indigo-800 shadow-sm">
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
               New · Finance &amp; property knowledge base
             </div>
             <h1 className="mx-auto max-w-4xl text-balance text-5xl font-extrabold tracking-tight text-slate-950 sm:text-6xl lg:text-7xl">

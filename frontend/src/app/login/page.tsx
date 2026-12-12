@@ -2,7 +2,6 @@
 
 import { AuthForm } from '@/components/auth/AuthForm';
 import { Layout } from '@/components/layout/Layout';
-import { Sparkles } from 'lucide-react';
 
 export default function LoginPage() {
   return (
@@ -11,7 +10,6 @@ export default function LoginPage() {
         <div className="mx-auto max-w-7xl space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
           <header className="space-y-4 text-center">
             <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-white px-3 py-1.5 mx-auto">
-              <Sparkles className="w-3 h-3 text-indigo-700" />
               <span className="text-xs font-bold uppercase tracking-[0.16em] text-indigo-800">Personal access</span>
             </div>
             <div>

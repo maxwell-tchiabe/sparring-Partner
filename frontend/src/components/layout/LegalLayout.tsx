@@ -1,7 +1,7 @@
 'use client';
 
 import { Layout } from '@/components/layout/Layout';
-import { Sparkles, FileText } from 'lucide-react';
+import { FileText } from 'lucide-react';
 
 interface LegalLayoutProps {
   title: string;
@@ -44,8 +44,7 @@ export function LegalLayout({ title, subtitle, lastUpdated, children }: LegalLay
           </main>
 
           <div className="mt-12 pt-8 border-t border-slate-200 text-center">
-            <div className="inline-flex items-center gap-4 p-5 bg-white border border-slate-200 rounded-2xl text-left">
-              <Sparkles className="w-5 h-5 text-indigo-700 shrink-0" />
+            <div className="inline-flex p-5 bg-white border border-slate-200 rounded-2xl text-left">
               <p className="text-sm text-slate-600 leading-relaxed">
                 EvoChat is committed to transparency and data sovereignty. <br />
                 If you have questions about these documents, please <span className="font-semibold text-indigo-800">contact our legal desk</span>.
