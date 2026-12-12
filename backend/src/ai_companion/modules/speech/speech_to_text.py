@@ -8,6 +8,19 @@ from ai_companion.core.exceptions import SpeechToTextError
 from ai_companion.core.helpers import clean_env_var
 from ai_companion.settings import settings
 
+AUDIO_FILE_EXTENSIONS = {
+    "audio/mpeg": ".mp3",
+    "audio/mp3": ".mp3",
+    "audio/wav": ".wav",
+    "audio/x-wav": ".wav",
+    "audio/ogg": ".ogg",
+    "audio/webm": ".webm",
+    "audio/mp4": ".mp4",
+    "audio/m4a": ".m4a",
+    "audio/x-m4a": ".m4a",
+    "audio/flac": ".flac",
+}
+
 
 class SpeechToText:
     """A class to handle speech-to-text conversion using Groq's Whisper model."""
@@ -35,11 +48,16 @@ class SpeechToText:
             self._client = Groq(api_key=clean_env_var(settings.GROQ_API_KEY))
         return self._client
 
-    async def transcribe(self, audio_data: bytes) -> str:
+    async def transcribe(
+        self,
+        audio_data: bytes,
+        media_type: str = "audio/wav",
+    ) -> str:
         """Convert speech to text using Groq's Whisper model.
 
         Args:
             audio_data: Binary audio data
+            media_type: Validated MIME type used to preserve the audio file extension.
 
         Returns:
             str: Transcribed text
@@ -50,10 +68,12 @@ class SpeechToText:
         """
         if not audio_data:
             raise ValueError("Audio data cannot be empty")
+        suffix = AUDIO_FILE_EXTENSIONS.get(media_type)
+        if not suffix:
+            raise ValueError("Unsupported audio media type")
 
         try:
-            # Create a temporary file with .wav extension
-            with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as temp_file:
+            with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as temp_file:
                 temp_file.write(audio_data)
                 temp_file_path = temp_file.name
 

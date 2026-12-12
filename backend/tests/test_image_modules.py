@@ -34,6 +34,19 @@ class ImageToTextTests(unittest.TestCase):
         self.assertTrue(image_url.endswith(base64.b64encode(b"image-bytes").decode()))
         self.assertIn("describe what you see", request["messages"][0]["content"][0]["text"])
 
+    def test_analyze_image_uses_validated_media_type(self):
+        asyncio.run(
+            self.service.analyze_image(
+                b"image-bytes",
+                media_type="image/png",
+            )
+        )
+
+        image_url = self.create_completion.call_args.kwargs["messages"][0][
+            "content"
+        ][1]["image_url"]["url"]
+        self.assertTrue(image_url.startswith("data:image/png;base64,"))
+
     def test_analyze_image_wraps_empty_image_error(self):
         with self.assertRaises(ImageToTextError):
             asyncio.run(self.service.analyze_image(b""))

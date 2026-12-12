@@ -37,7 +37,10 @@ class ImageToText:
         return self._client
 
     async def analyze_image(
-        self, image_data: str | bytes, prompt: str = ""
+        self,
+        image_data: str | bytes,
+        prompt: str = "",
+        media_type: str = "image/jpeg",
     ) -> str:
         """Analyze an image using Groq's vision capabilities.
 
@@ -81,7 +84,7 @@ class ImageToText:
                         {
                             "type": "image_url",
                             "image_url": {
-                                "url": f"data:image/jpeg;base64,{base64_image}"
+                                "url": f"data:{media_type};base64,{base64_image}"
                             },
                         },
                     ],
@@ -99,7 +102,10 @@ class ImageToText:
                 raise ImageToTextError("No response received from the vision model")
 
             description = response.choices[0].message.content
-            self.logger.info(f"Generated image description: {description}")
+            self.logger.info(
+                "Generated image description (%d characters)",
+                len(description or ""),
+            )
 
             return description
 

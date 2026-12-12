@@ -51,6 +51,13 @@ class SpeechToTextTests(unittest.TestCase):
         self.transcription.assert_called_once()
         self.assertEqual(self.transcription.call_args.kwargs["model"], "whisper-large-v3-turbo")
 
+    def test_transcribe_uses_extension_for_validated_media_type(self):
+        asyncio.run(self.service.transcribe(b"webm-data", media_type="audio/webm"))
+
+        audio_file = self.transcription.call_args.kwargs["file"]
+        self.assertTrue(audio_file.name.endswith(".webm"))
+        audio_file.close()
+
     def test_transcribe_rejects_empty_audio(self):
         with self.assertRaises(ValueError):
             asyncio.run(self.service.transcribe(b""))

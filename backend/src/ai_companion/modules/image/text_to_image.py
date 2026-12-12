@@ -66,7 +66,7 @@ class TextToImage:
             raise ValueError("Prompt cannot be empty")
 
         try:
-            self.logger.info(f"Generating image for prompt: '{prompt}'")
+            self.logger.info("Generating image from validated prompt")
 
             response = self.together_client.images.generate(
                 prompt=prompt,
@@ -101,7 +101,7 @@ class TextToImage:
                 [f"{msg.type.title()}: {msg.content}" for msg in history[-5:]]
             )
 
-            self.logger.info("Creating scenario from chat history")
+            self.logger.info("Creating image scenario from chat history")
 
             llm = ChatGroq(
                 model=settings.TEXT_MODEL_NAME,
@@ -125,7 +125,7 @@ class TextToImage:
             )
 
             scenario = chain.invoke({"chat_history": formatted_history})
-            self.logger.info(f"Created scenario: {scenario}")
+            self.logger.info("Created image scenario")
 
             return scenario
 
@@ -135,7 +135,7 @@ class TextToImage:
     async def enhance_prompt(self, prompt: str) -> str:
         """Enhance a simple prompt with additional details and context."""
         try:
-            self.logger.info(f"Enhancing prompt: '{prompt}'")
+            self.logger.info("Enhancing image prompt")
 
             llm = ChatGroq(
                 model=settings.TEXT_MODEL_NAME,
@@ -159,7 +159,7 @@ class TextToImage:
             )
 
             enhanced_prompt = chain.invoke({"prompt": prompt}).content
-            self.logger.info(f"Enhanced prompt: '{enhanced_prompt}'")
+            self.logger.info("Enhanced image prompt")
 
             return enhanced_prompt
 

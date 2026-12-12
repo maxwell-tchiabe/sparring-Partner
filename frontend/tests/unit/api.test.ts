@@ -119,6 +119,7 @@ describe('API service', () => {
         audio: null,
         image: null,
         pdf: null,
+        session_title: 'Generated chat title',
       })
     );
 
@@ -140,13 +141,13 @@ describe('API service', () => {
       audio: undefined,
       image: undefined,
       pdf: undefined,
+      sessionTitle: 'Generated chat title',
     });
     expect(result.timestamp).toEqual(new Date('2024-01-02T03:04:05.000Z'));
   });
 
-  it('sends text and optional audio/image files and returns populated attachments', async () => {
+  it('sends text with an audio file and returns populated attachments', async () => {
     const audio = new Blob(['voice'], { type: 'audio/mpeg' }) as File;
-    const image = new Blob(['image'], { type: 'image/png' }) as File;
     mockFetch.mockResolvedValueOnce(
       response(200, {
         _id: 'm-2',
@@ -160,17 +161,49 @@ describe('API service', () => {
       })
     );
 
-    const result = await sendMessage('s-2', 'Describe this', audio, image);
+    const result = await sendMessage('s-2', 'Describe this', audio);
     const body = mockFetch.mock.calls[0][1].body as FormData;
 
     expect(body.get('message')).toBe('Describe this');
     expect(body.get('audio')).toBeInstanceOf(Blob);
-    expect(body.get('image')).toBeInstanceOf(Blob);
+    expect(body.has('image')).toBe(false);
     expect(result).toMatchObject({
       audio: 'audio-url',
       image: 'image-url',
       pdf: 'pdf-url',
     });
+  });
+
+  it('rejects messages that combine audio and image attachments', async () => {
+    const audio = new Blob(['voice'], { type: 'audio/mpeg' }) as File;
+    const image = new Blob(['image'], { type: 'image/png' }) as File;
+
+    await expect(sendMessage('s-2', 'Describe this', audio, image)).rejects.toThrow(
+      'Send one audio or image attachment at a time.'
+    );
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+
+  it('rejects oversized text and attachments before making a request', async () => {
+    const oversizedText = 'a'.repeat(10_001);
+    const oversizedFile = new Blob([new Uint8Array(10 * 1024 * 1024 + 1)]) as File;
+
+    await expect(sendMessage('s-1', oversizedText)).rejects.toThrow(
+      'Text must be 10000 characters or fewer.'
+    );
+    await expect(sendMessage('s-1', '', oversizedFile)).rejects.toThrow(
+      'Attachments must be 10 MiB or smaller.'
+    );
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+
+  it('rejects unsupported image MIME types before making a request', async () => {
+    const gif = new Blob(['image'], { type: 'image/gif' }) as File;
+
+    await expect(sendMessage('s-1', '', null, gif)).rejects.toThrow(
+      'Only JPEG, PNG, or WebP images are supported.'
+    );
+    expect(mockFetch).not.toHaveBeenCalled();
   });
 
   it('submits WebRTC offers as JSON', async () => {

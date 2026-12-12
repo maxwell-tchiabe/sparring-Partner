@@ -20,8 +20,8 @@ from ai_companion.graph.utils.chains import (
 from ai_companion.graph.utils.helpers import (
     get_chat_model,
     get_text_to_image_module,
-    get_text_to_speech_module,
 )
+from ai_companion.modules.guardrails import SAFE_REFUSAL_RESPONSE, assess_text_safety
 from ai_companion.modules.knowledge_base.retriever import (
     get_knowledge_base_retriever,
 )
@@ -127,6 +127,17 @@ async def image_node(state: AICompanionState, config: RunnableConfig):
     text_to_image_module = get_text_to_image_module()
 
     scenario = await text_to_image_module.create_scenario(state["messages"][-5:])
+    scenario_safety = await assess_text_safety(
+        f"Narrative:\n{scenario.narrative}\n\nImage prompt:\n{scenario.image_prompt}",
+        stage="output",
+        context="generated image narrative and prompt",
+    )
+    if not scenario_safety.allowed:
+        return {
+            "workflow": "conversation",
+            "messages": AIMessage(content=SAFE_REFUSAL_RESPONSE),
+        }
+
     os.makedirs("generated_images", exist_ok=True)
     img_path = f"generated_images/image_{uuid4()!s}.png"
     await text_to_image_module.generate_image(scenario.image_prompt, img_path)
@@ -146,7 +157,6 @@ async def image_node(state: AICompanionState, config: RunnableConfig):
         },
         config,
     )
-
     return {"messages": AIMessage(content=response), "image_path": img_path}
 
 
@@ -155,8 +165,6 @@ async def audio_node(state: AICompanionState, config: RunnableConfig):
     memory_context = state.get("memory_context", "")
 
     chain = get_character_response_chain(state.get("summary", ""))
-    text_to_speech_module = get_text_to_speech_module()
-
     response = await chain.ainvoke(
         {
             "messages": state["messages"],
@@ -166,9 +174,7 @@ async def audio_node(state: AICompanionState, config: RunnableConfig):
         },
         config,
     )
-    output_audio = await text_to_speech_module.synthesize(response)
-
-    return {"messages": response, "audio_buffer": output_audio}
+    return {"messages": AIMessage(content=response)}
 
 
 async def summarize_conversation_node(state: AICompanionState):

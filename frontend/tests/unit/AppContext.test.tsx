@@ -364,7 +364,7 @@ describe('AppProvider', () => {
     expect(result.current.showUpgrade).toBe(false);
     expect(mockShowNotification).toHaveBeenCalledWith(
       'error',
-      'Failed to send message.'
+      'backend unavailable'
     );
   });
 

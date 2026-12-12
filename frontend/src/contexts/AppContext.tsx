@@ -178,7 +178,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
             showNotification('warning', 'You are sending messages too fast! Please wait a moment.');
             setShowUpgrade(true);
           } else {
-            showNotification('error', 'Failed to send message.');
+            showNotification(
+              'error',
+              error instanceof Error ? error.message : 'Failed to send message.'
+            );
           }
           
           setIsLoading(false);

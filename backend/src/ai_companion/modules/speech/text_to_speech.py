@@ -5,6 +5,8 @@ from ai_companion.core.exceptions import TextToSpeechError
 from ai_companion.core.helpers import clean_env_var
 from ai_companion.settings import settings
 
+MAX_TTS_TEXT_CHARACTERS = 5000
+
 
 class TextToSpeech:
     """A class to handle text-to-speech conversion using ElevenLabs."""
@@ -53,8 +55,10 @@ class TextToSpeech:
         if not text.strip():
             raise ValueError("Input text cannot be empty")
 
-        if len(text) > 5000:  # ElevenLabs typical limit
-            raise ValueError("Input text exceeds maximum length of 5000 characters")
+        if len(text) > MAX_TTS_TEXT_CHARACTERS:
+            raise ValueError(
+                f"Input text exceeds maximum length of {MAX_TTS_TEXT_CHARACTERS} characters"
+            )
 
         try:
             audio_generator = self.client.text_to_speech.convert(

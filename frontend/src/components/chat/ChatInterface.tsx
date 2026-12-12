@@ -2,6 +2,8 @@
 import { useTimer } from '@/app/hooks/hook';
 import { Button } from '@/components/common/Button';
 import { useApp } from '@/contexts/AppContext';
+import { useNotification } from '@/contexts/NotificationContext';
+import { MAX_CHAT_ATTACHMENT_BYTES, MAX_CHAT_INPUT_CHARACTERS } from '@/lib/guardrails';
 import { MessageContent } from '@/types';
 import { Mic, PaperclipIcon, Send, StopCircle, X, BrainCircuit } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
@@ -18,10 +20,11 @@ export function ChatInterface() {
     sessionId,
     startNewSession,
   } = useApp();
+  const { showNotification } = useNotification();
   const [inputValue, setInputValue] = useState('');
   const [isRecording, setIsRecording] = useState(false);
   const [attachments, setAttachments] = useState<
-    { file: File; preview: string; type: string; mimeType?: string }[]
+    { file: File; preview: string; type: 'image' | 'audio'; mimeType?: string }[]
   >([]);
   const shouldAttachRef = useRef(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -135,6 +138,10 @@ export function ChatInterface() {
 
   const toggleRecording = async () => {
     if (!isRecording) {
+      if (attachments.length > 0) {
+        showNotification('error', 'Remove the current attachment before recording audio.');
+        return;
+      }
       try {
         resetTimer();
         setAudioChunks([]);
@@ -223,13 +230,34 @@ export function ChatInterface() {
   }, [audioContext]);
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    accept: { 'image/*': ['.png', '.jpg', '.jpeg', '.gif'], 'application/pdf': ['.pdf'] },
+    accept: {
+      'image/jpeg': ['.jpg', '.jpeg'],
+      'image/png': ['.png'],
+      'image/webp': ['.webp'],
+    },
+    maxFiles: 1,
+    maxSize: MAX_CHAT_ATTACHMENT_BYTES,
+    onDropRejected: (rejections) => {
+      const error = rejections[0]?.errors[0];
+      showNotification(
+        'error',
+        error?.code === 'file-too-large'
+          ? 'Attachments must be 10 MiB or smaller.'
+          : error?.code === 'too-many-files'
+            ? 'Attach one image at a time.'
+            : 'Only JPEG, PNG, or WebP images are supported.'
+      );
+    },
     onDrop: (acceptedFiles) => {
+      if (attachments.length > 0) {
+        showNotification('error', 'Remove the current attachment before adding another.');
+        return;
+      }
       const newAttachments = acceptedFiles.map((file) => {
-        const type = file.type.startsWith('image/') ? 'image' : 'pdf';
-        return { file, preview: type === 'image' ? URL.createObjectURL(file) : '', type };
+        const type = 'image' as const;
+        return { file, preview: URL.createObjectURL(file), type };
       });
-      setAttachments((prev) => [...prev, ...newAttachments]);
+      setAttachments(newAttachments);
     },
   });
 
@@ -248,10 +276,8 @@ export function ChatInterface() {
       const attachment = attachments[0];
       if (attachment.type === 'image') {
         content = { type: 'image', imageFile: attachment.file, text: inputValue || 'Uploaded image' };
-      } else if (attachment.type === 'audio') {
-        content = { type: 'audio', audioFile: attachment.file, text: inputValue || '' };
       } else {
-        content = { type: 'pdf', pdfUrl: URL.createObjectURL(attachment.file), pageCount: 0, text: inputValue || 'Uploaded PDF' };
+        content = { type: 'audio', audioFile: attachment.file, text: inputValue || '' };
       }
     } else {
       content = { type: 'conversation', text: inputValue };
@@ -385,6 +411,7 @@ export function ChatInterface() {
               <textarea
                 ref={inputRef}
                 value={inputValue}
+                maxLength={MAX_CHAT_INPUT_CHARACTERS}
                 onChange={(e) => setInputValue(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder="Message EvoChat..."

@@ -62,13 +62,11 @@ class MemoryManager:
             )
             if similar:
                 # Skip storage if we already have a similar memory
-                self.logger.info(
-                    f"Similar memory already exists: '{analysis.formatted_memory}'"
-                )
+                self.logger.info("Similar memory already exists")
                 return
 
             # Store new memory
-            self.logger.info(f"Storing new memory: '{analysis.formatted_memory}'")
+            self.logger.info("Storing a new user memory")
             await self.vector_store.store_memory(
                 text=analysis.formatted_memory,
                 user_id=user_id,
@@ -85,9 +83,7 @@ class MemoryManager:
         )
         if memories:
             for memory in memories:
-                self.logger.debug(
-                    f"Memory: '{memory.text}' (score: {memory.score:.2f})"
-                )
+                self.logger.debug("Retrieved user memory (score: %.2f)", memory.score)
         return [memory.text for memory in memories]
 
     def format_memories_for_prompt(self, memories: list[str]) -> str:

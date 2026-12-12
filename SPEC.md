@@ -95,6 +95,27 @@ on the JWT subject when present, otherwise client IP (`get_user_identifier` in
    The frontend renders a source list under the message and links inline `[n]`
    citations to the matching entry.
 
+### Chat guardrails
+
+- The backend is authoritative; the frontend mirrors these checks for immediate
+  feedback. Text input and speech transcripts are limited to 10,000 characters,
+  assistant text to 8,000 characters, and each upload to 10 MiB.
+- One audio or image attachment is allowed per request, optionally with a text
+  caption. Images must be JPEG, PNG, or WebP with a matching file signature.
+  Audio MIME types are allowlisted and checked against file signatures; the
+  validated format is retained when sending audio to transcription. PDFs are not
+  supported by the chat endpoint.
+- The Groq small text model classifies user text, captions, speech transcripts,
+  image descriptions, assistant responses, and generated-image prompts/descriptions
+  using structured safety assessments. Image prompts are checked before generation;
+  generated images are described and checked before they are returned.
+- Disallowed input receives a safe refusal without invoking the chat graph. The
+  message text may remain in history, but blocked audio/image binaries are not
+  persisted. Unsafe assistant text is replaced with a refusal before persistence
+  or return, and audio synthesis happens only after text moderation.
+- Deterministic validation failures return 400 or 413. If safety classification
+  cannot be completed, the endpoint fails closed with a retryable 503 response.
+
 ## 5. Agent graph
 
 Defined in `graph/graph.py`, state in `graph/state.py` (`AICompanionState` extends

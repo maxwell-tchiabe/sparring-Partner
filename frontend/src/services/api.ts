@@ -1,4 +1,5 @@
 ﻿import type { Message, ChatSession, DashboardStats, AIInsight, Badge, LearningError } from '@/types'
+import { validateChatSubmission } from '@/lib/guardrails'
 
 const API_BASE_URL = '/api/proxy'
 
@@ -47,6 +48,7 @@ export const getMessages = (sessionId: string) =>
   requestJson<Message[]>(`/api/messages/${sessionId}`)
 
 export const sendMessage = async (sessionId: string, text = '', audioFile: File | null = null, imageFile: File | null = null) => {
+  validateChatSubmission(text, audioFile, imageFile)
   const formData = new FormData()
   formData.append('session_id', sessionId)
   if (text) formData.append('message', text)
