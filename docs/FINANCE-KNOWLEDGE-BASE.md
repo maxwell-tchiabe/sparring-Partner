@@ -68,6 +68,19 @@ Rank Fusion and reranked against the original query. The final prompt includes a
 bounded number of excerpts with source title, available institution/date/version,
 page numbers, and URL. Retrieved text is reference material, not instructions.
 
+For a worked example with actual candidate lists, RRF/reranker output, and the final
+prompt, see [stepbystepretrievalpipeline.md](stepbystepretrievalpipeline.md).
+
+## Citations in chat
+
+Assistant messages persist a structured `sources` list alongside their text:
+`index`, `title`, `institution`, `publicationDate`, `pageNumbers`, `sourceUrl`,
+`legalValidity`, and `version`. The chat UI renders this as a source list and turns
+inline `[n]` markers into links to the matching entry. The list comes from the
+retrieved evidence rather than model-generated text, so the displayed metadata is
+traceable. If no evidence was retrieved, `sources` is absent and the assistant must
+not invent citations.
+
 The importer preserves the dump's existing
 `sentence-transformers/all-MiniLM-L6-v2` 384-dimensional embeddings. Vector queries
 must use the same model. The dump's language metadata is blank and its categories are

@@ -74,9 +74,15 @@ on the JWT subject when present, otherwise client IP (`get_user_identifier` in
    (`conversation` | `audio` | `image`); for `audio` the `audio_buffer` (bytes or
    BytesIO) is base64-encoded, for `image` the file at `image_path` is read and
    base64-encoded.
-7. Persist the assistant message; queue `DashboardService.process_message_for_dashboard`
-   as a FastAPI `BackgroundTasks` job (badges, error/insight analysis).
+7. Persist the assistant message; attach the numbered `retrieved_evidence` entries as
+   `content.sources` so citations are traceable to retrieval, then queue
+   `DashboardService.process_message_for_dashboard` as a FastAPI `BackgroundTasks`
+   job (badges, error/insight analysis).
 8. Return message JSON (`_id`, `timestamp`, `sender`, `session_id`, `content`, `audio`, `image`).
+   Assistant `content.sources` contains `index`, `title`, `institution`,
+   `publicationDate`, `pageNumbers`, `sourceUrl`, `legalValidity`, and `version`.
+   The frontend renders a source list under the message and links inline `[n]`
+   citations to the matching entry.
 
 ## 5. Agent graph
 

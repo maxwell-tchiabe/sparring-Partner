@@ -1,6 +1,6 @@
 import React from 'react';
 import { formatTime } from '@/lib/utils';
-import { Message } from '@/types';
+import { Message, KnowledgeSource } from '@/types';
 import { BrainCircuit, User, FileText, Mic } from 'lucide-react';
 
 interface MessageListProps {
@@ -51,6 +51,7 @@ export function MessageList({ messages, isLoading }: MessageListProps) {
 
 function MessageItem({ message }: { message: Message }) {
   const isUser = message.sender === 'user';
+  const sources = message.content.sources ?? [];
 
   return (
     <div className={`flex ${isUser ? 'justify-end' : 'justify-start'} animate-in fade-in slide-in-from-bottom-2 duration-300`}>
@@ -81,6 +82,10 @@ function MessageItem({ message }: { message: Message }) {
               {renderMessageContent(message, isUser)}
             </div>
           </div>
+
+          {!isUser && sources.length > 0 && (
+            <SourceList sources={sources} messageId={message.id} />
+          )}
 
           {/* Timestamp */}
           <span className="text-[10px] md:text-xs text-slate-500 px-1 font-medium opacity-70">
@@ -196,6 +201,95 @@ function ImageMessage({ imageData, imageFile, alt }: { imageData?: string; image
   );
 }
 
+function SourceList({
+  sources,
+  messageId,
+}: {
+  sources: KnowledgeSource[];
+  messageId: string;
+}) {
+  return (
+    <div className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
+      <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">
+        Sources
+      </p>
+      <ol className="mt-1.5 space-y-1">
+        {sources.map((source) => (
+          <li
+            key={`${messageId}-${source.index}`}
+            id={`source-${messageId}-${source.index}`}
+            className="scroll-mt-20 text-xs leading-5 text-slate-600"
+          >
+            <span className="font-semibold text-slate-800">[{source.index}]</span>{' '}
+            {source.sourceUrl ? (
+              <a
+                href={source.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-indigo-800 underline-offset-2 hover:underline"
+              >
+                {source.title}
+              </a>
+            ) : (
+              <span className="font-medium text-slate-800">{source.title}</span>
+            )}
+            {source.institution ? <span> · {source.institution}</span> : null}
+            {source.publicationDate ? (
+              <span> · {source.publicationDate}</span>
+            ) : null}
+            {source.pageNumbers?.length ? (
+              <span> · pp. {source.pageNumbers.join(', ')}</span>
+            ) : null}
+            {source.legalValidity ? (
+              <span> · {source.legalValidity}</span>
+            ) : null}
+            {source.version ? <span> · v{source.version}</span> : null}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function renderTextWithCitations(
+  text: string,
+  sources: KnowledgeSource[] | undefined,
+  messageId: string,
+) {
+  if (!sources?.length) return text;
+
+  const sourceByIndex = new Map(
+    sources.map((source) => [source.index, source]),
+  );
+  const parts = text.split(/(\[\d+\])/g);
+
+  return parts.map((part, index) => {
+    const match = /^\[(\d+)\]$/.exec(part);
+    const sourceIndex = match ? Number(match[1]) : null;
+    const source =
+      sourceIndex !== null ? sourceByIndex.get(sourceIndex) : undefined;
+
+    if (sourceIndex === null || !source) {
+      return (
+        <React.Fragment key={`${messageId}-text-${index}`}>
+          {part}
+        </React.Fragment>
+      );
+    }
+
+    return (
+      <a
+        key={`${messageId}-citation-${sourceIndex}-${index}`}
+        href={`#source-${messageId}-${sourceIndex}`}
+        className="font-semibold text-indigo-700 underline decoration-indigo-300 underline-offset-2 hover:text-indigo-900"
+        title={source.title}
+      >
+        {part}
+      </a>
+    );
+  });
+}
+
 function renderMessageContent(message: Message, isUser: boolean) {
   const subtleText = isUser ? 'text-white/90' : 'text-slate-600';
   const linkClass = isUser
@@ -215,7 +309,13 @@ function renderMessageContent(message: Message, isUser: boolean) {
               />
             </div>
           )}
-          <p className="whitespace-pre-wrap">{message.content.text}</p>
+          <p className="whitespace-pre-wrap">
+            {renderTextWithCitations(
+              message.content.text,
+              message.content.sources,
+              message.id,
+            )}
+          </p>
         </div>
       );
 
@@ -228,7 +328,13 @@ function renderMessageContent(message: Message, isUser: boolean) {
             alt={message.content.text} 
           />
           {message.content.text && (
-            <p className={`mt-2 text-sm ${subtleText}`}>{message.content.text}</p>
+            <p className={`mt-2 text-sm ${subtleText}`}>
+              {renderTextWithCitations(
+                message.content.text,
+                message.content.sources,
+                message.id,
+              )}
+            </p>
           )}
         </div>
       );
@@ -243,7 +349,13 @@ function renderMessageContent(message: Message, isUser: boolean) {
             isUser={isUser} 
           />
           {message.content.text && (
-            <p className={`text-sm ${subtleText} mt-2`}>{message.content.text}</p>
+            <p className={`text-sm ${subtleText} mt-2`}>
+              {renderTextWithCitations(
+                message.content.text,
+                message.content.sources,
+                message.id,
+              )}
+            </p>
           )}
         </>
       );

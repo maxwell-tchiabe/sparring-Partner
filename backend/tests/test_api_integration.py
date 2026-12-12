@@ -155,6 +155,79 @@ class ApiIntegrationTests(unittest.TestCase):
         )
         self.assertEqual(self.database.save_message.await_count, 2)
 
+    def test_chat_text_message_includes_knowledge_sources(self):
+        self.database.get_chat_session.return_value = self._session()
+
+        async def save_message(message):
+            return Message(
+                id=message.id,
+                session_id=message.session_id,
+                sender=message.sender,
+                content=message.content,
+                timestamp=message.timestamp,
+            )
+
+        self.database.save_message = AsyncMock(side_effect=save_message)
+
+        graph = MagicMock()
+        graph.ainvoke = AsyncMock()
+        graph.aget_state = AsyncMock(
+            return_value=SimpleNamespace(
+                values={
+                    "workflow": "conversation",
+                    "messages": [
+                        SimpleNamespace(content="Hello back [1]")
+                    ],
+                    "retrieved_evidence": [
+                        {
+                            "title": "Guide",
+                            "institution": "Verbraucherzentrale",
+                            "publication_date": "2025-01-01",
+                            "page_numbers": [1, 2],
+                            "source_url": "https://example.com/guide",
+                            "content": "Excerpt",
+                        }
+                    ],
+                }
+            )
+        )
+        checkpoint = _AsyncCheckpoint()
+        graph_builder = MagicMock()
+        graph_builder.compile.return_value = graph
+
+        with (
+            patch("ai_companion.interfaces.api.routes.graph_builder", graph_builder),
+            patch(
+                "ai_companion.interfaces.api.routes.AsyncSqliteSaver.from_conn_string",
+                return_value=checkpoint,
+            ),
+            patch(
+                "ai_companion.interfaces.api.routes.DashboardService.process_message_for_dashboard",
+                new=AsyncMock(),
+            ),
+        ):
+            response = self.client.post(
+                "/api/chat",
+                headers=self._headers(),
+                data={"session_id": "session-1", "message": "Hello"},
+            )
+
+        self.assertEqual(response.status_code, 200)
+        saved_assistant = self.database.save_message.await_args_list[1].args[0]
+        self.assertEqual(saved_assistant.content.sources[0].title, "Guide")
+
+        content = response.json()["content"]
+        self.assertEqual(content["text"], "Hello back [1]")
+        self.assertEqual(content["sources"][0]["index"], 1)
+        self.assertEqual(content["sources"][0]["title"], "Guide")
+        self.assertEqual(
+            content["sources"][0]["publicationDate"], "2025-01-01"
+        )
+        self.assertEqual(content["sources"][0]["pageNumbers"], [1, 2])
+        self.assertEqual(
+            content["sources"][0]["sourceUrl"], "https://example.com/guide"
+        )
+
     def test_chat_without_input_returns_bad_request(self):
         self.database.get_chat_session.return_value = self._session()
 

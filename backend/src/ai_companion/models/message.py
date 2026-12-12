@@ -6,6 +6,26 @@ from pydantic import AliasGenerator, BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
 
+class KnowledgeSource(BaseModel):
+    """A retrieved knowledge-base source cited by an assistant message."""
+    model_config = ConfigDict(
+        alias_generator=AliasGenerator(
+            validation_alias=to_camel,
+            serialization_alias=to_camel,
+        ),
+        populate_by_name=True
+    )
+
+    index: int
+    title: str
+    institution: str | None = None
+    publication_date: str | None = None
+    page_numbers: list[int] = Field(default_factory=list)
+    source_url: str | None = None
+    legal_validity: str | None = None
+    version: str | None = None
+
+
 class MessageContent(BaseModel):
     """Content of a message."""
     model_config = ConfigDict(
@@ -21,6 +41,7 @@ class MessageContent(BaseModel):
     audioFile: bytes | None = None
     imageFile: bytes | None = None
     pdfUrl: str | None = None
+    sources: list[KnowledgeSource] | None = None
 
 
 class Message(BaseModel):

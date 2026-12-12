@@ -25,6 +25,7 @@ from ai_companion.models.chat_session import ChatSession
 from ai_companion.models.message import Message, MessageContent
 from ai_companion.modules.dashboard.service import DashboardService
 from ai_companion.modules.image import ImageToText
+from ai_companion.modules.knowledge_base.citations import build_knowledge_sources
 from ai_companion.modules.speech import SpeechToText, TextToSpeech
 from ai_companion.settings import settings
 
@@ -261,6 +262,9 @@ async def chat_handler(
 
         workflow = output_state.values.get("workflow", "conversation")
         response_message = output_state.values["messages"][-1].content
+        knowledge_sources = build_knowledge_sources(
+            output_state.values.get("retrieved_evidence") or []
+        )
 
         # Create and store assistant message
         assistant_message = Message(
@@ -268,7 +272,8 @@ async def chat_handler(
             sender="assistant",
             content=MessageContent(
                 type=workflow,
-                text=response_message
+                text=response_message,
+                sources=knowledge_sources or None,
             )
         )
 
@@ -296,7 +301,7 @@ async def chat_handler(
             "timestamp": stored_assistant_message.timestamp,
             "sender": stored_assistant_message.sender,
             "session_id": session_id,
-            "content": stored_assistant_message.content.model_dump(),
+            "content": stored_assistant_message.content.model_dump(by_alias=True),
             "audio": stored_assistant_message.audio,
             "image": stored_assistant_message.image
         }

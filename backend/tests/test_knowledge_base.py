@@ -24,6 +24,8 @@ from ai_companion.graph.nodes import (
     domain_detection_node,
     knowledge_retrieval_node,
 )
+from ai_companion.models.message import KnowledgeSource, Message, MessageContent
+from ai_companion.modules.knowledge_base.citations import build_knowledge_sources
 from ai_companion.modules.knowledge_base.importer import (
     _EXPECTED_COLUMNS,
     _extract_copy_sections,
@@ -507,6 +509,129 @@ class KnowledgeRetrievalFallbackTests(unittest.TestCase):
             get_retriever.assert_not_called()
 
         asyncio.run(run_test())
+
+
+class KnowledgeCitationTests(unittest.TestCase):
+    def test_build_knowledge_sources_preserves_prompt_numbering(self):
+        evidence = [
+            {
+                "title": "Guide",
+                "institution": "Verbraucherzentrale",
+                "publication_date": "2025-01-01",
+                "page_numbers": [1, 2],
+                "source_url": "https://example.com/guide",
+                "legal_validity": "2025",
+                "version": "2",
+                "content": "Excerpt",
+            },
+            {
+                "title": "Second",
+                "page_numbers": [4],
+            },
+        ]
+
+        sources = build_knowledge_sources(evidence)
+
+        self.assertEqual([source.index for source in sources], [1, 2])
+        self.assertEqual(sources[0].title, "Guide")
+        self.assertEqual(sources[0].institution, "Verbraucherzentrale")
+        self.assertEqual(sources[0].publication_date, "2025-01-01")
+        self.assertEqual(sources[0].page_numbers, [1, 2])
+        self.assertEqual(sources[0].source_url, "https://example.com/guide")
+        self.assertEqual(sources[0].legal_validity, "2025")
+        self.assertEqual(sources[0].version, "2")
+        self.assertEqual(sources[1].title, "Second")
+        self.assertEqual(sources[1].page_numbers, [4])
+
+    def test_build_knowledge_sources_accepts_non_string_publication_date(self):
+        sources = build_knowledge_sources(
+            [{"title": "Guide", "publication_date": date(2025, 1, 1)}]
+        )
+
+        self.assertEqual(sources[0].publication_date, "2025-01-01")
+
+    def test_build_knowledge_sources_handles_empty_evidence(self):
+        self.assertEqual(build_knowledge_sources([]), [])
+
+    def test_message_content_serializes_sources_with_camel_case_aliases(self):
+        content = MessageContent(
+            type="conversation",
+            text="Answer [1]",
+            sources=[
+                KnowledgeSource(
+                    index=1,
+                    title="Guide",
+                    publication_date="2025-01-01",
+                    page_numbers=[1, 2],
+                    source_url="https://example.com/guide",
+                )
+            ],
+        )
+
+        dumped = content.model_dump(by_alias=True)
+
+        self.assertEqual(dumped["sources"][0]["index"], 1)
+        self.assertEqual(dumped["sources"][0]["title"], "Guide")
+        self.assertEqual(dumped["sources"][0]["publicationDate"], "2025-01-01")
+        self.assertEqual(dumped["sources"][0]["pageNumbers"], [1, 2])
+        self.assertEqual(
+            dumped["sources"][0]["sourceUrl"], "https://example.com/guide"
+        )
+        self.assertNotIn("publication_date", dumped["sources"][0])
+
+    def test_message_serializes_nested_sources_with_camel_case_aliases(self):
+        message = Message(
+            session_id="session-1",
+            sender="assistant",
+            content=MessageContent(
+                type="conversation",
+                text="Answer [1]",
+                sources=[
+                    KnowledgeSource(
+                        index=1,
+                        title="Guide",
+                        publication_date="2025-01-01",
+                    )
+                ],
+            ),
+        )
+
+        dumped = message.model_dump(by_alias=True)
+
+        self.assertEqual(
+            dumped["content"]["sources"][0]["publicationDate"], "2025-01-01"
+        )
+        self.assertEqual(dumped["content"]["sources"][0]["title"], "Guide")
+
+    def test_message_content_round_trips_sources_from_snake_case_storage(self):
+        content = MessageContent(
+            type="conversation",
+            text="Answer [1]",
+            sources=[
+                KnowledgeSource(
+                    index=1,
+                    title="Guide",
+                    publication_date="2025-01-01",
+                    page_numbers=[1, 2],
+                )
+            ],
+        )
+
+        restored = MessageContent.model_validate(
+            content.model_dump(by_alias=False)
+        )
+
+        self.assertIsNotNone(restored.sources)
+        self.assertEqual(restored.sources[0].title, "Guide")
+        self.assertEqual(restored.sources[0].publication_date, "2025-01-01")
+        self.assertEqual(restored.sources[0].page_numbers, [1, 2])
+
+    def test_message_content_without_sources_is_backward_compatible(self):
+        content = MessageContent.model_validate(
+            {"type": "conversation", "text": "Hello"}
+        )
+
+        self.assertIsNone(content.sources)
 
 
 class CharacterPromptContextTests(unittest.TestCase):
