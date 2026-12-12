@@ -203,6 +203,9 @@ Model defaults: `openai/gpt-oss-20b` (main and small),
 - Frontend unit/component tests use Jest with jsdom and React Testing Library;
   Playwright E2E tests cover auth gating, dashboard data, and chat session/message
   flow. E2E uses a signed test-only Auth.js session and a local mock backend, with
-  no Keycloak credentials or production auth bypass. `npm test` runs both suites;
+  no Keycloak credentials or production auth bypass. Jest enforces 90% statements,
+  branches, functions, and lines across core frontend contexts, API service, shared
+  utilities, timer hook, and notification/loading UI; presentation pages and
+  browser-only integration clients are excluded. `npm test` runs both suites;
   preview and production workflows fail when either suite fails. `npx tsc --noEmit`
   remains the frontend typecheck.

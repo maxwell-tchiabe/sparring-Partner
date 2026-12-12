@@ -46,10 +46,14 @@ npx tsc --noEmit # typecheck — this is the only working static check
 
 - `npm run lint` (`next lint`) is **broken on Next 16** — it fails with an "Invalid
   project directory" error. Don't treat it as a signal; use `tsc --noEmit`.
-- Unit tests use Jest with jsdom/React Testing Library. E2E tests use Playwright
-  with a locally generated Auth.js test session and a mock backend; they do not
-  require Keycloak credentials or a running backend. CI runs both suites as
-  required checks. Prettier config lives at `frontend/.prettierrc`.
+- Unit tests use Jest with jsdom/React Testing Library and enforce 90% statement,
+  branch, function, and line coverage across the core frontend contexts, API
+  service, shared utilities, timer hook, and shared notification/loading UI.
+  Presentation pages and browser-only integration clients are covered separately
+  or excluded from this unit-coverage denominator. E2E tests use Playwright with
+  a locally generated Auth.js test session and a mock backend; they do not require
+  Keycloak credentials or a running backend. CI runs both suites as required
+  checks. Prettier config lives at `frontend/.prettierrc`.
 - New package deps are rare; `package-lock.json` must stay in sync (CI caches on it).
 
 ## Architecture gotchas
