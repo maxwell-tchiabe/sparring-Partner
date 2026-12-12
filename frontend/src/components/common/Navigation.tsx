@@ -150,9 +150,6 @@ export function Navigation() {
                     <item.icon className={cn('mr-3 h-5 w-5', isActive ? 'text-indigo-700' : 'text-slate-500', isComingSoon && 'text-slate-600')} />
                     <span>{item.name}</span>
                     {isComingSoon && <ComingSoonBadge />}
-                    {isActive && !isComingSoon && (
-                      <span className="ml-auto h-1.5 w-1.5 rounded-full bg-indigo-600"></span>
-                    )}
                   </>
                 );
 

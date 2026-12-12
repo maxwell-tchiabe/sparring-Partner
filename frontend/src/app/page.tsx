@@ -146,12 +146,12 @@ export default function Home() {
 
           <div className="mx-auto max-w-5xl text-center">
             <div className="mx-auto mb-7 inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-white/90 px-4 py-2 text-sm font-semibold text-indigo-800 shadow-sm">
-              New · Finance &amp; property knowledge base
+              New finance &amp; property knowledge base
             </div>
             <h1 className="mx-auto max-w-4xl text-balance text-5xl font-extrabold tracking-tight text-slate-950 sm:text-6xl lg:text-7xl">
-              Build real fluency.
+              Build real fluency
               <span className="block bg-gradient-to-r from-cyan-700 to-indigo-700 bg-clip-text text-transparent">
-                Get grounded answers.
+                Get grounded answers
               </span>
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-pretty text-lg leading-8 text-slate-600 sm:text-xl">
@@ -272,7 +272,7 @@ export default function Home() {
           <div className="mx-auto max-w-6xl rounded-[2rem] border border-indigo-100 bg-indigo-50/70 p-6 sm:p-10 lg:p-12">
             <header className="mx-auto max-w-2xl text-center">
               <p className="text-sm font-bold uppercase tracking-[0.16em] text-indigo-700">
-                New · Knowledge base
+                New knowledge base
               </p>
               <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
                 Practical questions, answered with sources.

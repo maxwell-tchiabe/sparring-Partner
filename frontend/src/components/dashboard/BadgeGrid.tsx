@@ -44,9 +44,6 @@ function BadgeCard({ badge }: { badge: Badge }) {
           <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm transition-transform duration-300 group-hover:scale-105">
             <IconComponent className="w-10 h-10 text-indigo-700" />
           </div>
-          {/* Decorative particles for premium feel */}
-          <div className="absolute top-4 right-4 w-2 h-2 rounded-full bg-indigo-300" />
-          <div className="absolute bottom-6 left-8 w-1 h-1 rounded-full bg-slate-300" />
         </div>
         
         <div className="p-8">
