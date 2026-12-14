@@ -259,8 +259,7 @@ jobs:
           ignore-unfixed: true
           vuln-type: os,library
           severity: CRITICAL,HIGH
-          skip-version-check: true
-          config: trivy.yaml
+          trivy-config: trivy.yaml
 
       - name: Upload Trivy scan report
         if: always()
@@ -313,8 +312,7 @@ jobs:
           ignore-unfixed: true
           vuln-type: os,library
           severity: CRITICAL,HIGH
-          skip-version-check: true
-          config: trivy.yaml
+          trivy-config: trivy.yaml
 
       - name: Upload infrastructure image report
         if: always()

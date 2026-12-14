@@ -16,7 +16,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY uv.lock pyproject.toml /app/
 
 # Resolve & install all dependencies into a local .venv (no cache to save space)
-RUN uv sync --frozen --no-cache
+RUN uv sync --frozen --no-dev --no-cache
 
 # Copy application source
 COPY src/ /app/
@@ -31,6 +31,11 @@ RUN uv pip install -e .
 FROM python:3.12-slim-bookworm AS runtime
 
 WORKDIR /app
+
+# Apply available security updates to the base image packages.
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
 
 # Runtime-only env config
 ENV PYTHONUNBUFFERED=1 \
