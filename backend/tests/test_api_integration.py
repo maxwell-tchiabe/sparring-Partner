@@ -65,6 +65,25 @@ class ApiIntegrationTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {"status": "ok"})
 
+    def test_api_documentation_routes_are_disabled_outside_development(self):
+        self.assertIsNone(app.openapi_url)
+        self.assertIsNone(app.docs_url)
+        self.assertIsNone(app.redoc_url)
+        for path in ("/openapi.json", "/docs", "/redoc"):
+            with self.subTest(path=path):
+                response = self.client.get(path, headers=self._headers())
+                self.assertEqual(response.status_code, 404)
+
+    def test_downstream_errors_are_not_reported_as_authentication_failures(self):
+        self.database.get_chat_sessions.side_effect = RuntimeError(
+            "test database failure"
+        )
+        client = TestClient(app, raise_server_exceptions=False)
+
+        response = client.get("/api/chat-sessions", headers=self._headers())
+
+        self.assertEqual(response.status_code, 500)
+
     def test_create_chat_session_uses_authenticated_user(self):
         self.database.create_chat_session.return_value = self._session()
 

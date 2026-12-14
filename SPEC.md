@@ -188,8 +188,10 @@ timestamp, audio, image, pdf)`.
   export sets access-token lifetime to 5 minutes and SSO idle timeout to 30 minutes;
   the frontend 10-minute inactivity timeout is independent of those Keycloak values.
   Auth.js session `maxAge` is not overridden, so its default JWT lifetime still
-  applies outside the active frontend idle timer.
-  The session is synced to the backend cookie via `/api/auth/session`.
+  applies outside the active frontend idle timer. Access and refresh tokens remain
+  inside the encrypted, HttpOnly Auth.js JWT cookie; `/api/auth/session` removes
+  the access token from its public response. The backend proxy refreshes the
+  server-side session and forwards the access token only as a Bearer token to FastAPI.
 
 ## 8. Configuration
 
@@ -213,7 +215,30 @@ Model defaults: `openai/gpt-oss-20b` (main and small),
   → image to GHCR → Trivy scan (fails on CRITICAL/HIGH, config `trivy.yaml`) →
   SSH/SCP to VPS running `docker-compose.staging.yml` and
   `docker-compose.monitoring.yml`; the migration service must succeed before the new
-  API starts.
+  API starts. Infrastructure images also receive non-blocking Trivy reports. Third-
+  party workflow actions are pinned to commit SHAs; VPS SSH/SCP requires the
+  `VPS_SSH_FINGERPRINT` Actions secret.
+- Staging Compose interpolation secrets belong in `/opt/sparring-partner/.env` on the
+  VPS; the API receives only its provider/auth settings from
+  `/opt/sparring-partner/.env.api`. Templates are
+  `backend/.env.staging.example` and `backend/.env.api.example`. PostgreSQL admin,
+  application, and Keycloak roles are separate; an idempotent provisioning job
+  transfers existing application/Keycloak object ownership before migrations.
+- Only Traefik ports 80/443 are host-published. PostgreSQL and application traffic
+  are not host-published; PostgreSQL is isolated on an internal data network and
+  Prometheus reaches API metrics only on the private monitoring network. Grafana
+  binds to `127.0.0.1:3000` for SSH-tunnel access and is not publicly routed. The
+  host/provider firewall remains external to Compose. The staging API CORS
+  configuration and Keycloak realm template include both
+  `https://evochat.maxwelltbtech.com` and
+  `https://sparring-partner-frontend.vercel.app`; their exact Keycloak callback
+  paths are `/api/auth/callback/keycloak`.
+- Existing persistent PostgreSQL volumes do not adopt a new `POSTGRES_PASSWORD`
+  from Compose; keep the current database-admin password in `.env` until it is
+  changed inside PostgreSQL. Keycloak and Grafana bootstrap passwords likewise do
+  not rotate existing accounts. The staging realm import does not update an
+  already-imported realm, so add both frontend domains and their exact callback
+  paths to the existing `sparring-web` client through the Keycloak admin console.
 - **Local Compose**: the one-shot migration service applies pending Alembic revisions
   before the API starts; a migration failure blocks API startup.
 - The finance/property SQL dump is external to Git. Import it separately in local and
@@ -221,8 +246,10 @@ Model defaults: `openai/gpt-oss-20b` (main and small),
   transferred by the deployment workflow.
 - **Frontend**: Vercel (preview on PR to `main`, production on push to `main`).
 - **Observability**: Prometheus `/metrics`, OpenTelemetry → Tempo (10% trace
-  sampling, endpoint `tempo:4317`), Loki + Promtail logs, Grafana dashboards —
-  configs under `backend/monitoring/`, explained in `docs/explain-monitoring.md`.
+  sampling, endpoint `tempo:4317`), Loki + Promtail logs through a restricted
+  Docker-socket proxy, Grafana dashboards — configs under `backend/monitoring/`,
+  explained in `docs/explain-monitoring.md`. Staging disables API docs and exposes
+  Traefik metrics on a private-only entrypoint.
   Note: the OTLP exporter and `tempo:4317` are wired unconditionally at import in
   `main.py`, so local runs without a Tempo collector log export failures (benign).
 

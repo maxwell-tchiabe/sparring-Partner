@@ -68,7 +68,7 @@ The monitoring stack implements the **three pillars of observability**: metrics,
 │  │    │  • TLS Termination (Let's Encrypt)                      │    │   │
 │  │    │  • Rate Limiting                                         │    │   │
 │  │    │  • CORS Headers                                          │    │   │
-│  │    │  • Metrics: :8080/metrics                                │    │   │
+│  │    │  • Metrics: private :9101 entrypoint                     │    │   │
 │  │    └──────────────────────────────────────────────────────────┘    │   │
 │  │                              │                                     │   │
 │  │                              ▼                                     │   │
@@ -137,7 +137,7 @@ Prometheus is a time-series database that scrapes metrics from configured target
 │  └── Metrics: Prometheus self-monitoring                        │
 │                                                                 │
 │  Job: traefik                                                   │
-│  ├── Target: traefik:8080                                       │
+│  ├── Target: traefik:9101                                       │
 │  └── Metrics:                                                   │
 │      ├── traefik_service_requests_total                         │
 │      ├── traefik_service_request_duration_seconds               │
@@ -179,7 +179,7 @@ scrape_configs:
   # Scrape Traefik metrics
   - job_name: "traefik"
     static_configs:
-      - targets: ["traefik:8080"]
+      - targets: ["traefik:9101"]
 
   # Scrape FastAPI metrics
   - job_name: "fastapi"
@@ -192,7 +192,7 @@ scrape_configs:
 
 ### 2. Grafana (Visualization & Dashboards)
 
-**Port**: 3000 | **Version**: 10.3.3 | **URL**: monitoring.evochat.maxwelltbtech.com
+**Port**: 3000 | **Version**: 10.3.3 | **Access**: VPS loopback via SSH tunnel
 
 Grafana provides visualization dashboards for all three pillars.
 
@@ -282,7 +282,7 @@ Promtail is a log agent that collects logs from Docker containers and ships them
 │                    PROMTAIL LOG COLLECTION                      │
 ├────────────────────────────────────────────────────────────────┤
 │                                                                 │
-│  Docker Socket: /var/run/docker.sock                            │
+│  Docker API: isolated read-only socket proxy                    │
 │  │                                                              │
 │  ▼                                                              │
 │  ┌─────────────────────────────────────────────┐               │
@@ -322,7 +322,7 @@ clients:
 scrape_configs:
   - job_name: docker
     docker_sd_configs:
-      - host: unix:///var/run/docker.sock
+      - host: tcp://docker-socket-proxy:2375
         refresh_interval: 5s
     
     relabel_configs:
@@ -835,7 +835,13 @@ backend/monitoring/
 
 ```bash
 # Grafana
-GRAFANA_ADMIN_PASSWORD=admin
+GRAFANA_ADMIN_PASSWORD=<unique-long-password>
+
+# PostgreSQL and Keycloak (separate credentials)
+POSTGRES_PASSWORD=<database-admin-password>
+APP_DB_PASSWORD=<application-role-password>
+KEYCLOAK_DB_PASSWORD=<keycloak-role-password>
+KEYCLOAK_ADMIN_PASSWORD=<keycloak-admin-password>
 
 # Alertmanager (SMTP for email alerts)
 ALERTMANAGER_SMTP_USER=your-email@gmail.com
@@ -864,16 +870,18 @@ IMAGE_TAG=staging
 │  EXTERNAL (Exposed to Internet)                                 │
 │  ├── 80    → Traefik (HTTP)                                    │
 │  ├── 443   → Traefik (HTTPS)                                   │
-│  └── 3000  → Grafana (via Traefik: monitoring.example.com)     │
+│  └── SSH   → Admin/VPN sources only                            │
 │                                                                 │
 │  INTERNAL (Docker Network Only)                                 │
 │  ├── 8080  → FastAPI Application                               │
-│  ├── 8080  → Traefik Metrics (traefik:8080/metrics)            │
+│  ├── 9101  → Traefik Metrics (private entrypoint)              │
+│  ├── 3000  → Grafana (host loopback only; SSH tunnel)          │
 │  ├── 9090  → Prometheus                                        │
 │  ├── 9093  → Alertmanager                                      │
 │  ├── 3100  → Loki                                              │
 │  ├── 3200  → Tempo                                             │
 │  ├── 4317  → Tempo OTLP gRPC                                   │
+│  ├── 2375  → Docker API proxy (isolated internal network)      │
 │  └── 9080  → Promtail                                          │
 │                                                                 │
 └────────────────────────────────────────────────────────────────┘
@@ -971,7 +979,7 @@ IMAGE_TAG=staging
 │  ✅ Comprehensive FastAPI + Traefik metrics                   │
 │                                                                 │
 │  ACCESS:                                                       │
-│  📊 Grafana: https://monitoring.evochat.maxwelltbtech.com     │
+│  📊 Grafana: http://127.0.0.1:3000 via SSH tunnel               │
 │  📧 Alerts: Email to ALERTMANAGER_EMAIL_TO                    │
 │                                                                 │
 └────────────────────────────────────────────────────────────────┘
@@ -981,11 +989,12 @@ IMAGE_TAG=staging
 
 ## Next Steps
 
-1. **Access Grafana** at `https://monitoring.evochat.maxwelltbtech.com`
-2. **Explore Dashboards**: FastAPI, Docker, Traefik
-3. **Test Alerts**: Stop the API container and verify email alerts
-4. **Trace Investigation**: Click any request in Tempo → View related logs
-5. **Custom Queries**: Use PromQL (metrics) and LogQL (logs) for deeper investigation
+1. **Open an SSH tunnel** with `ssh -L 3000:127.0.0.1:3000 <user>@<vps>`
+2. **Access Grafana** at `http://127.0.0.1:3000`
+3. **Explore Dashboards**: FastAPI, Docker, Traefik
+4. **Test Alerts**: Stop the API container and verify email alerts
+5. **Trace Investigation**: Click any request in Tempo → View related logs
+6. **Custom Queries**: Use PromQL (metrics) and LogQL (logs) for deeper investigation
 
 ---
 

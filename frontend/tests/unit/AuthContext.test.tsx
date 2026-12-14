@@ -22,7 +22,6 @@ const mockSignOut = jest.mocked(signOut);
 function authenticatedSession(error?: 'RefreshTokenError') {
   const session: Session = {
     expires: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
-    accessToken: 'test-access-token',
     error,
     user: {
       id: 'test-user',

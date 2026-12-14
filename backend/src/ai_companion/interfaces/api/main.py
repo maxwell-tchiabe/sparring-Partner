@@ -1,12 +1,8 @@
-import os
-
-# Middleware must convert unexpected failures into an HTTP response.
-# ruff: noqa: BLE001
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
-from fastapi.security import HTTPBearer
 from opentelemetry import trace
 from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
@@ -20,6 +16,10 @@ from ai_companion.core.auth import verify_token
 from ai_companion.database.session import dispose_engine
 from ai_companion.interfaces.api.dashboard import dashboard_router
 from ai_companion.interfaces.api.routes import chat_router
+from ai_companion.settings import settings
+
+logger = logging.getLogger(__name__)
+docs_enabled = settings.ENVIRONMENT.lower() == "development"
 
 
 @asynccontextmanager
@@ -33,8 +33,9 @@ app = FastAPI(
     title="AI Companion API",
     description="API for AI Companion application",
     version="1.0.0",
-    openapi_url="/openapi.json",
-    docs_url="/docs"
+    openapi_url="/openapi.json" if docs_enabled else None,
+    docs_url="/docs" if docs_enabled else None,
+    redoc_url="/redoc" if docs_enabled else None,
 )
 
 # --- OpenTelemetry traces ---
@@ -47,25 +48,16 @@ FastAPIInstrumentor.instrument_app(app)
 
 # --- Prometheus metrics ---
 Instrumentator().instrument(app).expose(app, endpoint="/metrics", include_in_schema=False)
-security = HTTPBearer()
-
-
 class AuthMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
         # Skip auth for specific endpoints
         if request.method == "OPTIONS":
             return await call_next(request)
 
-        public_prefixes = (
-            "/api/health", 
-            "/docs", 
-            "/redoc", 
-            "/openapi.json", 
-            "/static", 
-            "/favicon.ico",
-            "/metrics"
-        )
-        if any(request.url.path.startswith(p) for p in public_prefixes):
+        public_paths = {"/api/health", "/metrics", "/favicon.ico"}
+        if docs_enabled:
+            public_paths.update({"/docs", "/redoc", "/openapi.json"})
+        if request.url.path in public_paths or request.url.path.startswith("/static/"):
             return await call_next(request)
 
         try:
@@ -80,29 +72,26 @@ class AuthMiddleware(BaseHTTPMiddleware):
                 )
 
             user_id = verify_token(token)
-            
-            if not user_id:
-                return JSONResponse(
-                    status_code=401,
-                    content={"detail": "Invalid authentication token"}
-                )
-
-            # Add user_id to request state
-            request.state.user_id = user_id
-            return await call_next(request)
-        except Exception as e:
-            print(f"Auth middleware error: {e!s}")
+        except Exception:
+            logger.exception("Authentication verification failed")
             return JSONResponse(
                 status_code=401,
-                content={"detail": str(e)}
+                content={"detail": "Invalid authentication token"}
             )
+            
+        if not user_id:
+            return JSONResponse(
+                status_code=401,
+                content={"detail": "Invalid authentication token"}
+            )
+
+        request.state.user_id = user_id
+        return await call_next(request)
 
 # Startup event to verify configuration
 @app.on_event("startup")
 async def startup_event():
-    print("=== API STARTUP DEBUG ===")
-    print(f"ENVIRONMENT: {os.getenv('ENVIRONMENT', 'NOT SET')}")
-    print("=========================")
+    logger.info("API starting in %s environment", settings.ENVIRONMENT)
 
 app.add_middleware(AuthMiddleware)
 

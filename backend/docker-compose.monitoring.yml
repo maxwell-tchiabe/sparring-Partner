@@ -1,6 +1,6 @@
 services:
   prometheus-init:
-    image: busybox:latest
+    image: busybox:1.36.1
     user: "0:0"
     command: sh -c "chown -R 65534:65534 /prometheus"
     volumes:
@@ -15,8 +15,8 @@ services:
       prometheus-init:
         condition: service_completed_successfully
     volumes:
-      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
-      - ./monitoring/prometheus/alerts.yml:/etc/prometheus/alerts.yml
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
       - prometheus_data:/prometheus
     command:
       - '--config.file=/etc/prometheus/prometheus.yml'
@@ -24,7 +24,6 @@ services:
       - '--storage.tsdb.retention.time=15d'
       - '--web.console.libraries=/etc/prometheus/console_libraries'
       - '--web.console.templates=/etc/prometheus/consoles'
-      - '--web.enable-lifecycle'
     restart: unless-stopped
     networks:
       - monitoring
@@ -33,24 +32,21 @@ services:
     image: grafana/grafana:10.3.3
     container_name: grafana
     environment:
-      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:-admin}
-      - GF_USERS_ALLOW_SIGN_UP=false
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_SERVER_ROOT_URL: http://localhost:3000/
+    ports:
+      - "127.0.0.1:3000:3000"
     volumes:
       - grafana_data:/var/lib/grafana
-      - ./monitoring/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources
-      - ./monitoring/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards
+      - ./monitoring/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./monitoring/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
     restart: unless-stopped
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.grafana.rule=Host(`monitoring.evochat.maxwelltbtech.com`)"
-      - "traefik.http.routers.grafana.entrypoints=websecure"
-      - "traefik.http.routers.grafana.tls.certresolver=myresolver"
-      - "traefik.http.services.grafana.loadbalancer.server.port=3000"
     networks:
       - monitoring
 
   loki-init:
-    image: busybox:latest
+    image: busybox:1.36.1
     user: "0:0"
     command: sh -c "chown -R 10001:10001 /tmp/loki"
     volumes:
@@ -66,7 +62,7 @@ services:
         condition: service_completed_successfully
     command: -config.file=/etc/loki/local-config.yaml
     volumes:
-      - ./monitoring/loki/loki-config.yml:/etc/loki/local-config.yaml
+      - ./monitoring/loki/loki-config.yml:/etc/loki/local-config.yaml:ro
       - loki_data:/tmp/loki
     restart: unless-stopped
     networks:
@@ -77,16 +73,22 @@ services:
     container_name: promtail
     user: "0:0"
     volumes:
-      - /var/log:/var/log
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-      - ./monitoring/promtail/promtail-config.yml:/etc/promtail/promtail-config.yml
+      - ./monitoring/promtail/promtail-config.yml:/etc/promtail/promtail-config.yml:ro
     command: -config.file=/etc/promtail/promtail-config.yml
     restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     networks:
       - monitoring
+      - docker_api
 
   tempo-init:
-    image: busybox:latest
+    image: busybox:1.36.1
     user: "0:0"
     command: sh -c "chown -R 10001:10001 /tmp/tempo"
     volumes:
@@ -100,16 +102,16 @@ services:
     depends_on:
       tempo-init:
         condition: service_completed_successfully
-    command: [ "-config.file=/etc/tempo.yaml" ]
+    command: ["-config.file=/etc/tempo.yaml"]
     volumes:
-      - ./monitoring/tempo/tempo.yml:/etc/tempo.yaml
+      - ./monitoring/tempo/tempo.yml:/etc/tempo.yaml:ro
       - tempo_data:/tmp/tempo
     restart: unless-stopped
     networks:
       - monitoring
 
   alertmanager-init:
-    image: busybox:latest
+    image: busybox:1.36.1
     user: "0:0"
     command: sh -c "chown -R 65534:65534 /alertmanager"
     volumes:
@@ -123,15 +125,13 @@ services:
     depends_on:
       alertmanager-init:
         condition: service_completed_successfully
-    env_file:
-      - .env
     environment:
-      - ALERTMANAGER_SMTP_USER=${ALERTMANAGER_SMTP_USER}
-      - ALERTMANAGER_SMTP_PASSWORD=${ALERTMANAGER_SMTP_PASSWORD}
-      - ALERTMANAGER_EMAIL_FROM=${ALERTMANAGER_EMAIL_FROM}
-      - ALERTMANAGER_EMAIL_TO=${ALERTMANAGER_EMAIL_TO}
+      ALERTMANAGER_SMTP_USER: ${ALERTMANAGER_SMTP_USER:?Set ALERTMANAGER_SMTP_USER}
+      ALERTMANAGER_SMTP_PASSWORD: ${ALERTMANAGER_SMTP_PASSWORD:?Set ALERTMANAGER_SMTP_PASSWORD}
+      ALERTMANAGER_EMAIL_FROM: ${ALERTMANAGER_EMAIL_FROM:?Set ALERTMANAGER_EMAIL_FROM}
+      ALERTMANAGER_EMAIL_TO: ${ALERTMANAGER_EMAIL_TO:?Set ALERTMANAGER_EMAIL_TO}
     volumes:
-      - ./monitoring/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml
+      - ./monitoring/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
       - alertmanager_data:/alertmanager
     command:
       - '--config.expand-env'
@@ -140,11 +140,17 @@ services:
     restart: unless-stopped
     networks:
       - monitoring
+      - egress
 
 networks:
   monitoring:
-    external: true
-    name: monitoring
+    name: monitoring_private
+    internal: true
+  egress:
+    name: monitoring_egress
+  docker_api:
+    name: sparring-docker-api
+    internal: true
 
 volumes:
   prometheus_data:

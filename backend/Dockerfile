@@ -46,11 +46,19 @@ COPY --from=builder /app/ai_companion /app/ai_companion
 COPY alembic.ini /app/alembic.ini
 COPY migrations/ /app/migrations/
 
+# Run the application without root privileges.
+RUN groupadd --system --gid 10001 app \
+    && useradd --system --uid 10001 --gid app --home-dir /home/app --create-home --shell /usr/sbin/nologin app \
+    && mkdir -p /app/data /app/generated_images \
+    && chown -R app:app /app/data /app/generated_images /home/app
+
 # Persistent data volume (SQLite short-term memory, etc.)
 VOLUME ["/app/data"]
 
 # Expose FastAPI port
 EXPOSE 8080
+
+USER 10001:10001
 
 # Start the API server via uvicorn (uses .venv from PATH)
 CMD ["uvicorn", "ai_companion.interfaces.api.main:app", "--host", "0.0.0.0", "--port", "8080"]

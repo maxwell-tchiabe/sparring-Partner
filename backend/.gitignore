@@ -246,6 +246,8 @@ celerybeat.pid
 
 # Environments
 .env
+.env.api
+.env.staging
 .venv
 env/
 venv/
