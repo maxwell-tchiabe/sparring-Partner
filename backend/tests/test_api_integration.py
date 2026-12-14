@@ -7,6 +7,7 @@ os.environ.setdefault("GROQ_API_KEY", "test-groq-key")
 os.environ.setdefault("ELEVENLABS_API_KEY", "test-elevenlabs-key")
 os.environ.setdefault("ELEVENLABS_VOICE_ID", "test-voice-id")
 os.environ.setdefault("TOGETHER_API_KEY", "test-together-key")
+os.environ.setdefault("ENVIRONMENT", "production")
 from fastapi.testclient import TestClient
 
 from ai_companion.graph.utils.chains import normalize_chat_session_title
