@@ -23,6 +23,7 @@ dependencies = [
     "langgraph-checkpoint-sqlite>=2.0.1",
     "aiosqlite>=0.20.0",
     "sentence-transformers>=3.3.1",
+    "torch>=2.2",
     "loguru>=0.7.3",
     "langchain-tavily>=0.2.0",
     "slowapi>=0.1.9",
@@ -52,6 +53,8 @@ url = "https://download.pytorch.org/whl/cpu"
 explicit = true
 
 [tool.uv.sources]
-torch = { index = "pytorch-cpu" }
+torch = [
+    { index = "pytorch-cpu", marker = "sys_platform == 'linux'" },
+]
 torchaudio = { index = "pytorch-cpu" }
 torchvision = { index = "pytorch-cpu" }
