@@ -85,15 +85,7 @@ jobs:
         working-directory: backend
         run: |
           set -o pipefail
-          uv run python -m unittest \
-            tests.unit.test_dashboard_module \
-            tests.unit.test_helpers \
-            tests.unit.test_image_modules \
-            tests.unit.test_knowledge_base \
-            tests.unit.test_memory_modules \
-            tests.unit.test_schedule_context \
-            tests.unit.test_speech_modules \
-            -v 2>&1 | tee unit-test-results.txt
+          uv run pytest tests/unit -q 2>&1 | tee unit-test-results.txt
 
       - name: Upload unit test results
         if: always()
@@ -122,7 +114,7 @@ jobs:
         working-directory: backend
         run: |
           set -o pipefail
-          uv run python -m unittest tests.integration.test_api_integration -v 2>&1 | tee integration-test-results.txt
+          uv run pytest tests/integration -q 2>&1 | tee integration-test-results.txt
 
       - name: Upload integration test results
         if: always()

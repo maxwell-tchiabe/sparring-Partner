@@ -1,12 +1,10 @@
-import asyncio
-import tempfile
 import time
-import unittest
 from datetime import date
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
+import pytest
 from langchain_core.messages import AIMessage, HumanMessage
 from rank_bm25 import BM25Okapi
 
@@ -99,136 +97,118 @@ def _chunk(chunk_id: int, content: str | None = None) -> EvidenceChunk:
     )
 
 
-class KnowledgeBaseImporterTests(unittest.TestCase):
-    def test_extracts_only_expected_copy_sections(self):
-        with tempfile.TemporaryDirectory() as temp_dir:
-            path = Path(temp_dir) / "dump.sql"
-            path.write_text(_dump_text(), encoding="utf-8")
+class TestKnowledgeBaseImporter:
+    def test_extracts_only_expected_copy_sections(self, tmp_path: Path):
+        path = tmp_path / "dump.sql"
+        path.write_text(_dump_text(), encoding="utf-8")
 
-            sections = _extract_copy_sections(path, Path(temp_dir))
+        sections = _extract_copy_sections(path, tmp_path)
 
-            self.assertEqual(sections["documents"].row_count, 1)
-            self.assertEqual(sections["document_chunks"].row_count, 1)
-            self.assertEqual(
-                sections["documents"].columns, _EXPECTED_COLUMNS["documents"]
-            )
+        assert sections["documents"].row_count == 1
+        assert sections["document_chunks"].row_count == 1
+        assert sections["documents"].columns == _EXPECTED_COLUMNS["documents"]
 
-    def test_rejects_missing_copy_sections(self):
-        with tempfile.TemporaryDirectory() as temp_dir:
-            path = Path(temp_dir) / "dump.sql"
-            path.write_text("SELECT 1;\n", encoding="utf-8")
+    def test_rejects_missing_copy_sections(self, tmp_path: Path):
+        path = tmp_path / "dump.sql"
+        path.write_text("SELECT 1;\n", encoding="utf-8")
 
-            with self.assertRaisesRegex(ValueError, "missing COPY sections"):
-                _extract_copy_sections(path, Path(temp_dir))
+        with pytest.raises(ValueError, match="missing COPY sections"):
+            _extract_copy_sections(path, tmp_path)
 
-    def test_import_replaces_snapshot_transactionally_and_maps_table_names(self):
-        async def run_test():
-            with tempfile.TemporaryDirectory() as temp_dir:
-                path = Path(temp_dir) / "dump.sql"
-                path.write_text(_dump_text(), encoding="utf-8")
-                connection = _ImportConnection()
-                with patch(
-                    "ai_companion.modules.knowledge_base.importer.asyncpg.connect",
-                    new=AsyncMock(return_value=connection),
-                ):
-                    counts = await import_knowledge_base(
-                        path, "postgresql+asyncpg://user:pass@localhost/db"
-                    )
+    async def test_import_replaces_snapshot_transactionally_and_maps_table_names(
+        self, tmp_path: Path, monkeypatch
+    ):
+        path = tmp_path / "dump.sql"
+        path.write_text(_dump_text(), encoding="utf-8")
+        connection = _ImportConnection()
+        monkeypatch.setattr(
+            "ai_companion.modules.knowledge_base.importer.asyncpg.connect",
+            AsyncMock(return_value=connection),
+        )
 
-            self.assertEqual(
-                counts,
-                {"knowledge_documents": 1, "knowledge_document_chunks": 1},
-            )
-            self.assertIn("TRUNCATE TABLE", connection.statements[0])
-            self.assertEqual(
-                [table for table, _, _ in connection.copies],
-                ["knowledge_documents", "knowledge_document_chunks"],
-            )
-            self.assertTrue(connection.closed)
+        counts = await import_knowledge_base(
+            path, "postgresql+asyncpg://user:pass@localhost/db"
+        )
 
-        asyncio.run(run_test())
+        assert counts == {"knowledge_documents": 1, "knowledge_document_chunks": 1}
+        assert "TRUNCATE TABLE" in connection.statements[0]
+        assert [table for table, _, _ in connection.copies] == (
+            ["knowledge_documents", "knowledge_document_chunks"]
+        )
+        assert connection.closed
 
 
-class KnowledgeBaseRetrievalTests(unittest.TestCase):
+class TestKnowledgeBaseRetrieval:
     def test_rrf_promotes_chunks_present_in_both_rankings(self):
         first, second, third = _chunk(1), _chunk(2), _chunk(3)
 
         fused = reciprocal_rank_fusion([[first, second], [second, third]])
 
-        self.assertEqual([chunk.chunk_id for chunk in fused], [2, 1, 3])
+        assert ([chunk.chunk_id for chunk in fused]) == ([2, 1, 3])
 
-    def test_retrieve_uses_original_query_for_bm25_and_reranker(self):
-        async def run_test():
-            retriever = KnowledgeBaseRetriever(
-                session_factory=MockSessionFactory(),
-                embedding_store=SimpleNamespace(encode_text=AsyncMock()),
-                reranker=object(),
-            )
-            bm25_results = [_chunk(1)]
-            vector_results = [_chunk(2)]
-            retriever._search_bm25 = AsyncMock(return_value=bm25_results)
-            retriever._search_vectors = AsyncMock(return_value=vector_results)
-            retriever._rerank = AsyncMock(return_value=[_chunk(2)])
+    async def test_retrieve_uses_original_query_for_bm25_and_reranker(self):
+        retriever = KnowledgeBaseRetriever(
+            session_factory=MockSessionFactory(),
+            embedding_store=SimpleNamespace(encode_text=AsyncMock()),
+            reranker=object(),
+        )
+        bm25_results = [_chunk(1)]
+        vector_results = [_chunk(2)]
+        retriever._search_bm25 = AsyncMock(return_value=bm25_results)
+        retriever._search_vectors = AsyncMock(return_value=vector_results)
+        retriever._rerank = AsyncMock(return_value=[_chunk(2)])
 
-            result = await retriever.retrieve(
-                original_query="Wie funktioniert eine Baufinanzierung?",
-                hypothetical_document="Hypothetischer Finanzierungstext",
-                domain="financing_mortgages",
-            )
+        result = await retriever.retrieve(
+            original_query="Wie funktioniert eine Baufinanzierung?",
+            hypothetical_document="Hypothetischer Finanzierungstext",
+            domain="financing_mortgages",
+        )
 
-            retriever._search_bm25.assert_awaited_once_with(
-                "Wie funktioniert eine Baufinanzierung?", "Finanzierung"
-            )
-            retriever._search_vectors.assert_awaited_once_with(
-                "Hypothetischer Finanzierungstext", "Finanzierung"
-            )
-            retriever._rerank.assert_awaited_once()
-            self.assertEqual(result[0]["chunk_id"], 2)
+        retriever._search_bm25.assert_awaited_once_with(
+            "Wie funktioniert eine Baufinanzierung?", "Finanzierung"
+        )
+        retriever._search_vectors.assert_awaited_once_with(
+            "Hypothetischer Finanzierungstext", "Finanzierung"
+        )
+        retriever._rerank.assert_awaited_once()
+        assert (result[0]["chunk_id"]) == (2)
 
-        asyncio.run(run_test())
+    async def test_unknown_domain_does_not_run_retrieval(self):
+        retriever = KnowledgeBaseRetriever(
+            session_factory=MockSessionFactory(),
+            embedding_store=SimpleNamespace(encode_text=AsyncMock()),
+            reranker=object(),
+        )
+        retriever._search_bm25 = AsyncMock()
+        result = await retriever.retrieve("hello", "hypothetical", "none")
 
-    def test_unknown_domain_does_not_run_retrieval(self):
-        async def run_test():
-            retriever = KnowledgeBaseRetriever(
-                session_factory=MockSessionFactory(),
-                embedding_store=SimpleNamespace(encode_text=AsyncMock()),
-                reranker=object(),
-            )
-            retriever._search_bm25 = AsyncMock()
-            result = await retriever.retrieve("hello", "hypothetical", "none")
-
-            self.assertEqual(result, [])
-            retriever._search_bm25.assert_not_awaited()
-
-        asyncio.run(run_test())
+        assert (result) == ([])
+        retriever._search_bm25.assert_not_awaited()
 
     def test_domain_categories_match_knowledge_base(self):
-        self.assertEqual(DOMAIN_CATEGORIES["finance_investing"], "ETFs und Aktien")
-        self.assertEqual(DOMAIN_CATEGORIES["taxes_legal"], "Steuern und Recht")
+        assert (DOMAIN_CATEGORIES["finance_investing"]) == ("ETFs und Aktien")
+        assert (DOMAIN_CATEGORIES["taxes_legal"]) == ("Steuern und Recht")
 
-    def test_bm25_keeps_matching_chunks_with_negative_scores(self):
-        async def run_test():
-            retriever = KnowledgeBaseRetriever(
-                session_factory=MockSessionFactory(),
-                embedding_store=SimpleNamespace(encode_text=AsyncMock()),
-                reranker=object(),
-            )
-            chunks = [_chunk(1, "common"), _chunk(2, "common")]
-            retriever._index_loaded = True
-            retriever._bm25_chunks = chunks
-            retriever._bm25_tokens = [{"common"}, {"common"}]
-            retriever._bm25 = BM25Okapi([["common"], ["common"]])
+    async def test_bm25_keeps_matching_chunks_with_negative_scores(self):
+        retriever = KnowledgeBaseRetriever(
+            session_factory=MockSessionFactory(),
+            embedding_store=SimpleNamespace(encode_text=AsyncMock()),
+            reranker=object(),
+        )
+        chunks = [_chunk(1, "common"), _chunk(2, "common")]
+        retriever._index_loaded = True
+        retriever._bm25_chunks = chunks
+        retriever._bm25_tokens = [{"common"}, {"common"}]
+        retriever._bm25 = BM25Okapi([["common"], ["common"]])
 
-            results = await retriever._search_bm25("common", "Immobilien")
+        results = await retriever._search_bm25("common", "Immobilien")
 
-            self.assertEqual([chunk.chunk_id for chunk in results], [1, 2])
-
-        asyncio.run(run_test())
+        assert ([chunk.chunk_id for chunk in results]) == ([1, 2])
 
 
-class DomainPromptTests(unittest.TestCase):
+class TestDomainPrompt:
     def test_empty_evidence_is_explicit(self):
-        self.assertEqual(format_knowledge_evidence([]), NO_RETRIEVED_EVIDENCE)
+        assert (format_knowledge_evidence([])) == (NO_RETRIEVED_EVIDENCE)
 
     def test_evidence_has_citable_source_and_page(self):
         formatted = format_knowledge_evidence(
@@ -246,122 +226,108 @@ class DomainPromptTests(unittest.TestCase):
             ]
         )
 
-        self.assertIn("[1] Property Guide", formatted)
-        self.assertIn("Pages: 2, 3", formatted)
-        self.assertIn("Relevant excerpt", formatted)
+        assert ("[1] Property Guide") in (formatted)
+        assert ("Pages: 2, 3") in (formatted)
+        assert ("Relevant excerpt") in (formatted)
 
 
-class DomainGraphNodeTests(unittest.TestCase):
-    def test_detector_receives_recent_messages(self):
-        async def run_test():
-            messages = [
-                HumanMessage(content="Hello"),
-                AIMessage(content="Hi"),
-                HumanMessage(content="Tell me about mortgages"),
-            ]
-            chain = SimpleNamespace(
-                ainvoke=AsyncMock(return_value=SimpleNamespace(domain="financing_mortgages"))
+class TestDomainGraphNode:
+    async def test_detector_receives_recent_messages(self):
+        messages = [
+            HumanMessage(content="Hello"),
+            AIMessage(content="Hi"),
+            HumanMessage(content="Tell me about mortgages"),
+        ]
+        chain = SimpleNamespace(
+            ainvoke=AsyncMock(
+                return_value=SimpleNamespace(domain="financing_mortgages")
             )
-            with patch(
-                "ai_companion.graph.nodes.get_domain_detection_chain",
-                return_value=chain,
-            ):
-                result = await domain_detection_node({"messages": messages})
+        )
+        with patch(
+            "ai_companion.graph.nodes.get_domain_detection_chain",
+            return_value=chain,
+        ):
+            result = await domain_detection_node({"messages": messages})
 
-            chain.ainvoke.assert_awaited_once_with({"messages": messages[-3:]})
-            self.assertEqual(result["detected_domain"], "financing_mortgages")
+        chain.ainvoke.assert_awaited_once_with({"messages": messages[-3:]})
+        assert (result["detected_domain"]) == ("financing_mortgages")
 
-        asyncio.run(run_test())
-
-    def test_non_domain_message_skips_hyde_and_retrieval(self):
-        async def run_test():
-            with (
-                patch("ai_companion.graph.nodes.get_hyde_chain") as get_hyde,
-                patch(
-                    "ai_companion.graph.nodes.get_knowledge_base_retriever"
-                ) as get_retriever,
-            ):
-                result = await knowledge_retrieval_node(
-                    {"detected_domain": "none", "messages": []}
-                )
-
-            self.assertEqual(result["retrieved_evidence"], [])
-            get_hyde.assert_not_called()
-            get_retriever.assert_not_called()
-
-        asyncio.run(run_test())
-
-    def test_domain_message_uses_hyde_and_original_query_for_retrieval(self):
-        async def run_test():
-            query = "What should I consider before buying a home?"
-            hyde_chain = SimpleNamespace(
-                ainvoke=AsyncMock(return_value="A hypothetical real estate passage.")
+    async def test_non_domain_message_skips_hyde_and_retrieval(self):
+        with (
+            patch("ai_companion.graph.nodes.get_hyde_chain") as get_hyde,
+            patch(
+                "ai_companion.graph.nodes.get_knowledge_base_retriever"
+            ) as get_retriever,
+        ):
+            result = await knowledge_retrieval_node(
+                {"detected_domain": "none", "messages": []}
             )
-            retriever = SimpleNamespace(
-                retrieve=AsyncMock(return_value=[{"chunk_id": 1}])
+
+        assert (result["retrieved_evidence"]) == ([])
+        get_hyde.assert_not_called()
+        get_retriever.assert_not_called()
+
+    async def test_domain_message_uses_hyde_and_original_query_for_retrieval(self):
+        query = "What should I consider before buying a home?"
+        hyde_chain = SimpleNamespace(
+            ainvoke=AsyncMock(return_value="A hypothetical real estate passage.")
+        )
+        retriever = SimpleNamespace(retrieve=AsyncMock(return_value=[{"chunk_id": 1}]))
+        with (
+            patch(
+                "ai_companion.graph.nodes.get_hyde_chain",
+                return_value=hyde_chain,
+            ),
+            patch(
+                "ai_companion.graph.nodes.get_knowledge_base_retriever",
+                return_value=retriever,
+            ),
+        ):
+            result = await knowledge_retrieval_node(
+                {
+                    "detected_domain": "real_estate",
+                    "messages": [HumanMessage(content=query)],
+                }
             )
-            with (
-                patch(
-                    "ai_companion.graph.nodes.get_hyde_chain",
-                    return_value=hyde_chain,
-                ),
-                patch(
-                    "ai_companion.graph.nodes.get_knowledge_base_retriever",
-                    return_value=retriever,
-                ),
-            ):
-                result = await knowledge_retrieval_node(
-                    {
-                        "detected_domain": "real_estate",
-                        "messages": [HumanMessage(content=query)],
-                    }
-                )
 
-            hyde_chain.ainvoke.assert_awaited_once_with({"query": query})
-            retriever.retrieve.assert_awaited_once_with(
-                original_query=query,
-                hypothetical_document="A hypothetical real estate passage.",
-                domain="real_estate",
-            )
-            self.assertEqual(result["retrieved_evidence"], [{"chunk_id": 1}])
-
-        asyncio.run(run_test())
+        hyde_chain.ainvoke.assert_awaited_once_with({"query": query})
+        retriever.retrieve.assert_awaited_once_with(
+            original_query=query,
+            hypothetical_document="A hypothetical real estate passage.",
+            domain="real_estate",
+        )
+        assert (result["retrieved_evidence"]) == ([{"chunk_id": 1}])
 
 
-class KnowledgeBaseImporterValidationTests(unittest.TestCase):
-    def _write_dump(self, temp_dir: str, text: str) -> Path:
-        path = Path(temp_dir) / "dump.sql"
+class TestKnowledgeBaseImporterValidation:
+    def _write_dump(self, temp_dir: Path, text: str) -> Path:
+        path = temp_dir / "dump.sql"
         path.write_text(text, encoding="utf-8")
         return path
 
-    def test_rejects_unexpected_column_layout(self):
-        with tempfile.TemporaryDirectory() as temp_dir:
-            path = self._write_dump(
-                temp_dir,
-                _dump_text().replace(
-                    "document_id, source_path", "id, source_path", 1
-                ),
-            )
+    def test_rejects_unexpected_column_layout(self, tmp_path: Path):
+        path = self._write_dump(
+            tmp_path,
+            _dump_text().replace("document_id, source_path", "id, source_path", 1),
+        )
 
-            with self.assertRaisesRegex(ValueError, "Unexpected column layout"):
-                _extract_copy_sections(path, Path(temp_dir))
+        with pytest.raises(ValueError, match="Unexpected column layout"):
+            _extract_copy_sections(path, tmp_path)
 
-    def test_rejects_duplicate_copy_section(self):
+    def test_rejects_duplicate_copy_section(self, tmp_path: Path):
         documents_section = _dump_text().split("COPY public.document_chunks")[0]
-        with tempfile.TemporaryDirectory() as temp_dir:
-            path = self._write_dump(temp_dir, documents_section + documents_section)
+        path = self._write_dump(tmp_path, documents_section + documents_section)
 
-            with self.assertRaisesRegex(ValueError, "Duplicate COPY section"):
-                _extract_copy_sections(path, Path(temp_dir))
+        with pytest.raises(ValueError, match="Duplicate COPY section"):
+            _extract_copy_sections(path, tmp_path)
 
-    def test_rejects_unterminated_copy_section(self):
-        with tempfile.TemporaryDirectory() as temp_dir:
-            path = self._write_dump(temp_dir, _dump_text().replace("\\.\n", ""))
+    def test_rejects_unterminated_copy_section(self, tmp_path: Path):
+        path = self._write_dump(tmp_path, _dump_text().replace("\\.\n", ""))
 
-            with self.assertRaisesRegex(ValueError, "Unterminated COPY section"):
-                _extract_copy_sections(path, Path(temp_dir))
+        with pytest.raises(ValueError, match="Unterminated COPY section"):
+            _extract_copy_sections(path, tmp_path)
 
-    def test_rejects_empty_copy_section(self):
+    def test_rejects_empty_copy_section(self, tmp_path: Path):
         docs_columns = ", ".join(_EXPECTED_COLUMNS["documents"])
         chunk_columns = ", ".join(_EXPECTED_COLUMNS["document_chunks"])
         text = (
@@ -371,14 +337,13 @@ class KnowledgeBaseImporterValidationTests(unittest.TestCase):
             "1\t1\t0\tChunk text\t1\t1\t{1}\t\\N\t[0.1,0.2]\n"
             "\\.\n"
         )
-        with tempfile.TemporaryDirectory() as temp_dir:
-            path = self._write_dump(temp_dir, text)
+        path = self._write_dump(tmp_path, text)
 
-            with self.assertRaisesRegex(ValueError, "Empty COPY section"):
-                _extract_copy_sections(path, Path(temp_dir))
+        with pytest.raises(ValueError, match="Empty COPY section"):
+            _extract_copy_sections(path, tmp_path)
 
 
-class KnowledgeBaseIndexTests(unittest.TestCase):
+class TestKnowledgeBaseIndex:
     def _retriever(self) -> KnowledgeBaseRetriever:
         return KnowledgeBaseRetriever(
             session_factory=MockSessionFactory(),
@@ -396,9 +361,9 @@ class KnowledgeBaseIndexTests(unittest.TestCase):
 
         retriever.invalidate_index()
 
-        self.assertFalse(retriever._index_loaded)
-        self.assertIsNone(retriever._index_loaded_at)
-        self.assertEqual(retriever._bm25_chunks, [])
+        assert not (retriever._index_loaded)
+        assert (retriever._index_loaded_at) is None
+        assert (retriever._bm25_chunks) == ([])
 
     def test_index_expires_after_ttl(self):
         retriever = self._retriever()
@@ -407,15 +372,15 @@ class KnowledgeBaseIndexTests(unittest.TestCase):
         ) as fake_settings:
             fake_settings.KNOWLEDGE_BASE_INDEX_TTL_SECONDS = 10
             retriever._index_loaded_at = time.monotonic() - 11
-            self.assertTrue(retriever._index_expired())
+            assert retriever._index_expired()
 
             retriever._index_loaded_at = time.monotonic()
-            self.assertFalse(retriever._index_expired())
+            assert not (retriever._index_expired())
 
             fake_settings.KNOWLEDGE_BASE_INDEX_TTL_SECONDS = 0
-            self.assertFalse(retriever._index_expired())
+            assert not (retriever._index_expired())
 
-    def test_search_vectors_maps_rows_and_embeds_hypothetical_document(self):
+    async def test_search_vectors_maps_rows_and_embeds_hypothetical_document(self):
         rows = [
             {
                 "chunk_id": 7,
@@ -439,79 +404,67 @@ class KnowledgeBaseIndexTests(unittest.TestCase):
             reranker=object(),
         )
 
-        async def run_test():
-            chunks = await retriever._search_vectors("hypothetical", "Immobilien")
+        chunks = await retriever._search_vectors("hypothetical", "Immobilien")
 
-            self.assertEqual(len(chunks), 1)
-            self.assertEqual(chunks[0].chunk_id, 7)
-            self.assertEqual(chunks[0].page_numbers, (3, 4))
-            self.assertEqual(chunks[0].publication_date, date(2026, 1, 1))
-
-        asyncio.run(run_test())
+        assert len(chunks) == 1
+        assert chunks[0].chunk_id == 7
+        assert chunks[0].page_numbers == (3, 4)
+        assert chunks[0].publication_date == date(2026, 1, 1)
         embedding_store.encode_text.assert_awaited_once_with("hypothetical")
 
 
-class KnowledgeRetrievalFallbackTests(unittest.TestCase):
-    def test_non_human_latest_message_returns_no_evidence(self):
-        async def run_test():
-            with patch("ai_companion.graph.nodes.get_hyde_chain") as get_hyde:
-                result = await knowledge_retrieval_node(
-                    {
-                        "detected_domain": "real_estate",
-                        "messages": [AIMessage(content="previous answer")],
-                    }
-                )
+class TestKnowledgeRetrievalFallback:
+    async def test_non_human_latest_message_returns_no_evidence(self):
+        with patch("ai_companion.graph.nodes.get_hyde_chain") as get_hyde:
+            result = await knowledge_retrieval_node(
+                {
+                    "detected_domain": "real_estate",
+                    "messages": [AIMessage(content="previous answer")],
+                }
+            )
 
-            self.assertEqual(result["retrieved_evidence"], [])
-            get_hyde.assert_not_called()
+        assert (result["retrieved_evidence"]) == ([])
+        get_hyde.assert_not_called()
 
-        asyncio.run(run_test())
+    async def test_non_text_latest_message_returns_no_evidence(self):
+        with patch("ai_companion.graph.nodes.get_hyde_chain") as get_hyde:
+            result = await knowledge_retrieval_node(
+                {
+                    "detected_domain": "real_estate",
+                    "messages": [
+                        HumanMessage(
+                            content=[{"type": "text", "text": "describe this"}]
+                        )
+                    ],
+                }
+            )
 
-    def test_non_text_latest_message_returns_no_evidence(self):
-        async def run_test():
-            with patch("ai_companion.graph.nodes.get_hyde_chain") as get_hyde:
-                result = await knowledge_retrieval_node(
-                    {
-                        "detected_domain": "real_estate",
-                        "messages": [
-                            HumanMessage(
-                                content=[{"type": "text", "text": "describe this"}]
-                            )
-                        ],
-                    }
-                )
+        assert (result["retrieved_evidence"]) == ([])
+        get_hyde.assert_not_called()
 
-            self.assertEqual(result["retrieved_evidence"], [])
-            get_hyde.assert_not_called()
+    async def test_empty_hyde_output_returns_no_evidence(self):
+        hyde_chain = SimpleNamespace(ainvoke=AsyncMock(return_value="   "))
+        with (
+            patch(
+                "ai_companion.graph.nodes.get_hyde_chain",
+                return_value=hyde_chain,
+            ),
+            patch(
+                "ai_companion.graph.nodes.get_knowledge_base_retriever"
+            ) as get_retriever,
+        ):
+            result = await knowledge_retrieval_node(
+                {
+                    "detected_domain": "real_estate",
+                    "messages": [HumanMessage(content="question")],
+                }
+            )
 
-        asyncio.run(run_test())
-
-    def test_empty_hyde_output_returns_no_evidence(self):
-        async def run_test():
-            hyde_chain = SimpleNamespace(ainvoke=AsyncMock(return_value="   "))
-            with (
-                patch(
-                    "ai_companion.graph.nodes.get_hyde_chain",
-                    return_value=hyde_chain,
-                ),
-                patch(
-                    "ai_companion.graph.nodes.get_knowledge_base_retriever"
-                ) as get_retriever,
-            ):
-                result = await knowledge_retrieval_node(
-                    {
-                        "detected_domain": "real_estate",
-                        "messages": [HumanMessage(content="question")],
-                    }
-                )
-
-            self.assertEqual(result["retrieved_evidence"], [])
-            get_retriever.assert_not_called()
-
-        asyncio.run(run_test())
+        assert (result["retrieved_evidence"]) == ([])
+        get_retriever.assert_not_called()
 
 
-class KnowledgeCitationTests(unittest.TestCase):
+class TestKnowledgeCitation:
     def test_build_knowledge_sources_preserves_prompt_numbering(self):
         evidence = [
             {
@@ -532,26 +485,26 @@ class KnowledgeCitationTests(unittest.TestCase):
 
         sources = build_knowledge_sources(evidence)
 
-        self.assertEqual([source.index for source in sources], [1, 2])
-        self.assertEqual(sources[0].title, "Guide")
-        self.assertEqual(sources[0].institution, "Verbraucherzentrale")
-        self.assertEqual(sources[0].publication_date, "2025-01-01")
-        self.assertEqual(sources[0].page_numbers, [1, 2])
-        self.assertEqual(sources[0].source_url, "https://example.com/guide")
-        self.assertEqual(sources[0].legal_validity, "2025")
-        self.assertEqual(sources[0].version, "2")
-        self.assertEqual(sources[1].title, "Second")
-        self.assertEqual(sources[1].page_numbers, [4])
+        assert ([source.index for source in sources]) == ([1, 2])
+        assert (sources[0].title) == ("Guide")
+        assert (sources[0].institution) == ("Verbraucherzentrale")
+        assert (sources[0].publication_date) == ("2025-01-01")
+        assert (sources[0].page_numbers) == ([1, 2])
+        assert (sources[0].source_url) == ("https://example.com/guide")
+        assert (sources[0].legal_validity) == ("2025")
+        assert (sources[0].version) == ("2")
+        assert (sources[1].title) == ("Second")
+        assert (sources[1].page_numbers) == ([4])
 
     def test_build_knowledge_sources_accepts_non_string_publication_date(self):
         sources = build_knowledge_sources(
             [{"title": "Guide", "publication_date": date(2025, 1, 1)}]
         )
 
-        self.assertEqual(sources[0].publication_date, "2025-01-01")
+        assert (sources[0].publication_date) == ("2025-01-01")
 
     def test_build_knowledge_sources_handles_empty_evidence(self):
-        self.assertEqual(build_knowledge_sources([]), [])
+        assert (build_knowledge_sources([])) == ([])
 
     def test_message_content_serializes_sources_with_camel_case_aliases(self):
         content = MessageContent(
@@ -570,14 +523,12 @@ class KnowledgeCitationTests(unittest.TestCase):
 
         dumped = content.model_dump(by_alias=True)
 
-        self.assertEqual(dumped["sources"][0]["index"], 1)
-        self.assertEqual(dumped["sources"][0]["title"], "Guide")
-        self.assertEqual(dumped["sources"][0]["publicationDate"], "2025-01-01")
-        self.assertEqual(dumped["sources"][0]["pageNumbers"], [1, 2])
-        self.assertEqual(
-            dumped["sources"][0]["sourceUrl"], "https://example.com/guide"
-        )
-        self.assertNotIn("publication_date", dumped["sources"][0])
+        assert (dumped["sources"][0]["index"]) == (1)
+        assert (dumped["sources"][0]["title"]) == ("Guide")
+        assert (dumped["sources"][0]["publicationDate"]) == ("2025-01-01")
+        assert (dumped["sources"][0]["pageNumbers"]) == ([1, 2])
+        assert (dumped["sources"][0]["sourceUrl"]) == ("https://example.com/guide")
+        assert ("publication_date") not in (dumped["sources"][0])
 
     def test_message_serializes_nested_sources_with_camel_case_aliases(self):
         message = Message(
@@ -598,10 +549,8 @@ class KnowledgeCitationTests(unittest.TestCase):
 
         dumped = message.model_dump(by_alias=True)
 
-        self.assertEqual(
-            dumped["content"]["sources"][0]["publicationDate"], "2025-01-01"
-        )
-        self.assertEqual(dumped["content"]["sources"][0]["title"], "Guide")
+        assert (dumped["content"]["sources"][0]["publicationDate"]) == ("2025-01-01")
+        assert (dumped["content"]["sources"][0]["title"]) == ("Guide")
 
     def test_message_content_round_trips_sources_from_snake_case_storage(self):
         content = MessageContent(
@@ -617,24 +566,22 @@ class KnowledgeCitationTests(unittest.TestCase):
             ],
         )
 
-        restored = MessageContent.model_validate(
-            content.model_dump(by_alias=False)
-        )
+        restored = MessageContent.model_validate(content.model_dump(by_alias=False))
 
-        self.assertIsNotNone(restored.sources)
-        self.assertEqual(restored.sources[0].title, "Guide")
-        self.assertEqual(restored.sources[0].publication_date, "2025-01-01")
-        self.assertEqual(restored.sources[0].page_numbers, [1, 2])
+        assert (restored.sources) is not None
+        assert (restored.sources[0].title) == ("Guide")
+        assert (restored.sources[0].publication_date) == ("2025-01-01")
+        assert (restored.sources[0].page_numbers) == ([1, 2])
 
     def test_message_content_without_sources_is_backward_compatible(self):
         content = MessageContent.model_validate(
             {"type": "conversation", "text": "Hello"}
         )
 
-        self.assertIsNone(content.sources)
+        assert (content.sources) is None
 
 
-class CharacterPromptContextTests(unittest.TestCase):
+class TestCharacterPromptContext:
     def test_character_prompt_uses_only_supported_context_keys(self):
         formatted = CHARACTER_CARD_PROMPT.format(
             memory_context="",
@@ -643,16 +590,14 @@ class CharacterPromptContextTests(unittest.TestCase):
             knowledge_section="",
         )
 
-        self.assertNotIn("{retrieved_evidence}", formatted)
-        self.assertIn(NO_DOMAIN_ROLE_INSTRUCTIONS, formatted)
+        assert ("{retrieved_evidence}") not in (formatted)
+        assert (NO_DOMAIN_ROLE_INSTRUCTIONS) in (formatted)
 
     def test_non_domain_turn_omits_knowledge_section(self):
         context = _character_prompt_context({"detected_domain": "none"})
 
-        self.assertEqual(context["knowledge_section"], "")
-        self.assertEqual(
-            context["domain_instructions"], NO_DOMAIN_ROLE_INSTRUCTIONS
-        )
+        assert (context["knowledge_section"]) == ("")
+        assert (context["domain_instructions"]) == (NO_DOMAIN_ROLE_INSTRUCTIONS)
 
     def test_domain_turn_includes_evidence_section(self):
         context = _character_prompt_context(
@@ -664,63 +609,57 @@ class CharacterPromptContextTests(unittest.TestCase):
             }
         )
 
-        self.assertEqual(
-            context["domain_instructions"], DOMAIN_ROLE_INSTRUCTIONS["real_estate"]
+        assert (
+            (context["domain_instructions"])
+            == (DOMAIN_ROLE_INSTRUCTIONS["real_estate"])
         )
-        self.assertIn(
-            "# Retrieved Knowledge-Base Evidence", context["knowledge_section"]
+        assert ("# Retrieved Knowledge-Base Evidence") in (context["knowledge_section"])
+        assert ("Excerpt") in (context["knowledge_section"])
+
+    async def test_conversation_node_forwards_prompt_context(self):
+        chain = SimpleNamespace(ainvoke=AsyncMock(return_value="reply"))
+        state = {
+            "messages": [HumanMessage(content="Tell me about mortgages")],
+            "detected_domain": "financing_mortgages",
+            "retrieved_evidence": [
+                {"title": "Guide", "content": "Excerpt", "page_numbers": [2]}
+            ],
+            "memory_context": "",
+        }
+        with (
+            patch(
+                "ai_companion.graph.nodes.get_character_response_chain",
+                return_value=chain,
+            ),
+            patch.object(
+                ScheduleContextGenerator,
+                "get_current_activity",
+                return_value="Working",
+            ),
+        ):
+            result = await conversation_node(state, {})
+
+        payload = chain.ainvoke.await_args.args[0]
+        assert (
+            (payload["domain_instructions"])
+            == (DOMAIN_ROLE_INSTRUCTIONS["financing_mortgages"])
         )
-        self.assertIn("Excerpt", context["knowledge_section"])
-
-    def test_conversation_node_forwards_prompt_context(self):
-        async def run_test():
-            chain = SimpleNamespace(ainvoke=AsyncMock(return_value="reply"))
-            state = {
-                "messages": [HumanMessage(content="Tell me about mortgages")],
-                "detected_domain": "financing_mortgages",
-                "retrieved_evidence": [
-                    {"title": "Guide", "content": "Excerpt", "page_numbers": [2]}
-                ],
-                "memory_context": "",
-            }
-            with (
-                patch(
-                    "ai_companion.graph.nodes.get_character_response_chain",
-                    return_value=chain,
-                ),
-                patch.object(
-                    ScheduleContextGenerator,
-                    "get_current_activity",
-                    return_value="Working",
-                ),
-            ):
-                result = await conversation_node(state, {})
-
-            payload = chain.ainvoke.await_args.args[0]
-            self.assertEqual(
-                payload["domain_instructions"],
-                DOMAIN_ROLE_INSTRUCTIONS["financing_mortgages"],
-            )
-            self.assertIn(
-                "# Retrieved Knowledge-Base Evidence", payload["knowledge_section"]
-            )
-            self.assertEqual(result["messages"].content, "reply")
-
-        asyncio.run(run_test())
+        assert ("# Retrieved Knowledge-Base Evidence") in (payload["knowledge_section"])
+        assert (result["messages"].content) == ("reply")
 
 
-class GraphWiringTests(unittest.TestCase):
+class TestGraphWiring:
     def test_knowledge_nodes_are_wired_into_the_workflow(self):
         edges = {
             (edge.source, edge.target)
             for edge in create_workflow_graph().compile().get_graph().edges
         }
 
-        self.assertIn(("router_node", "domain_detection_node"), edges)
-        self.assertIn(("domain_detection_node", "context_injection_node"), edges)
-        self.assertIn(("memory_injection_node", "knowledge_retrieval_node"), edges)
+        assert (("router_node", "domain_detection_node")) in (edges)
+        assert (("domain_detection_node", "context_injection_node")) in (edges)
+        assert (("memory_injection_node", "knowledge_retrieval_node")) in (edges)
         for target in ("conversation_node", "image_node", "audio_node"):
-            self.assertIn(("knowledge_retrieval_node", target), edges)
+            assert (("knowledge_retrieval_node", target)) in (edges)
 
 
 class MockSessionFactory:
@@ -766,7 +705,3 @@ class _FakeSessionFactory:
 
     def __call__(self):
         return _FakeSession(self._rows)
-
-
-if __name__ == "__main__":
-    unittest.main()

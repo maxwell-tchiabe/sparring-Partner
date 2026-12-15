@@ -1,32 +1,22 @@
-import os
-import unittest
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock
 
-os.environ.setdefault("GROQ_API_KEY", "test-groq-key")
-os.environ.setdefault("ELEVENLABS_API_KEY", "test-elevenlabs-key")
-os.environ.setdefault("ELEVENLABS_VOICE_ID", "test-voice-id")
-os.environ.setdefault("TOGETHER_API_KEY", "test-together-key")
-from ai_companion.core.auth import verify_token
+from ai_companion.core import auth
 
 
-class AuthTests(unittest.TestCase):
-    @patch("ai_companion.core.auth.jwt.decode")
-    @patch("ai_companion.core.auth._jwk_client.get_signing_key_from_jwt")
-    def test_valid_keycloak_token_returns_sub(self, signing_key, decode):
-        signing_key.return_value = SimpleNamespace(key="public-key")
-        decode.return_value = {"sub": "keycloak-user"}
+def test_valid_keycloak_token_returns_sub(monkeypatch):
+    signing_key = Mock(return_value=SimpleNamespace(key="public-key"))
+    decode = Mock(return_value={"sub": "keycloak-user"})
+    monkeypatch.setattr(auth._jwk_client, "get_signing_key_from_jwt", signing_key)
+    monkeypatch.setattr(auth.jwt, "decode", decode)
 
-        self.assertEqual(verify_token("valid-token"), "keycloak-user")
-
-    @patch("ai_companion.core.auth.jwt.decode")
-    @patch("ai_companion.core.auth._jwk_client.get_signing_key_from_jwt")
-    def test_wrong_audience_is_rejected(self, signing_key, decode):
-        signing_key.return_value = SimpleNamespace(key="public-key")
-        decode.side_effect = __import__("jwt").InvalidAudienceError()
-
-        self.assertIsNone(verify_token("wrong-audience-token"))
+    assert auth.verify_token("valid-token") == "keycloak-user"
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_wrong_audience_is_rejected(monkeypatch):
+    signing_key = Mock(return_value=SimpleNamespace(key="public-key"))
+    decode = Mock(side_effect=__import__("jwt").InvalidAudienceError())
+    monkeypatch.setattr(auth._jwk_client, "get_signing_key_from_jwt", signing_key)
+    monkeypatch.setattr(auth.jwt, "decode", decode)
+
+    assert auth.verify_token("wrong-audience-token") is None

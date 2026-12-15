@@ -1,19 +1,10 @@
 name: Setup test environment
-description: Configure fake credentials for backend tests
+description: Set the Python import path for backend tests
 
 runs:
   using: composite
   steps:
-    - name: Configure test environment variables
+    - name: Set backend test import path
       shell: bash
       run: |
-        {
-          echo "PYTHONPATH=src"
-          echo "DATABASE_URL=postgresql+asyncpg://postgres:postgres@localhost:5432/sparring"
-          echo "KEYCLOAK_ISSUER=http://localhost:8081/realms/sparring"
-          echo "KEYCLOAK_AUDIENCE=sparring-api"
-          echo "GROQ_API_KEY=test-groq-key"
-          echo "ELEVENLABS_API_KEY=test-elevenlabs-key"
-          echo "ELEVENLABS_VOICE_ID=test-voice-id"
-          echo "TOGETHER_API_KEY=test-together-key"
-        } >> "$GITHUB_ENV"
+        echo "PYTHONPATH=src" >> "$GITHUB_ENV"

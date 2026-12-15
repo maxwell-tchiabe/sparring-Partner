@@ -18,20 +18,19 @@ architecture reference.
 uv sync --frozen            # install deps (uv.lock is the source of truth)
 uvx ruff check src tests    # lint — no ruff config in repo, rules are ruff defaults
 uvx mypy src tests          # typecheck — only config: ignore_missing_imports = true
-$env:PYTHONPATH="src"; uv run python -m unittest tests.unit.test_helpers -v   # single unit test module
-$env:PYTHONPATH="src"; uv run python -m unittest discover -s tests -v    # full suite
+$env:PYTHONPATH="src"; uv run pytest tests/unit/test_helpers.py -q
+$env:PYTHONPATH="src"; uv run pytest tests/unit -q
+$env:PYTHONPATH="src"; uv run pytest tests/integration -q
+$env:PYTHONPATH="src"; uv run pytest -q                    # full suite
 ```
 
-- **Tests are `unittest`, not pytest.** `PYTHONPATH=src` is required (CI sets it in
-  `.github/actions/setup-test-environment/action.yml`), otherwise every test fails with
-  `ModuleNotFoundError: No module named 'ai_companion'`.
-- Importing most `ai_companion` modules instantiates `settings = Settings()` at import
-  time, which **requires env vars** (`DATABASE_URL`, `KEYCLOAK_ISSUER`, `GROQ_API_KEY`, `ELEVENLABS_*`,
-  `TOGETHER_API_KEY`, …). Locally `backend/.env` covers this; tests also
-  `setdefault` fakes. See `backend/.env.example`.
+- Backend tests use pytest assertions, fixtures, and pytest-asyncio. `PYTHONPATH=src` is
+  required (CI sets it in `.github/actions/setup-test-environment/action.yml`).
+- `backend/tests/conftest.py` sets isolated fake settings before test modules import the
+  application, so tests do not depend on local credentials or `backend/.env`.
 - Backend tests are grouped under `backend/tests/unit/` and `backend/tests/integration/`.
-- CI order (`.github/workflows/deploy-vps-staging.yaml`): `ruff` + `mypy` → unit tests →
-  integration tests (`tests.integration.test_api_integration`) → Trivy image scan (`trivy.yaml` at
+- CI order (`.github/workflows/deploy-vps-staging.yaml`): `ruff` + `mypy` → pytest unit tests →
+  integration tests (`backend/tests/integration/`) → Trivy image scan (`trivy.yaml` at
   repo root, fails on CRITICAL/HIGH). Mirror this order before pushing to `staging`.
 
 ## Frontend commands (run in `frontend/`)
