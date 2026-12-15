@@ -18,7 +18,7 @@ architecture reference.
 uv sync --frozen            # install deps (uv.lock is the source of truth)
 uvx ruff check src tests    # lint — no ruff config in repo, rules are ruff defaults
 uvx mypy src tests          # typecheck — only config: ignore_missing_imports = true
-$env:PYTHONPATH="src"; uv run python -m unittest tests.test_helpers -v   # single test module
+$env:PYTHONPATH="src"; uv run python -m unittest tests.unit.test_helpers -v   # single unit test module
 $env:PYTHONPATH="src"; uv run python -m unittest discover -s tests -v    # full suite
 ```
 
@@ -29,8 +29,9 @@ $env:PYTHONPATH="src"; uv run python -m unittest discover -s tests -v    # full 
   time, which **requires env vars** (`DATABASE_URL`, `KEYCLOAK_ISSUER`, `GROQ_API_KEY`, `ELEVENLABS_*`,
   `TOGETHER_API_KEY`, …). Locally `backend/.env` covers this; tests also
   `setdefault` fakes. See `backend/.env.example`.
+- Backend tests are grouped under `backend/tests/unit/` and `backend/tests/integration/`.
 - CI order (`.github/workflows/deploy-vps-staging.yaml`): `ruff` + `mypy` → unit tests →
-  integration tests (`tests.test_api_integration`) → Trivy image scan (`trivy.yaml` at
+  integration tests (`tests.integration.test_api_integration`) → Trivy image scan (`trivy.yaml` at
   repo root, fails on CRITICAL/HIGH). Mirror this order before pushing to `staging`.
 
 ## Frontend commands (run in `frontend/`)

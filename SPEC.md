@@ -257,8 +257,9 @@ Model defaults: `openai/gpt-oss-20b` (main and small),
 
 - Stdlib `unittest`, run with `PYTHONPATH=src`; tests must `setdefault` required env
   vars before importing `ai_companion`. No network calls — PostgreSQL/LLM are mocked.
-- Two CI groups: unit (7 modules, listed explicitly in the workflow) and integration
-  (`tests.test_api_integration`, FastAPI `TestClient` with `verify_token` patched).
+- Backend tests are organized into `backend/tests/unit/` and `backend/tests/integration/`.
+  CI runs seven unit modules explicitly and the API integration module
+  (`tests.integration.test_api_integration`, FastAPI `TestClient` with `verify_token` patched).
 - Frontend unit/component tests use Jest with jsdom and React Testing Library;
   Playwright E2E tests cover auth gating, dashboard data, and chat session/message
   flow. E2E uses a signed test-only Auth.js session and a local mock backend, with
