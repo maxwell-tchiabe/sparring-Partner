@@ -79,14 +79,18 @@ npx tsc --noEmit # typecheck — this is the only working static check
 ## Deploy / infra (from `.github/workflows/`)
 
 - Push to `main` + `backend/**` → Cloud Run (`deploy-backend.yaml`).
-- Push to `staging` + `backend/**` → full check pipeline, image to GHCR, then SSH/SCP to
-  VPS running `docker-compose.staging.yml` + `docker-compose.monitoring.yml`
-  (Grafana/Prometheus/Loki/Tempo configs under `backend/monitoring/`). Staging Compose
-  runs Alembic migrations before starting the API and blocks the new API on failure.
-- Staging requires private `/opt/sparring-partner/.env` and `.env.api` files plus the
-  GitHub Actions secret `VPS_SSH_FINGERPRINT`; copy settings from the
-  `backend/.env.staging.example` and `backend/.env.api.example` templates. Public
-  ingress is limited to TCP 80/443. Restrict SSH to trusted admin/VPN sources; do not
+- Push to `staging` + `backend/**` or `frontend/**` → backend and frontend checks,
+  commit-SHA Docker images to GHCR, then SSH/SCP to the VPS running
+  `docker-compose.staging.yml` + `docker-compose.monitoring.yml` (Grafana/Prometheus/Loki/Tempo
+  configs under `backend/monitoring/`). Staging Compose runs Alembic migrations before
+  starting the API and serves the frontend through Traefik on HTTPS.
+- Staging requires private `/opt/sparring-partner/.env`, `.env.api`, and `.env.frontend`
+  files plus the GitHub Actions secret `VPS_SSH_FINGERPRINT`; copy settings from
+  `backend/.env.staging.example`, `backend/.env.api.example`, and
+  `frontend/.env.staging.example`. Set `FRONTEND_DOMAIN` to the frontend DNS name and
+  update the `sparring-web` Keycloak client callback URL to
+  `https://<FRONTEND_DOMAIN>/api/auth/callback/keycloak`. Public ingress is limited to
+  TCP 80/443. Restrict SSH to trusted admin/VPN sources; do not
   expose 5432, 8080, 3000, 2375, 3100, 3200, 4317, 9090, 9093, or 9101. Grafana is
   reachable on the VPS loopback at 3000 and should be accessed through an SSH tunnel.
 - Production Cloud Run migrations remain manual: run `uv run alembic upgrade head`

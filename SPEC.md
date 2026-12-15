@@ -211,19 +211,23 @@ Model defaults: `openai/gpt-oss-20b` (main and small),
   Artifact Registry → Cloud Run (`sparring-partner`, port 8080, 4Gi, secrets from
   Secret Manager, in-memory volume mounted at `/app/data`). Cloud Run migrations
   remain an explicit pre-deploy `alembic upgrade head` operation.
-- **Staging**: push to `staging` → ruff + mypy → pip-audit → unit + integration tests
-  → image to GHCR with both `staging` and commit-SHA tags → Trivy scan (fails on
-  CRITICAL/HIGH, config `trivy.yaml`) →
+- **Staging**: push to `staging` touching `backend/**` or `frontend/**` → ruff + mypy,
+  pip-audit, backend unit + integration tests, and frontend typecheck + unit tests →
+  API and standalone Next.js frontend images to GHCR with both `staging` and commit-SHA
+  tags → Trivy scans (fail on CRITICAL/HIGH, config `trivy.yaml`) →
   SSH/SCP to VPS running `docker-compose.staging.yml` and
   `docker-compose.monitoring.yml`. Deployment requires the commit-SHA tag, verifies
-  Compose resolves to that image, and checks the running API container uses its pulled
-  image ID; the migration service must succeed before the new API starts. Infrastructure
-  images also receive non-blocking Trivy reports. Third-party workflow actions are
-  pinned to commit SHAs; VPS SSH/SCP requires the `VPS_SSH_FINGERPRINT` Actions secret.
+  Compose resolves to both app images, and checks the running API and frontend containers
+  use their pulled image IDs; the migration service must succeed before the new API starts.
+  The frontend is served by Traefik over HTTPS and reaches the API over the private
+  Compose network. Infrastructure images also receive non-blocking Trivy reports.
+  Third-party workflow actions are pinned to commit SHAs; VPS SSH/SCP requires the
+  `VPS_SSH_FINGERPRINT` Actions secret.
 - Staging Compose interpolation secrets belong in `/opt/sparring-partner/.env` on the
-  VPS; the API receives only its provider/auth settings from
-  `/opt/sparring-partner/.env.api`. Templates are
-  `backend/.env.staging.example` and `backend/.env.api.example`. PostgreSQL admin,
+  VPS; the API receives its provider/auth settings from `/opt/sparring-partner/.env.api`,
+  while the frontend receives Auth.js/Keycloak settings from
+  `/opt/sparring-partner/.env.frontend`. Templates are `backend/.env.staging.example`,
+  `backend/.env.api.example`, and `frontend/.env.staging.example`. PostgreSQL admin,
   application, and Keycloak roles are separate; an idempotent provisioning job
   transfers existing application/Keycloak object ownership before migrations.
 - Only Traefik ports 80/443 are host-published. PostgreSQL and application traffic
@@ -246,7 +250,8 @@ Model defaults: `openai/gpt-oss-20b` (main and small),
 - The finance/property SQL dump is external to Git. Import it separately in local and
   staging using the secure procedure in `docs/FINANCE-KNOWLEDGE-BASE.md`; it is not
   transferred by the deployment workflow.
-- **Frontend**: Vercel (preview on PR to `main`, production on push to `main`).
+- **Frontend**: staging uses the standalone Next.js image on the VPS; Vercel remains
+  preview on PR to `main` and production on push to `main`.
 - **Observability**: Prometheus `/metrics`, OpenTelemetry → Tempo (10% trace
   sampling, endpoint `tempo:4317`), Loki + Promtail logs through a restricted
   Docker-socket proxy, Grafana dashboards — configs under `backend/monitoring/`,

@@ -205,6 +205,35 @@ services:
       - "traefik.http.routers.api-metrics.service=api"
       - "traefik.http.services.api.loadbalancer.server.port=8080"
 
+  frontend:
+    image: ghcr.io/maxwell-tchiabe/sparring-partner-frontend:${IMAGE_TAG:?IMAGE_TAG must be set}
+    env_file:
+      - .env.frontend
+    environment:
+      AUTH_URL: https://${FRONTEND_DOMAIN:?Set FRONTEND_DOMAIN}
+      BACKEND_URL: http://api:8080
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 256
+    networks:
+      - edge
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=sparring-edge"
+      - "traefik.http.routers.frontend.rule=Host(`${FRONTEND_DOMAIN:?Set FRONTEND_DOMAIN}`)"
+      - "traefik.http.routers.frontend.entrypoints=websecure"
+      - "traefik.http.routers.frontend.tls.certresolver=myresolver"
+      - "traefik.http.routers.frontend.middlewares=frontend-security-headers"
+      - "traefik.http.middlewares.frontend-security-headers.headers.contenttypenosniff=true"
+      - "traefik.http.middlewares.frontend-security-headers.headers.framedeny=true"
+      - "traefik.http.middlewares.frontend-security-headers.headers.referrerpolicy=strict-origin-when-cross-origin"
+      - "traefik.http.middlewares.frontend-security-headers.headers.stsseconds=31536000"
+      - "traefik.http.middlewares.frontend-security-headers.headers.stsincludesubdomains=false"
+      - "traefik.http.services.frontend.loadbalancer.server.port=3000"
+
 volumes:
   postgres_data:
 

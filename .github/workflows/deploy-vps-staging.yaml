@@ -1,4 +1,4 @@
-name: Deploy Backend to VPS
+name: Deploy Staging Apps to VPS
 
 on:
   push:
@@ -6,10 +6,12 @@ on:
       - staging
     paths:
       - "backend/**"
+      - "frontend/**"
       - ".github/workflows/deploy-vps-staging.yaml"
 
 env:
-  IMAGE_NAME: ghcr.io/maxwell-tchiabe/sparring-partner-api
+  API_IMAGE_NAME: ghcr.io/maxwell-tchiabe/sparring-partner-api
+  FRONTEND_IMAGE_NAME: ghcr.io/maxwell-tchiabe/sparring-partner-frontend
 
 permissions:
   contents: read
@@ -124,9 +126,36 @@ jobs:
           path: backend/integration-test-results.txt
           if-no-files-found: warn
 
+  frontend-checks:
+    name: Check frontend
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Typecheck frontend
+        working-directory: frontend
+        run: npx tsc --noEmit
+
+      - name: Run frontend unit tests
+        working-directory: frontend
+        run: npm run test:unit
+
   build-and-push:
-    name: Build & Push Docker Image
-    needs: [unit-tests, integration-tests]
+    name: Build & Push Docker Images
+    needs: [unit-tests, integration-tests, frontend-checks]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -143,15 +172,25 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and push Docker image
+      - name: Build and push API image
         uses: docker/build-push-action@ca052bb54ab0790a636c9b5f226502c73d547a25 # v5
         with:
           context: ./backend
           file: ./backend/Dockerfile
           push: true
           tags: |
-            ${{ env.IMAGE_NAME }}:staging
-            ${{ env.IMAGE_NAME }}:${{ github.sha }}
+            ${{ env.API_IMAGE_NAME }}:staging
+            ${{ env.API_IMAGE_NAME }}:${{ github.sha }}
+
+      - name: Build and push frontend image
+        uses: docker/build-push-action@ca052bb54ab0790a636c9b5f226502c73d547a25 # v5
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile
+          push: true
+          tags: |
+            ${{ env.FRONTEND_IMAGE_NAME }}:staging
+            ${{ env.FRONTEND_IMAGE_NAME }}:${{ github.sha }}
 
   deploy:
     name: Deploy to VPS
@@ -201,12 +240,14 @@ jobs:
 
             test -s .env
             test -s .env.api
-            chmod 600 .env .env.api
+            test -s .env.frontend
+            chmod 600 .env .env.api .env.frontend
 
             mv docker-compose.staging.yml docker-compose.yml
 
             test -n "${IMAGE_TAG:-}"
-            expected_image="ghcr.io/maxwell-tchiabe/sparring-partner-api:$IMAGE_TAG"
+            expected_api_image="ghcr.io/maxwell-tchiabe/sparring-partner-api:$IMAGE_TAG"
+            expected_frontend_image="ghcr.io/maxwell-tchiabe/sparring-partner-frontend:$IMAGE_TAG"
 
             docker_config="$(mktemp -d)"
             trap 'rm -f "$docker_config/config.json"; rmdir "$docker_config"' EXIT
@@ -214,7 +255,8 @@ jobs:
             printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USERNAME" --password-stdin
             export IMAGE_TAG
 
-            docker compose config --images | grep -Fxq "$expected_image"
+            docker compose config --images | grep -Fxq "$expected_api_image"
+            docker compose config --images | grep -Fxq "$expected_frontend_image"
             docker compose -f docker-compose.monitoring.yml pull
             docker compose -f docker-compose.monitoring.yml up -d
 
@@ -226,20 +268,35 @@ jobs:
 
             api_container_id="$(docker compose ps -q api)"
             test -n "$api_container_id"
-            expected_image_id="$(docker image inspect --format '{{.Id}}' "$expected_image")"
-            running_image_id="$(docker inspect --format '{{.Image}}' "$api_container_id")"
-            test "$running_image_id" = "$expected_image_id"
-            printf 'Verified API image %s (%s)\n' "$expected_image" "$running_image_id"
+            expected_api_image_id="$(docker image inspect --format '{{.Id}}' "$expected_api_image")"
+            running_api_image_id="$(docker inspect --format '{{.Image}}' "$api_container_id")"
+            test "$running_api_image_id" = "$expected_api_image_id"
+            printf 'Verified API image %s (%s)\n' "$expected_api_image" "$running_api_image_id"
+
+            frontend_container_id="$(docker compose ps -q frontend)"
+            test -n "$frontend_container_id"
+            expected_frontend_image_id="$(docker image inspect --format '{{.Id}}' "$expected_frontend_image")"
+            running_frontend_image_id="$(docker inspect --format '{{.Image}}' "$frontend_container_id")"
+            test "$running_frontend_image_id" = "$expected_frontend_image_id"
+            printf 'Verified frontend image %s (%s)\n' "$expected_frontend_image" "$running_frontend_image_id"
 
             docker image prune -f
 
   trivy-scan:
-    name: Scan staging image with Trivy
+    name: Scan staging app images with Trivy
     needs: build-and-push
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: api
+            image: ghcr.io/maxwell-tchiabe/sparring-partner-api
+          - name: frontend
+            image: ghcr.io/maxwell-tchiabe/sparring-partner-frontend
 
     steps:
       - name: Checkout repository
@@ -255,9 +312,9 @@ jobs:
       - name: Scan image for vulnerabilities
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          image-ref: ${{ env.IMAGE_NAME }}:${{ github.sha }}
+          image-ref: ${{ matrix.image }}:${{ github.sha }}
           format: table
-          output: trivy-report.txt
+          output: ${{ matrix.name }}-trivy-report.txt
           exit-code: "1"
           ignore-unfixed: true
           vuln-type: os,library
@@ -268,8 +325,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: trivy-scan-report
-          path: trivy-report.txt
+          name: ${{ matrix.name }}-trivy-scan-report
+          path: ${{ matrix.name }}-trivy-report.txt
           if-no-files-found: warn
 
   infrastructure-image-scan:
