@@ -205,12 +205,16 @@ jobs:
 
             mv docker-compose.staging.yml docker-compose.yml
 
+            test -n "${IMAGE_TAG:-}"
+            expected_image="ghcr.io/maxwell-tchiabe/sparring-partner-api:$IMAGE_TAG"
+
             docker_config="$(mktemp -d)"
             trap 'rm -f "$docker_config/config.json"; rmdir "$docker_config"' EXIT
             export DOCKER_CONFIG="$docker_config"
             printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USERNAME" --password-stdin
             export IMAGE_TAG
 
+            docker compose config --images | grep -Fxq "$expected_image"
             docker compose -f docker-compose.monitoring.yml pull
             docker compose -f docker-compose.monitoring.yml up -d
 
@@ -219,6 +223,13 @@ jobs:
             docker compose run --rm --no-deps db-roles
             docker compose run --rm --no-deps migrate
             docker compose up -d
+
+            api_container_id="$(docker compose ps -q api)"
+            test -n "$api_container_id"
+            expected_image_id="$(docker image inspect --format '{{.Id}}' "$expected_image")"
+            running_image_id="$(docker inspect --format '{{.Image}}' "$api_container_id")"
+            test "$running_image_id" = "$expected_image_id"
+            printf 'Verified API image %s (%s)\n' "$expected_image" "$running_image_id"
 
             docker image prune -f
 

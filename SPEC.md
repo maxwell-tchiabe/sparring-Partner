@@ -212,12 +212,14 @@ Model defaults: `openai/gpt-oss-20b` (main and small),
   Secret Manager, in-memory volume mounted at `/app/data`). Cloud Run migrations
   remain an explicit pre-deploy `alembic upgrade head` operation.
 - **Staging**: push to `staging` → ruff + mypy → pip-audit → unit + integration tests
-  → image to GHCR → Trivy scan (fails on CRITICAL/HIGH, config `trivy.yaml`) →
+  → image to GHCR with both `staging` and commit-SHA tags → Trivy scan (fails on
+  CRITICAL/HIGH, config `trivy.yaml`) →
   SSH/SCP to VPS running `docker-compose.staging.yml` and
-  `docker-compose.monitoring.yml`; the migration service must succeed before the new
-  API starts. Infrastructure images also receive non-blocking Trivy reports. Third-
-  party workflow actions are pinned to commit SHAs; VPS SSH/SCP requires the
-  `VPS_SSH_FINGERPRINT` Actions secret.
+  `docker-compose.monitoring.yml`. Deployment requires the commit-SHA tag, verifies
+  Compose resolves to that image, and checks the running API container uses its pulled
+  image ID; the migration service must succeed before the new API starts. Infrastructure
+  images also receive non-blocking Trivy reports. Third-party workflow actions are
+  pinned to commit SHAs; VPS SSH/SCP requires the `VPS_SSH_FINGERPRINT` Actions secret.
 - Staging Compose interpolation secrets belong in `/opt/sparring-partner/.env` on the
   VPS; the API receives only its provider/auth settings from
   `/opt/sparring-partner/.env.api`. Templates are
