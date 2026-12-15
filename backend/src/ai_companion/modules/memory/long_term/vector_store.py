@@ -1,16 +1,15 @@
-import os
-from typing import Optional, List
-from functools import lru_cache
+import asyncio
 from dataclasses import dataclass
 from datetime import datetime
+from functools import lru_cache
+from typing import Any, ClassVar
+from uuid import UUID, uuid4
 
-from qdrant_client import QdrantClient
-from qdrant_client.models import Distance, VectorParams, PointStruct
 from sentence_transformers import SentenceTransformer
+from sqlalchemy import select
 
-from ai_companion.settings import settings
-from ai_companion.core.helpers import clean_env_var
-
+from ai_companion.database.session import AsyncSessionLocal
+from ai_companion.database.tables import LongTermMemory
 
 
 @dataclass
@@ -18,140 +17,114 @@ class Memory:
     """Represents a memory entry in the vector store."""
 
     text: str
-    metadata: dict
-    score: Optional[float] = None
+    metadata: dict[str, Any]
+    score: float | None = None
 
     @property
-    def id(self) -> Optional[str]:
+    def id(self) -> str | None:
         return self.metadata.get("id")
 
     @property
-    def timestamp(self) -> Optional[datetime]:
+    def timestamp(self) -> datetime | None:
         ts = self.metadata.get("timestamp")
         return datetime.fromisoformat(ts) if ts else None
 
 
 class VectorStore:
-    """A class to handle vector storage operations using Qdrant."""
+    """Store and search user-scoped memories in PostgreSQL with pgvector."""
 
-    REQUIRED_ENV_VARS = ["QDRANT_URL", "QDRANT_API_KEY"]
     EMBEDDING_MODEL = "all-MiniLM-L6-v2"
-    COLLECTION_NAME = "long_term_memory"
-    SIMILARITY_THRESHOLD = 0.9  # Threshold for considering memories as similar
-
-    _instance: Optional["VectorStore"] = None
+    SIMILARITY_THRESHOLD = 0.9
+    _instance: ClassVar["VectorStore | None"] = None
     _initialized: bool = False
 
-    def __new__(cls) -> "VectorStore":
+    def __new__(cls) -> "VectorStore":  # noqa: PYI034
         if cls._instance is None:
             cls._instance = super().__new__(cls)
         return cls._instance
 
     def __init__(self) -> None:
         if not self._initialized:
-            self._validate_env_vars()
             self.model = SentenceTransformer(self.EMBEDDING_MODEL)
-            self.client = QdrantClient(
-                url=clean_env_var(settings.QDRANT_URL), api_key=clean_env_var(settings.QDRANT_API_KEY)
-            )
+            self.session_factory = AsyncSessionLocal
             self._initialized = True
 
-    def _validate_env_vars(self) -> None:
-        """Validate that all required environment variables are set."""
-        missing_vars = [var for var in self.REQUIRED_ENV_VARS if not os.getenv(var)]
-        if missing_vars:
-            raise ValueError(
-                f"Missing required environment variables: {', '.join(missing_vars)}"
-            )
+    async def encode_text(self, text: str) -> list[float]:
+        embedding = await asyncio.to_thread(self.model.encode, text)
+        return embedding.tolist()
 
-    def _collection_exists(self) -> bool:
-        """Check if the memory collection exists."""
-        collections = self.client.get_collections().collections
-        return any(col.name == self.COLLECTION_NAME for col in collections)
+    def _to_memory(
+        self, row: LongTermMemory, score: float | None = None
+    ) -> Memory:
+        metadata = dict(row.memory_metadata)
+        metadata["id"] = str(row.id)
+        metadata.setdefault("timestamp", row.created_at.isoformat())
+        return Memory(text=row.text, metadata=metadata, score=score)
 
-    def _create_collection(self) -> None:
-        """Create a new collection for storing memories."""
-        sample_embedding = self.model.encode("sample text")
-        self.client.create_collection(
-            collection_name=self.COLLECTION_NAME,
-            vectors_config=VectorParams(
-                size=len(sample_embedding),
-                distance=Distance.COSINE,
-            ),
-        )
-
-    def find_similar_memory(self, text: str) -> Optional[Memory]:
-        """Find if a similar memory already exists.
-
-        Args:
-            text: The text to search for
-
-        Returns:
-            Optional Memory if a similar one is found
-        """
-        results = self.search_memories(text, k=1)
-        if results and results[0].score >= self.SIMILARITY_THRESHOLD:
+    async def find_similar_memory(self, text: str, user_id: str) -> Memory | None:
+        """Find a user's closest memory when its cosine similarity meets the threshold."""
+        results = await self.search_memories(text, user_id=user_id, k=1)
+        if (
+            results
+            and results[0].score is not None
+            and results[0].score >= self.SIMILARITY_THRESHOLD
+        ):
             return results[0]
         return None
 
-    def store_memory(self, text: str, metadata: dict) -> None:
-        """Store a new memory in the vector store or update if similar exists.
-
-        Args:
-            text: The text content of the memory
-            metadata: Additional information about the memory (timestamp, type, etc.)
-        """
-        if not self._collection_exists():
-            self._create_collection()
-
-        # Check if similar memory exists
-        similar_memory = self.find_similar_memory(text)
-        if similar_memory and similar_memory.id:
-            metadata["id"] = similar_memory.id  # Keep same ID for update
-
-        embedding = self.model.encode(text)
-        point = PointStruct(
-            id=metadata.get("id", hash(text)),
-            vector=embedding.tolist(),
-            payload={
-                "text": text,
-                **metadata,
-            },
+    async def store_memory(
+        self, text: str, user_id: str, metadata: dict[str, Any]
+    ) -> None:
+        """Insert a memory or update a similar memory belonging to the same user."""
+        embedding = await self.encode_text(text)
+        distance = LongTermMemory.embedding.cosine_distance(embedding)
+        similarity = (1 - distance).label("similarity")
+        statement = (
+            select(LongTermMemory, similarity)
+            .where(LongTermMemory.user_id == user_id)
+            .order_by(distance)
+            .limit(1)
         )
 
-        self.client.upsert(
-            collection_name=self.COLLECTION_NAME,
-            points=[point],
+        async with self.session_factory() as session, session.begin():
+            result = await session.execute(statement)
+            closest = result.first()
+            memory_id = UUID(str(metadata["id"])) if metadata.get("id") else uuid4()
+            if closest and closest[1] >= self.SIMILARITY_THRESHOLD:
+                row = closest[0]
+                row.text = text
+                row.memory_metadata = dict(metadata)
+                row.embedding = embedding
+            else:
+                session.add(
+                    LongTermMemory(
+                        id=memory_id,
+                        user_id=user_id,
+                        text=text,
+                        memory_metadata=dict(metadata),
+                        embedding=embedding,
+                    )
+                )
+
+    async def search_memories(
+        self, query: str, user_id: str, k: int = 5
+    ) -> list[Memory]:
+        """Return the nearest memories for one user, ordered by cosine similarity."""
+        query_embedding = await self.encode_text(query)
+        distance = LongTermMemory.embedding.cosine_distance(query_embedding)
+        similarity = (1 - distance).label("similarity")
+        statement = (
+            select(LongTermMemory, similarity)
+            .where(LongTermMemory.user_id == user_id)
+            .order_by(distance)
+            .limit(k)
         )
-
-    def search_memories(self, query: str, k: int = 5) -> List[Memory]:
-        """Search for similar memories in the vector store.
-
-        Args:
-            query: Text to search for
-            k: Number of results to return
-
-        Returns:
-            List of Memory objects
-        """
-        if not self._collection_exists():
-            return []
-
-        query_embedding = self.model.encode(query)
-        results = self.client.search(
-            collection_name=self.COLLECTION_NAME,
-            query_vector=query_embedding.tolist(),
-            limit=k,
-        )
-
-        return [
-            Memory(
-                text=hit.payload["text"],
-                metadata={k: v for k, v in hit.payload.items() if k != "text"},
-                score=hit.score,
-            )
-            for hit in results
-        ]
+        async with self.session_factory() as session:
+            results = await session.execute(statement)
+            return [
+                self._to_memory(row, score)
+                for row, score in results.all()
+            ]
 
 
 @lru_cache

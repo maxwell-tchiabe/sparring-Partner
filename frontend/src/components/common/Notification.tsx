@@ -34,13 +34,13 @@ export const Notification: React.FC<NotificationProps> = ({
   const getIcon = () => {
     switch (type) {
       case 'success':
-        return <CheckCircle className="h-5 w-5 text-green-400" />;
+        return <CheckCircle className="h-5 w-5 text-green-700" />;
       case 'error':
-        return <AlertCircle className="h-5 w-5 text-red-400" />;
+        return <AlertCircle className="h-5 w-5 text-red-700" />;
       case 'warning':
-        return <AlertTriangle className="h-5 w-5 text-yellow-400" />;
+        return <AlertTriangle className="h-5 w-5 text-yellow-700" />;
       case 'info':
-        return <Info className="h-5 w-5 text-blue-400" />;
+        return <Info className="h-5 w-5 text-blue-700" />;
     }
   };
 
@@ -76,10 +76,10 @@ export const Notification: React.FC<NotificationProps> = ({
         className={`flex items-center gap-3 p-4 rounded-lg shadow-lg border ${getBgColor()} min-w-[320px]`}
       >
         {getIcon()}
-        <p className={`flex-1 text-sm font-medium ${getTextColor()}`}>
+        <p className={`flex-1 text-sm font-semibold ${getTextColor()}`}>
           {message}
         </p>
-        <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
+        <button onClick={onClose} className="text-gray-500 hover:text-gray-900">
           <X className="h-5 w-5" />
         </button>
       </div>

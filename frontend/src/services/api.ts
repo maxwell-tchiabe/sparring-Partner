@@ -1,236 +1,96 @@
-import {
-  Message,
-  ChatSession,
-  DashboardStats,
-  AIInsight,
-  Badge,
-  LearningError,
-} from '@/types';
-import { supabase, isSupabaseConfigured } from '@/lib/supabase';
+﻿import type { Message, ChatSession, DashboardStats, AIInsight, Badge, LearningError } from '@/types'
+import { validateChatSubmission } from '@/lib/guardrails'
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8080';
+const API_BASE_URL = '/api/proxy'
 
-export async function getAuthHeaders() {
-  if (!isSupabaseConfigured()) {
-    throw new Error(
-      'Supabase is not properly configured. Please check your environment variables.'
-    );
-  }
-
-  const session = await supabase.auth.getSession();
-  const accessToken = session.data.session?.access_token;
-  if (!accessToken) {
-    throw new Error('No authentication token available');
-  }
-
-  return {
-    'Content-Type': 'application/json',
-    Authorization: `Bearer ${accessToken}`,
-  };
+function redirectToLogin() {
+  if (typeof window === 'undefined') return
+  const loginUrl = new URL('/login', window.location.origin)
+  loginUrl.searchParams.set('redirectTo', window.location.pathname)
+  window.location.assign(loginUrl)
 }
 
-// Create a new chat session
-export const createChatSession = async (): Promise<ChatSession> => {
-  const headers = await getAuthHeaders();
-  const response = await fetch(`${API_BASE_URL}/api/chat-sessions`, {
+type ChatMessageResponse = Pick<Message, 'sender' | 'content'> & {
+  _id: string
+  session_id: string
+  timestamp: string
+  audio?: string | null
+  image?: string | null
+  pdf?: string | null
+  session_title?: string | null
+}
+
+async function requestJson<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const response = await fetch(`${API_BASE_URL}${path}`, init)
+  if (!response.ok) {
+    if (response.status === 401) redirectToLogin()
+    const error = await response.json().catch(() => ({})) as { detail?: string }
+    throw new Error(error.detail || `Request failed with status ${response.status}`)
+  }
+  return response.json() as Promise<T>
+}
+
+export const createChatSession = () => requestJson<ChatSession>('/api/chat-sessions', { method: 'POST' })
+
+export const getChatSessions = (_userId?: string) => requestJson<ChatSession[]>('/api/chat-sessions')
+
+export const updateChatSession = (sessionId: string, updateData: { title?: string }) =>
+  requestJson<Record<string, string>>(`/api/chat-sessions/${sessionId}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(updateData),
+  }).then(() => undefined)
+
+export const deleteChatSession = (sessionId: string) =>
+  requestJson<Record<string, string>>(`/api/chat-sessions/${sessionId}`, { method: 'DELETE' }).then(() => undefined)
+
+export const getMessages = (sessionId: string) =>
+  requestJson<Message[]>(`/api/messages/${sessionId}`)
+
+export const sendMessage = async (sessionId: string, text = '', audioFile: File | null = null, imageFile: File | null = null) => {
+  validateChatSubmission(text, audioFile, imageFile)
+  const formData = new FormData()
+  formData.append('session_id', sessionId)
+  if (text) formData.append('message', text)
+  if (audioFile) formData.append('audio', audioFile)
+  if (imageFile) formData.append('image', imageFile)
+
+  const response = await fetch(`${API_BASE_URL}/api/chat`, { method: 'POST', body: formData })
+  if (!response.ok) {
+    if (response.status === 401) redirectToLogin()
+    const error = await response.json().catch(() => ({})) as { detail?: string }
+    if (response.status === 429) throw new Error('Too many requests. Please wait before sending more messages.')
+    throw new Error(error.detail || `Request failed with status ${response.status}`)
+  }
+  const message = await response.json() as ChatMessageResponse
+  return {
+    id: message._id,
+    sessionId: message.session_id,
+    sender: message.sender,
+    content: message.content,
+    timestamp: new Date(message.timestamp),
+    audio: message.audio ?? undefined,
+    image: message.image ?? undefined,
+    pdf: message.pdf ?? undefined,
+    ...(message.session_title ? { sessionTitle: message.session_title } : {}),
+  }
+}
+
+export const sendWebrtcOffer = (offer: RTCSessionDescriptionInit) =>
+  requestJson<unknown>('/webrtc/offer', {
     method: 'POST',
-    headers,
-    credentials: 'include',
-  });
-  if (!response.ok) {
-    throw new Error('Failed to create chat session');
-  }
-  return response.json();
-};
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ sdp: offer.sdp, type: offer.type, webrtc_id: Math.random().toString(36).substring(7) }),
+  })
 
-// Fetch all chat sessions
-export const getChatSessions = async (
-  userId?: string
-): Promise<ChatSession[]> => {
-  const headers = await getAuthHeaders();
-  const url = userId
-    ? `${API_BASE_URL}/api/chat-sessions?user_id=${userId}`
-    : `${API_BASE_URL}/api/chat-sessions`;
-  const response = await fetch(url, { headers, credentials: 'include' });
-  if (!response.ok) {
-    throw new Error('Failed to fetch chat sessions');
-  }
-  return response.json();
-};
+export const getDashboardStats = (userId: string) =>
+  requestJson<DashboardStats>(`/api/dashboard/stats/${userId}`)
 
-// Update a chat session
-export const updateChatSession = async (
-  sessionId: string,
-  updateData: { title?: string }
-): Promise<void> => {
-  const headers = await getAuthHeaders();
-  const response = await fetch(
-    `${API_BASE_URL}/api/chat-sessions/${sessionId}`,
-    {
-      method: 'PATCH',
-      headers,
-      credentials: 'include',
-      body: JSON.stringify(updateData),
-    }
-  );
-  if (!response.ok) {
-    throw new Error('Failed to update chat session');
-  }
-};
+export const getAIInsights = (userId: string) =>
+  requestJson<AIInsight[]>(`/api/dashboard/insights/${userId}`)
 
-// Delete a chat session
-export const deleteChatSession = async (sessionId: string): Promise<void> => {
-  const headers = await getAuthHeaders();
-  const response = await fetch(
-    `${API_BASE_URL}/api/chat-sessions/${sessionId}`,
-    {
-      method: 'DELETE',
-      headers,
-      credentials: 'include',
-    }
-  );
-  if (!response.ok) {
-    throw new Error('Failed to delete chat session');
-  }
-};
+export const getUserBadges = (userId: string) =>
+  requestJson<Badge[]>(`/api/dashboard/badges/${userId}`)
 
-// Fetch all messages for a session
-export const getMessages = async (sessionId: string): Promise<Message[]> => {
-  const headers = await getAuthHeaders();
-  const response = await fetch(`${API_BASE_URL}/api/messages/${sessionId}`, {
-    headers,
-    credentials: 'include',
-  });
-  if (!response.ok) {
-    throw new Error('Failed to fetch messages');
-  }
-  return response.json();
-};
-
-// Send a text message
-export const sendMessage = async (
-  sessionId: string,
-  text: string = '',
-  audioFile: File | null = null,
-  imageFile: File | null = null
-): Promise<Message> => {
-  const session = await supabase.auth.getSession();
-  const formData = new FormData();
-  formData.append('session_id', sessionId);
-
-  if (text) formData.append('message', text);
-  if (audioFile) formData.append('audio', audioFile);
-  if (imageFile) formData.append('image', imageFile);
-
-  try {
-    const response = await fetch(`${API_BASE_URL}/api/chat`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${session.data.session?.access_token || ''}`,
-      },
-      credentials: 'include',
-      body: formData,
-    });
-
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-
-      if (response.status === 429) {
-        throw new Error(
-          'Too many requests. Please wait before sending more messages.'
-        );
-      }
-      throw new Error(
-        errorData.detail || `Request failed with status ${response.status}`
-      );
-    }
-    return await response.json();
-  } catch (error) {
-    console.error('API call failed:', error);
-    throw new Error(
-      error instanceof Error ? error.message : 'Network request failed'
-    );
-  }
-};
-
-// Send an audio message
-export const sendWebrtcOffer = async (
-  offer: RTCSessionDescriptionInit
-): Promise<any> => {
-  const headers = await getAuthHeaders();
-
-  const response = await fetch(`${API_BASE_URL}/webrtc/offer`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-      Authorization: headers.Authorization,
-    },
-    credentials: 'include',
-    body: JSON.stringify({
-      sdp: offer.sdp,
-      type: offer.type,
-      webrtc_id: Math.random().toString(36).substring(7),
-    }),
-  });
-  if (!response.ok) {
-    throw new Error('Failed to send webrtc offer');
-  }
-  return response.json();
-};
-
-// Dashboard API calls
-export const getDashboardStats = async (
-  userId: string
-): Promise<DashboardStats> => {
-  const headers = await getAuthHeaders();
-  const response = await fetch(
-    `${API_BASE_URL}/api/dashboard/stats/${userId}`,
-    {
-      headers,
-      credentials: 'include',
-    }
-  );
-  if (!response.ok) {
-    throw new Error('Failed to fetch dashboard stats');
-  }
-  return response.json();
-};
-
-export const getAIInsights = async (userId: string): Promise<AIInsight[]> => {
-  const headers = await getAuthHeaders();
-  const response = await fetch(
-    `${API_BASE_URL}/api/dashboard/insights/${userId}`,
-    { headers, credentials: 'include' }
-  );
-  if (!response.ok) {
-    throw new Error('Failed to fetch AI insights');
-  }
-  return response.json();
-};
-
-export const getUserBadges = async (userId: string): Promise<Badge[]> => {
-  const headers = await getAuthHeaders();
-  const response = await fetch(
-    `${API_BASE_URL}/api/dashboard/badges/${userId}`,
-    { headers, credentials: 'include' }
-  );
-  if (!response.ok) {
-    throw new Error('Failed to fetch user badges');
-  }
-  return response.json();
-};
-
-export const getLearningErrors = async (
-  userId: string
-): Promise<LearningError[]> => {
-  const headers = await getAuthHeaders();
-  const response = await fetch(
-    `${API_BASE_URL}/api/dashboard/errors/${userId}`,
-    { headers, credentials: 'include' }
-  );
-  if (!response.ok) {
-    throw new Error('Failed to fetch learning errors');
-  }
-  return response.json();
-};
+export const getLearningErrors = (userId: string) =>
+  requestJson<LearningError[]>(`/api/dashboard/errors/${userId}`)

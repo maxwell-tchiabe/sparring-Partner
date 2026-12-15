@@ -1,18 +1,17 @@
 import base64
 import logging
 import os
-from typing import Optional
+from typing import ClassVar
 
-from langchain.prompts import PromptTemplate
+from langchain_core.prompts import PromptTemplate
 from langchain_groq import ChatGroq
 from pydantic import BaseModel, Field
 from together import Together
 
 from ai_companion.core.exceptions import TextToImageError
+from ai_companion.core.helpers import clean_env_var
 from ai_companion.core.prompts import IMAGE_ENHANCEMENT_PROMPT, IMAGE_SCENARIO_PROMPT
 from ai_companion.settings import settings
-from ai_companion.core.helpers import clean_env_var
-
 
 
 class ScenarioPrompt(BaseModel):
@@ -38,12 +37,12 @@ class EnhancedPrompt(BaseModel):
 class TextToImage:
     """A class to handle text-to-image generation using Together AI."""
 
-    REQUIRED_ENV_VARS = ["GROQ_API_KEY", "TOGETHER_API_KEY"]
+    REQUIRED_ENV_VARS: ClassVar[list[str]] = ["GROQ_API_KEY", "TOGETHER_API_KEY"]
 
     def __init__(self):
         """Initialize the TextToImage class and validate environment variables."""
         self._validate_env_vars()
-        self._together_client: Optional[Together] = None
+        self._together_client: Together | None = None
         self.logger = logging.getLogger(__name__)
 
     def _validate_env_vars(self) -> None:
@@ -67,7 +66,7 @@ class TextToImage:
             raise ValueError("Prompt cannot be empty")
 
         try:
-            self.logger.info(f"Generating image for prompt: '{prompt}'")
+            self.logger.info("Generating image from validated prompt")
 
             response = self.together_client.images.generate(
                 prompt=prompt,
@@ -83,23 +82,26 @@ class TextToImage:
 
             if output_path:
                 os.makedirs(os.path.dirname(output_path), exist_ok=True)
-                with open(output_path, "wb") as f:
+                with open(output_path, "wb") as f:  # noqa: ASYNC230
                     f.write(image_data)
                 self.logger.info(f"Image saved to {output_path}")
 
             return image_data
 
         except Exception as e:
-            raise TextToImageError(f"Failed to generate image: {str(e)}") from e
+            raise TextToImageError(f"Failed to generate image: {e!s}") from e
 
-    async def create_scenario(self, chat_history: list = None) -> ScenarioPrompt:
+    async def create_scenario(
+        self, chat_history: list | None = None
+    ) -> ScenarioPrompt:
         """Creates a first-person narrative scenario and corresponding image prompt based on chat history."""
         try:
+            history = chat_history or []
             formatted_history = "\n".join(
-                [f"{msg.type.title()}: {msg.content}" for msg in chat_history[-5:]]
+                [f"{msg.type.title()}: {msg.content}" for msg in history[-5:]]
             )
 
-            self.logger.info("Creating scenario from chat history")
+            self.logger.info("Creating image scenario from chat history")
 
             llm = ChatGroq(
                 model=settings.TEXT_MODEL_NAME,
@@ -108,7 +110,11 @@ class TextToImage:
                 max_retries=2,
             )
 
-            structured_llm = llm.with_structured_output(ScenarioPrompt)
+            structured_llm = llm.with_structured_output(
+                ScenarioPrompt,
+                method="json_schema",
+                strict=True,
+            )
 
             chain = (
                 PromptTemplate(
@@ -119,17 +125,17 @@ class TextToImage:
             )
 
             scenario = chain.invoke({"chat_history": formatted_history})
-            self.logger.info(f"Created scenario: {scenario}")
+            self.logger.info("Created image scenario")
 
             return scenario
 
         except Exception as e:
-            raise TextToImageError(f"Failed to create scenario: {str(e)}") from e
+            raise TextToImageError(f"Failed to create scenario: {e!s}") from e
 
     async def enhance_prompt(self, prompt: str) -> str:
         """Enhance a simple prompt with additional details and context."""
         try:
-            self.logger.info(f"Enhancing prompt: '{prompt}'")
+            self.logger.info("Enhancing image prompt")
 
             llm = ChatGroq(
                 model=settings.TEXT_MODEL_NAME,
@@ -138,7 +144,11 @@ class TextToImage:
                 max_retries=2,
             )
 
-            structured_llm = llm.with_structured_output(EnhancedPrompt)
+            structured_llm = llm.with_structured_output(
+                EnhancedPrompt,
+                method="json_schema",
+                strict=True,
+            )
 
             chain = (
                 PromptTemplate(
@@ -149,9 +159,9 @@ class TextToImage:
             )
 
             enhanced_prompt = chain.invoke({"prompt": prompt}).content
-            self.logger.info(f"Enhanced prompt: '{enhanced_prompt}'")
+            self.logger.info("Enhanced image prompt")
 
             return enhanced_prompt
 
         except Exception as e:
-            raise TextToImageError(f"Failed to enhance prompt: {str(e)}") from e
+            raise TextToImageError(f"Failed to enhance prompt: {e!s}") from e

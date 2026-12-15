@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Book, MessageCircle, Award, TrendingUp, Loader2, Sparkles } from 'lucide-react';
+import { Book, MessageCircle, Award, TrendingUp, Loader2 } from 'lucide-react';
 import { ProgressCard } from '@/components/dashboard/ProgressCard';
 import { BadgeGrid } from '@/components/dashboard/BadgeGrid';
 import { ErrorHistory } from '@/components/dashboard/ErrorHistory';
@@ -78,17 +78,17 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="p-8 max-w-7xl mx-auto space-y-16 animate-in fade-in slide-in-from-bottom-4 duration-1000 bg-[#05050A] min-h-screen">
-      <header className="space-y-4">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20">
-          <Sparkles className="w-3 h-3 text-cyan-400" />
-          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-cyan-400">Personal Dashboard</span>
+    <div className="min-h-screen bg-transparent px-4 py-10 sm:px-8">
+    <div className="mx-auto max-w-7xl space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
+    <header className="space-y-4 text-center">
+      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-indigo-200">
+        <span className="text-xs font-bold uppercase tracking-[0.16em] text-indigo-800">Personal dashboard</span>
         </div>
         <div>
-          <h1 className="text-5xl font-black tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-200 to-slate-500">
+        <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-950">
             Your Progress
           </h1>
-          <p className="text-lg text-slate-500 mt-3 font-medium max-w-2xl leading-relaxed">
+          <p className="text-lg text-slate-600 mt-3 font-medium max-w-2xl mx-auto leading-relaxed">
             Track your language learning journey, visualize your achievements, and master new skills with AI-driven insights.
           </p>
         </div>
@@ -97,8 +97,8 @@ export default function DashboardPage() {
       {/* Progress Cards Grid */}
       <section className="space-y-6">
         <div className="flex items-center gap-3">
-          <TrendingUp className="w-5 h-5 text-cyan-400" />
-          <h2 className="text-sm font-black uppercase tracking-[0.3em] text-slate-400">Vital Stats</h2>
+          <TrendingUp className="w-5 h-5 text-indigo-700" />
+          <h2 className="text-sm font-bold uppercase tracking-[0.16em] text-slate-600">Vital stats</h2>
         </div>
         {stats && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -128,7 +128,7 @@ export default function DashboardPage() {
               current={stats.weeklyProgress.daysActive}
               total={stats.weeklyProgress.daysTotal}
               icon={<TrendingUp className="h-5 w-5" />}
-              color="bg-orange-500 shadow-orange-500/20"
+              color="bg-indigo-500 shadow-indigo-500/20"
             />
           </div>
         )}
@@ -138,10 +138,9 @@ export default function DashboardPage() {
       <section className="space-y-8">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Sparkles className="w-5 h-5 text-cyan-400" />
-            <h2 className="text-sm font-black uppercase tracking-[0.3em] text-slate-400">AI Training Insights</h2>
+              <h2 className="text-sm font-bold uppercase tracking-[0.16em] text-slate-600">AI training insights</h2>
           </div>
-          <div className="h-px flex-1 bg-gradient-to-r from-white/10 to-transparent ml-6" />
+          <div className="h-px flex-1 bg-gradient-to-r from-slate-200 to-transparent ml-6" />
         </div>
         <AIInsights insights={insights} />
       </section>
@@ -151,8 +150,8 @@ export default function DashboardPage() {
         {/* Badges */}
         <section className="space-y-8">
           <div className="flex items-center gap-3">
-            <Award className="text-amber-400 w-5 h-5" />
-            <h2 className="text-sm font-black uppercase tracking-[0.3em] text-slate-400">Your Achievements</h2>
+            <Award className="text-indigo-700 w-5 h-5" />
+            <h2 className="text-sm font-bold uppercase tracking-[0.16em] text-slate-600">Your achievements</h2>
           </div>
           <BadgeGrid badges={badges} />
         </section>
@@ -160,11 +159,12 @@ export default function DashboardPage() {
         {/* Error History */}
         <section className="space-y-8">
           <div className="flex items-center gap-3">
-            <Book className="text-rose-400 w-5 h-5" />
-            <h2 className="text-sm font-black uppercase tracking-[0.3em] text-slate-400">Learning Focus</h2>
+            <Book className="text-indigo-700 w-5 h-5" />
+            <h2 className="text-sm font-bold uppercase tracking-[0.16em] text-slate-600">Learning focus</h2>
           </div>
           <ErrorHistory errors={errors} />
         </section>
+      </div>
       </div>
     </div>
   );

@@ -73,7 +73,7 @@ export function AIVoiceInput({
       <div className="relative max-w-xl w-full mx-auto flex items-center flex-col gap-4">
         <div
           className={cn(
-            'px-2 py-1 rounded-md text-xs font-medium bg-black/10 dark:bg-white/10 text-gray-700 dark:text-white'
+            'px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700'
           )}
         >
           {status === 'connected'
@@ -87,8 +87,8 @@ export function AIVoiceInput({
           className={cn(
             'group w-16 h-16 cursor-pointer rounded-xl flex items-center justify-center transition-colors',
             active
-              ? 'bg-red-500/20 hover:bg-red-500/30'
-              : 'bg-black/10 hover:bg-black/20 dark:bg-white/10 dark:hover:bg-white/20'
+              ? 'bg-rose-50 hover:bg-rose-100 border border-rose-200'
+              : 'bg-white hover:bg-indigo-50 border border-slate-200'
           )}
           type="button"
           onClick={active ? handleStop : handleStart}
@@ -96,13 +96,13 @@ export function AIVoiceInput({
         >
           {status === 'connecting' ? (
             <div
-              className="w-6 h-6 rounded-sm animate-spin bg-black dark:bg-white cursor-pointer pointer-events-auto"
+              className="w-6 h-6 rounded-sm animate-spin bg-indigo-700 cursor-pointer pointer-events-auto"
               style={{ animationDuration: '3s' }}
             />
           ) : active ? (
             <Square className="w-6 h-6 text-red-500" />
           ) : (
-            <Mic className="w-6 h-6 text-black/70 dark:text-white/70" />
+            <Mic className="w-6 h-6 text-indigo-800" />
           )}
         </button>
 
@@ -110,8 +110,8 @@ export function AIVoiceInput({
           className={cn(
             'font-mono text-sm transition-opacity duration-300',
             active
-              ? 'text-black/70 dark:text-white/70'
-              : 'text-black/30 dark:text-white/30'
+              ? 'text-slate-700'
+              : 'text-slate-500'
           )}
         >
           {formatTime(time)}

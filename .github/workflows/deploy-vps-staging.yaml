@@ -1,4 +1,4 @@
-name: Deploy Backend to VPS (Staging)
+name: Deploy Backend to VPS
 
 on:
   push:
@@ -11,9 +11,122 @@ on:
 env:
   IMAGE_NAME: ghcr.io/maxwell-tchiabe/sparring-partner-api
 
+permissions:
+  contents: read
+
 jobs:
+  quality-checks:
+    name: Run lint and type checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+        with:
+          version: latest
+
+      - name: Run Ruff
+        working-directory: backend
+        run: uvx ruff check src tests
+
+      - name: Run mypy
+        working-directory: backend
+        run: uvx mypy src tests
+
+  security-audit:
+    name: Audit backend dependencies
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up backend
+        uses: ./.github/actions/setup-backend
+
+      - name: Run dependency audit
+        working-directory: backend
+        run: |
+          set -o pipefail
+          uvx pip-audit --path .venv 2>&1 | tee dependency-audit.txt
+
+      - name: Upload dependency audit report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: dependency-audit-report
+          path: backend/dependency-audit.txt
+          if-no-files-found: warn
+
+  unit-tests:
+    name: Run backend unit tests
+    needs: [quality-checks, security-audit]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up test environment
+        uses: ./.github/actions/setup-test-environment
+
+      - name: Set up backend
+        uses: ./.github/actions/setup-backend
+
+      - name: Run unit tests
+        working-directory: backend
+        run: |
+          set -o pipefail
+          uv run pytest tests/unit -q 2>&1 | tee unit-test-results.txt
+
+      - name: Upload unit test results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: backend-unit-test-results
+          path: backend/unit-test-results.txt
+          if-no-files-found: warn
+
+  integration-tests:
+    name: Run API integration tests
+    needs: [quality-checks, security-audit]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up test environment
+        uses: ./.github/actions/setup-test-environment
+
+      - name: Set up backend
+        uses: ./.github/actions/setup-backend
+
+      - name: Run API integration tests
+        working-directory: backend
+        run: |
+          set -o pipefail
+          uv run pytest tests/integration -q 2>&1 | tee integration-test-results.txt
+
+      - name: Upload integration test results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: backend-integration-test-results
+          path: backend/integration-test-results.txt
+          if-no-files-found: warn
+
   build-and-push:
     name: Build & Push Docker Image
+    needs: [unit-tests, integration-tests]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -21,17 +134,17 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Log in to the Container registry
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push Docker image
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@ca052bb54ab0790a636c9b5f226502c73d547a25 # v5
         with:
           context: ./backend
           file: ./backend/Dockerfile
@@ -42,39 +155,172 @@ jobs:
 
   deploy:
     name: Deploy to VPS
-    needs: build-and-push
+    needs: [trivy-scan, infrastructure-image-scan]
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
     
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: Require VPS host fingerprint
+        env:
+          VPS_SSH_FINGERPRINT: ${{ secrets.VPS_SSH_FINGERPRINT }}
+        run: test -n "$VPS_SSH_FINGERPRINT"
 
-      - name: Copy docker-compose via scp
-        uses: appleboy/scp-action@master
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Copy deployment files via scp
+        uses: appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345 # v1.0.0
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USERNAME }}
           key: ${{ secrets.VPS_SSH_KEY }}
-          source: "backend/docker-compose.staging.yml"
+          port: ${{ secrets.VPS_SSH_PORT }}
+          fingerprint: ${{ secrets.VPS_SSH_FINGERPRINT }}
+          source: "backend/docker-compose.staging.yml,backend/docker-compose.monitoring.yml,backend/monitoring,backend/keycloak,backend/postgres-init,backend/scripts"
           target: "/opt/sparring-partner/"
           strip_components: 1
 
       - name: Execute deployment commands via SSH
-        uses: appleboy/ssh-action@master
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USERNAME: ${{ github.actor }}
+          IMAGE_TAG: ${{ github.sha }}
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USERNAME }}
           key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_SSH_PORT}}
+          fingerprint: ${{ secrets.VPS_SSH_FINGERPRINT }}
+          envs: GHCR_TOKEN,GHCR_USERNAME,IMAGE_TAG
           script: |
-            mkdir -p /opt/sparring-partner/short_term_memory
+            set -eu
             cd /opt/sparring-partner/
-            
+
+            test -s .env
+            test -s .env.api
+            chmod 600 .env .env.api
+
             mv docker-compose.staging.yml docker-compose.yml
-            
-            echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
-            
-            export IMAGE_TAG=${{ github.sha }}
+
+            test -n "${IMAGE_TAG:-}"
+            expected_image="ghcr.io/maxwell-tchiabe/sparring-partner-api:$IMAGE_TAG"
+
+            docker_config="$(mktemp -d)"
+            trap 'rm -f "$docker_config/config.json"; rmdir "$docker_config"' EXIT
+            export DOCKER_CONFIG="$docker_config"
+            printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USERNAME" --password-stdin
+            export IMAGE_TAG
+
+            docker compose config --images | grep -Fxq "$expected_image"
+            docker compose -f docker-compose.monitoring.yml pull
+            docker compose -f docker-compose.monitoring.yml up -d
+
             docker compose pull
+            docker compose up -d --wait postgres
+            docker compose run --rm --no-deps db-roles
+            docker compose run --rm --no-deps migrate
             docker compose up -d
-            
-            docker image prune -af
+
+            api_container_id="$(docker compose ps -q api)"
+            test -n "$api_container_id"
+            expected_image_id="$(docker image inspect --format '{{.Id}}' "$expected_image")"
+            running_image_id="$(docker inspect --format '{{.Image}}' "$api_container_id")"
+            test "$running_image_id" = "$expected_image_id"
+            printf 'Verified API image %s (%s)\n' "$expected_image" "$running_image_id"
+
+            docker image prune -f
+
+  trivy-scan:
+    name: Scan staging image with Trivy
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Log in to the Container registry
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Scan image for vulnerabilities
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE_NAME }}:${{ github.sha }}
+          format: table
+          output: trivy-report.txt
+          exit-code: "1"
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: CRITICAL,HIGH
+          trivy-config: trivy.yaml
+
+      - name: Upload Trivy scan report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: trivy-scan-report
+          path: trivy-report.txt
+          if-no-files-found: warn
+
+  infrastructure-image-scan:
+    name: Audit staging infrastructure images
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: traefik
+            image: traefik:v3.6
+          - name: postgres
+            image: pgvector/pgvector:pg16
+          - name: keycloak
+            image: quay.io/keycloak/keycloak:26.0
+          - name: docker-socket-proxy
+            image: tecnativa/docker-socket-proxy:3.4@sha256:ce56048233667f37a67c5b5696782b513b14d3af22843db82bec9b2eb810b3c1
+          - name: prometheus
+            image: prom/prometheus:v2.50.1
+          - name: grafana
+            image: grafana/grafana:10.3.3
+          - name: loki
+            image: grafana/loki:2.9.4
+          - name: promtail
+            image: grafana/promtail:2.9.4
+          - name: tempo
+            image: grafana/tempo:2.3.1
+          - name: alertmanager
+            image: prom/alertmanager:v0.27.0
+          - name: busybox
+            image: busybox:1.36.1
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Scan infrastructure image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ matrix.image }}
+          format: table
+          output: ${{ matrix.name }}-trivy-report.txt
+          exit-code: "0"
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: CRITICAL,HIGH
+          trivy-config: trivy.yaml
+
+      - name: Upload infrastructure image report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: infrastructure-${{ matrix.name }}-trivy-report
+          path: ${{ matrix.name }}-trivy-report.txt
+          if-no-files-found: warn

@@ -1,16 +1,17 @@
-from datetime import datetime, timezone
-from typing import Optional
-from pydantic import BaseModel, Field, ConfigDict
 import uuid
+from datetime import UTC, datetime
+
+from pydantic import BaseModel, ConfigDict, Field
+
 
 class ChatSession(BaseModel):
-    """Chat session model for Supabase storage."""
+    """Chat session model for PostgreSQL storage."""
     model_config = ConfigDict(
         arbitrary_types_allowed=True,
         populate_by_name=True
     )    
-    # For Supabase, we need to ensure id is a UUID
+    # PostgreSQL stores ids as UUIDs
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     title: str
-    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     user_id: str

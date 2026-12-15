@@ -1,4 +1,3 @@
-import { getAuthHeaders } from '@/services/api';
 
 interface WebRTCClientOptions {
   onConnected?: () => void;
@@ -128,15 +127,12 @@ export class WebRTCClient {
       console.log('Created offer:', offer);
       await this.peerConnection.setLocalDescription(offer);
 
-      const headers = await getAuthHeaders();
-
-      // Use same-origin request to avoid CORS preflight
-      const response = await fetch('http://localhost:8080/webrtc/offer', {
+      // Use the same-origin BFF to avoid browser-side token and CORS handling
+      const response = await fetch('/api/proxy/webrtc/offer', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
-          Authorization: headers.Authorization,
         },
         //mode: 'cors', // Explicitly set CORS mode
         //credentials: 'same-origin',

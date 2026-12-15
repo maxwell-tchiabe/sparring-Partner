@@ -1,0 +1,64 @@
+{
+  "realm": "sparring",
+  "enabled": true,
+  "loginTheme": "sparring",
+  "accountTheme": "sparring",
+  "registrationAllowed": true,
+  "verifyEmail": false,
+  "resetPasswordAllowed": true,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "smtpServer": {},
+  "identityProviders": [],
+  "clients": [
+    {
+      "clientId": "sparring-web",
+      "name": "Sparring Partner Web",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "https://evochat.maxwelltbtech.com/api/auth/callback/keycloak",
+        "https://sparring-partner-frontend.vercel.app/api/auth/callback/keycloak"
+      ],
+      "webOrigins": [
+        "https://evochat.maxwelltbtech.com",
+        "https://sparring-partner-frontend.vercel.app"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "sparring-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "sparring-api",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "sparring-api",
+      "name": "Sparring Partner API",
+      "enabled": true,
+      "bearerOnly": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false
+    }
+  ],
+  "passwordPolicy": "length(8) and upperCase(1) and digits(1)",
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "offlineSessionIdleTimeout": 2592000,
+  "revokeRefreshToken": true,
+  "refreshTokenMaxReuse": 0
+}

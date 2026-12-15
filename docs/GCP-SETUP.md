@@ -71,17 +71,12 @@ echo -n "your_elevenlabs_voice_id" | gcloud secrets create ELEVENLABS_VOICE_ID -
 
 echo -n "your_together_api_key" | gcloud secrets create TOGETHER_API_KEY --replication-policy="automatic" --data-file=-
 
-# Vector Database Configuration
-echo -n "your_qdrant_url" | gcloud secrets create QDRANT_URL --replication-policy="automatic" --data-file=-
+# PostgreSQL + Keycloak configuration
+echo -n "postgresql+asyncpg://...@/db?host=/cloudsql/PROJECT:REGION:INSTANCE" | gcloud secrets create DATABASE_URL --replication-policy="automatic" --data-file=-
 
-echo -n "your_qdrant_api_key" | gcloud secrets create QDRANT_API_KEY --replication-policy="automatic" --data-file=-
+echo -n "https://auth.example.com/realms/sparring" | gcloud secrets create KEYCLOAK_ISSUER --replication-policy="automatic" --data-file=-
 
-# Supabase Configuration
-echo -n "your_supabase_url" | gcloud secrets create SUPABASE_URL --replication-policy="automatic" --data-file=-
-
-echo -n "your_supabase_key" | gcloud secrets create SUPABASE_KEY --replication-policy="automatic" --data-file=-
-
-echo -n "your_supabase_jwt_secret" | gcloud secrets create SUPABASE_JWT_SECRET --replication-policy="automatic" --data-file=-
+echo -n "sparring-api" | gcloud secrets create KEYCLOAK_AUDIENCE --replication-policy="automatic" --data-file=-
 ```
 
 #### For Mac/Linux (Bash):
@@ -108,32 +103,15 @@ echo -n "your_together_api_key" |
   --replication-policy="automatic" \
   --data-file=-
 
-# Vector Database Configuration
-echo -n "your_qdrant_url" |
-  gcloud secrets create QDRANT_URL \
-  --replication-policy="automatic" \
-  --data-file=-
+# PostgreSQL + Keycloak Configuration
+echo -n "postgresql+asyncpg://...@/db?host=/cloudsql/PROJECT:REGION:INSTANCE" |
+  gcloud secrets create DATABASE_URL --replication-policy="automatic" --data-file=-
 
-echo -n "your_qdrant_api_key" |
-  gcloud secrets create QDRANT_API_KEY \
-  --replication-policy="automatic" \
-  --data-file=-
+echo -n "https://auth.example.com/realms/sparring" |
+  gcloud secrets create KEYCLOAK_ISSUER --replication-policy="automatic" --data-file=-
 
-# Supabase Configuration
-echo -n "your_supabase_url" |
-  gcloud secrets create SUPABASE_URL \
-  --replication-policy="automatic" \
-  --data-file=-
-
-echo -n "your_supabase_key" |
-  gcloud secrets create SUPABASE_KEY \
-  --replication-policy="automatic" \
-  --data-file=-
-
-echo -n "your_supabase_jwt_secret" |
-  gcloud secrets create SUPABASE_JWT_SECRET \
-  --replication-policy="automatic" \
-  --data-file=-
+echo -n "sparring-api" |
+  gcloud secrets create KEYCLOAK_AUDIENCE --replication-policy="automatic" --data-file=-
 ```
 
 ### Environment Variables Reference
@@ -146,11 +124,9 @@ Here's a reference for all the required environment variables:
 | `ELEVENLABS_API_KEY`  | API key for ElevenLabs voice synthesis |
 | `ELEVENLABS_VOICE_ID` | Voice ID for ElevenLabs synthesis      |
 | `TOGETHER_API_KEY`    | API key for Together AI services       |
-| `QDRANT_URL`          | URL for Qdrant vector database         |
-| `QDRANT_API_KEY`      | API key for Qdrant vector database     |
-| `SUPABASE_URL`        | URL for Supabase instance              |
-| `SUPABASE_KEY`        | API key for Supabase                   |
-| `SUPABASE_JWT_SECRET` | JWT secret for Supabase authentication |
+| `DATABASE_URL` | PostgreSQL async SQLAlchemy DSN |
+| `KEYCLOAK_ISSUER` | Keycloak realm issuer URL |
+| `KEYCLOAK_AUDIENCE` | Backend JWT audience |
 
 ### 6. Configure Cloud Run Permissions
 
@@ -164,6 +140,20 @@ gcloud projects add-iam-policy-binding <PROJECT_ID> \
 
 ## Deployment
 
+Long-term memory vectors are stored in PostgreSQL with pgvector. Before deploying
+the application, ensure the Cloud SQL PostgreSQL instance supports the `vector`
+extension and enable it in the application database:
+
+```sql
+CREATE EXTENSION IF NOT EXISTS vector;
+```
+
+During the planned maintenance cutover, deploy the migration with
+`uv run alembic upgrade head` from `backend/` before routing traffic to the new API.
+Existing Qdrant memories are not migrated; the pgvector table starts empty.
+This explicit command remains required for production Cloud Run deployments. Local
+and staging Docker Compose stacks run migrations automatically before starting the API.
+
 To deploy your application using Cloud Build:
 
 ```bash
@@ -176,10 +166,9 @@ This will use the configuration in your `backend/cloudbuild.yaml` file to build 
 
 Ensure all necessary environment variables are properly configured in your Cloud Run service. The following variables should be set:
 
-- `SUPABASE_URL`
-- `SUPABASE_KEY`
-- `OPENAI_API_KEY`
-- `JWT_SECRET`
+- `DATABASE_URL`
+- `KEYCLOAK_AUDIENCE`
+
 
 ## Troubleshooting
 
@@ -208,4 +197,7 @@ Ensure all necessary environment variables are properly configured in your Cloud
 
 ## Local Development
 
-For local development, you can use the Docker Compose setup provided in the `backend/docker-compose.yml` file. This ensures consistency between local and production environments.
+For local development, use the Docker Compose setup in
+`backend/docker-compose.yml`; its one-shot migration service applies pending revisions
+before the API starts. Staging Compose uses the same ordering. Cloud Run production
+continues to require the explicit migration step described above.

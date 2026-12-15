@@ -62,6 +62,22 @@ export interface Message {
   audio?: string;
   image?: string;
   pdf?: string;
+  sessionTitle?: string;
+}
+
+export interface KnowledgeSource {
+  index: number;
+  title: string;
+  institution?: string | null;
+  publicationDate?: string | null;
+  pageNumbers?: number[] | null;
+  sourceUrl?: string | null;
+  legalValidity?: string | null;
+  version?: string | null;
+}
+
+interface ContentBase {
+  sources?: KnowledgeSource[];
 }
 
 export type MessageContent =
@@ -70,7 +86,7 @@ export type MessageContent =
   | ImageContent
   | PDFContent;
 
-export interface TextContent {
+export interface TextContent extends ContentBase {
   type: 'conversation';
   text: string;
   audioFile?: File;
@@ -78,21 +94,21 @@ export interface TextContent {
   pdfUrl?: string;
 }
 
-export interface AudioContent {
+export interface AudioContent extends ContentBase {
   type: 'audio';
   audioFile: File;
   text?: string;
   imageFile?: File;
 }
 
-export interface ImageContent {
+export interface ImageContent extends ContentBase {
   type: 'image';
   imageFile: File;
   text?: string;
   audioFile?: File;
 }
 
-export interface PDFContent {
+export interface PDFContent extends ContentBase {
   type: 'pdf';
   pdfUrl: string;
   pageCount: number;

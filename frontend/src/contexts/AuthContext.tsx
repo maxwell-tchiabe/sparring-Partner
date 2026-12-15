@@ -1,179 +1,106 @@
-"use client"
-import LoadingSpinner from '@/components/ui/LoadingSpinner';
-import { supabase } from '@/lib/supabase';
-import { Session, User } from '@supabase/supabase-js';
-import { jwtDecode, JwtPayload } from 'jwt-decode';
-import { useRouter } from 'next/navigation';
-import { createContext, useContext, useEffect, useState } from 'react';
-import { syncSessionWithBackend, clearBackendSession, fetchMe } from '@/services/auth';
+﻿'use client'
+
+import LoadingSpinner from '@/components/ui/LoadingSpinner'
+import { signIn, signOut, useSession } from 'next-auth/react'
+import { createContext, useContext, useEffect } from 'react'
+
+const IDLE_TIMEOUT_MS = 10 * 60 * 1000
+
+type AuthUser = { id: string; email?: string | null; name?: string | null }
 
 type AuthContextType = {
-  user: User | null;
-  session: Session | null;
-  userRole: string;
-  signIn: (email: string, password: string) => Promise<void>;
-  signUp: (email: string, password: string) => Promise<void>;
-  signOut: () => Promise<void>;
-  signInWithGoogle: () => Promise<void>;
-  resetPassword: (email: string) => Promise<void>;
-  updatePassword: (password: string) => Promise<void>;
-  loading: boolean;
-  isAuthenticated: boolean;
-};
+  user: AuthUser | null
+  session: unknown | null
+  userRole: string
+  signIn: (email: string, password: string) => Promise<void>
+  signUp: (email: string, password: string) => Promise<void>
+  signOut: () => Promise<void>
+  signInWithGoogle: () => Promise<void>
+  resetPassword: (email: string) => Promise<void>
+  updatePassword: (password: string) => Promise<void>
+  loading: boolean
+  isAuthenticated: boolean
+}
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [session, setSession] = useState<Session | null>(null);
-  const [userRole, setUserRole] = useState<string>('');
-  const [loading, setLoading] = useState(true);
-  const router = useRouter();
+  const { data, status } = useSession()
+  const loading = status === 'loading'
+  const hasRefreshError = data?.error === 'RefreshTokenError'
+  const isAuthenticated = status === 'authenticated' && !hasRefreshError
+  const user = isAuthenticated && data?.user ? { id: data.user.id, email: data.user.email, name: data.user.name } : null
 
   useEffect(() => {
-    // Helper to extract user role from session
-    function extractUserRole(session: Session | null) {
-      if (session) {
-        interface CustomJwtPayload extends JwtPayload {
-          user_role: string;
-        }
-        try {
-          const jwt = jwtDecode<CustomJwtPayload>(session.access_token);
-          return jwt.user_role || '';
-        } catch {
-          return '';
-        }
-      }
-      return '';
+    if (!hasRefreshError) return
+    void signOut({ callbackUrl: '/login' })
+  }, [hasRefreshError])
+
+  useEffect(() => {
+    if (!isAuthenticated) return
+
+    let idleTimer: number
+    let lastPointerMove = 0
+    const resetIdleTimer = () => {
+      window.clearTimeout(idleTimer)
+      idleTimer = window.setTimeout(() => {
+        void signOut({ callbackUrl: '/login' })
+      }, IDLE_TIMEOUT_MS)
     }
+    const handlePointerMove = () => {
+      const now = Date.now()
+      if (now - lastPointerMove < 1000) return
+      lastPointerMove = now
+      resetIdleTimer()
+    }
+    const activityEvents: Array<keyof WindowEventMap> = [
+      'pointerdown',
+      'keydown',
+      'touchstart',
+      'wheel',
+      'scroll',
+    ]
 
-    // Initialize auth from backend or current session
-    const initializeAuth = async () => {
-      try {
-        const backendData = await fetchMe();
+    resetIdleTimer()
+    activityEvents.forEach((event) => window.addEventListener(event, resetIdleTimer, { passive: true }))
+    window.addEventListener('pointermove', handlePointerMove, { passive: true })
 
-        if (backendData?.access_token && backendData?.refresh_token) {
-          const { data: { session: newSession }, error } = await supabase.auth.setSession({
-            access_token: backendData.access_token,
-            refresh_token: backendData.refresh_token,
-          });
+    return () => {
+      window.clearTimeout(idleTimer)
+      activityEvents.forEach((event) => window.removeEventListener(event, resetIdleTimer))
+      window.removeEventListener('pointermove', handlePointerMove)
+    }
+  }, [isAuthenticated])
 
-          if (!error && newSession) {
-            setSession(newSession);
-            setUser(newSession.user);
-            setUserRole(extractUserRole(newSession));
-            setLoading(false);
-            return;
-          }
-        }
+  const signInWithKeycloak = async (action: 'login' | 'register' | 'reset' = 'login') => {
+    await signIn('keycloak', undefined, action === 'login' ? undefined : { kc_action: action === 'register' ? 'register' : 'UPDATE_PASSWORD' })
+  }
 
-        // 2. Fallback to default session check (if any)
-        const { data: { session: currentSession } } = await supabase.auth.getSession();
-        setSession(currentSession);
-        setUser(currentSession?.user ?? null);
-        setUserRole(extractUserRole(currentSession));
-      } catch (error) {
-        console.error('Auth initialization error:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    initializeAuth();
-
-    // Listen for auth changes
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (event, session) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      setUserRole(extractUserRole(session));
-
-      if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'PASSWORD_RECOVERY') {
-        if (session) {
-          await syncSessionWithBackend(
-            session.access_token,
-            session.refresh_token || ''
-          ).catch(console.error);
-        }
-        
-        if (event === 'PASSWORD_RECOVERY') {
-          router.push('/reset-password');
-        }
-      } else if (event === 'SIGNED_OUT') {
-        await clearBackendSession().catch(console.error);
-      }
-
-      setLoading(false);
-    });
-
-    return () => subscription.unsubscribe();
-  }, []);
-
-  const signIn = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
-    if (error) throw error;
-  };
-
-  const signUp = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signUp({ email, password });
-    if (error) throw error;
-  };
-
-  const signOut = async () => {
-    const { error } = await supabase.auth.signOut();
-    await clearBackendSession().catch(console.error);
-    if (error) throw error;
-    router.push('/login');
-  };
-
-  const signInWithGoogle = async () => {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-    });
-    if (error) throw error;
-  };
-
-  const resetPassword = async (email: string) => {
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/reset-password`,
-    });
-    if (error) throw error;
-  };
-
-  const updatePassword = async (password: string) => {
-    const { error } = await supabase.auth.updateUser({ password });
-    if (error) throw error;
-  };
-
-  const value = {
+  const value: AuthContextType = {
     user,
-    session,
-    userRole,
-    signIn,
-    signUp,
-    signOut,
-    signInWithGoogle,
-    resetPassword,
-    updatePassword,
+    session: isAuthenticated ? data : null,
+    userRole: '',
+    signIn: async () => signInWithKeycloak('login'),
+    signUp: async () => signInWithKeycloak('register'),
+    signOut: async () => { await signOut({ callbackUrl: '/login' }) },
+    signInWithGoogle: async () => {
+      await signIn('keycloak', undefined, { kc_idp_hint: 'google' })
+    },
+    resetPassword: async () => signInWithKeycloak('reset'),
+    updatePassword: async () => signInWithKeycloak('reset'),
     loading,
-    isAuthenticated: !!session?.access_token,
-  };
+    isAuthenticated,
+  }
 
   return (
     <AuthContext.Provider value={value}>
       {!loading ? children : <LoadingSpinner />}
     </AuthContext.Provider>
-  );
+  )
 }
 
 export function useAuth() {
-  const context = useContext(AuthContext);
-  if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
+  const context = useContext(AuthContext)
+  if (!context) throw new Error('useAuth must be used within an AuthProvider')
+  return context
 }

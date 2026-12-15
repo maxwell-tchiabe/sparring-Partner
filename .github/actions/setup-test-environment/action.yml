@@ -1,0 +1,10 @@
+name: Setup test environment
+description: Set the Python import path for backend tests
+
+runs:
+  using: composite
+  steps:
+    - name: Set backend test import path
+      shell: bash
+      run: |
+        echo "PYTHONPATH=src" >> "$GITHUB_ENV"

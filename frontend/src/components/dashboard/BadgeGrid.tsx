@@ -14,8 +14,8 @@ interface BadgeGridProps {
 export function BadgeGrid({ badges }: BadgeGridProps) {
   if (badges.length === 0) {
     return (
-      <div className="p-12 text-center bg-slate-900/20 backdrop-blur-sm rounded-[2rem] border border-dashed border-white/10">
-        <p className="text-slate-400 font-bold leading-relaxed max-w-xs mx-auto">
+      <div className="p-12 text-center bg-white rounded-3xl border border-dashed border-slate-300">
+        <p className="text-slate-600 font-medium leading-relaxed max-w-xs mx-auto">
           Complete your first session to earn your first badge!
         </p>
       </div>
@@ -36,27 +36,23 @@ function BadgeCard({ badge }: { badge: Badge }) {
   const IconComponent = (LucideIcons as any)[badge.icon] || LucideIcons.Award;
 
   return (
-    <Card className="overflow-hidden border border-white/5 shadow-2xl transition-all duration-500 group rounded-[2rem] bg-slate-900/40 backdrop-blur-xl hover:bg-slate-900/60 relative hover:-translate-y-1">
-      <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+    <Card className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md">
+      <div className="absolute inset-0 bg-gradient-to-br from-indigo-50/70 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
       
       <CardContent className="p-0 relative z-10">
-        <div className="h-40 flex items-center justify-center bg-gradient-to-br from-indigo-500/20 via-purple-500/20 to-pink-500/20 relative overflow-hidden">
-          <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity" />
-          <div className="p-6 rounded-[2rem] bg-white/10 backdrop-blur-xl border border-white/20 shadow-2xl transition-all duration-700 group-hover:scale-110 group-hover:rotate-12 group-hover:shadow-[0_0_30px_rgba(139,92,246,0.4)]">
-            <IconComponent className="w-12 h-12 text-white" />
+        <div className="h-36 flex items-center justify-center bg-gradient-to-br from-indigo-50 to-slate-100 relative overflow-hidden">
+          <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm transition-transform duration-300 group-hover:scale-105">
+            <IconComponent className="w-10 h-10 text-indigo-700" />
           </div>
-          {/* Decorative particles for premium feel */}
-          <div className="absolute top-4 right-4 w-2 h-2 rounded-full bg-white/20 animate-ping" />
-          <div className="absolute bottom-6 left-8 w-1 h-1 rounded-full bg-white/10 animate-pulse" />
         </div>
         
         <div className="p-8">
-          <h3 className="font-black text-xl text-white tracking-tight">{badge.name}</h3>
-          <p className="text-sm text-slate-400 mt-2 font-bold leading-relaxed">{badge.description}</p>
+          <h3 className="font-bold text-xl text-slate-950 tracking-tight">{badge.name}</h3>
+          <p className="text-sm text-slate-600 mt-2 leading-relaxed">{badge.description}</p>
           
-          <div className="mt-8 pt-6 border-t border-white/5 flex items-center justify-between">
-            <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Achieved</span>
-            <span className="text-xs font-black text-indigo-400">{formatDate(badge.earnedAt)}</span>
+          <div className="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between">
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Achieved</span>
+            <span className="text-xs font-bold text-indigo-800">{formatDate(badge.earnedAt)}</span>
           </div>
         </div>
       </CardContent>

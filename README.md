@@ -31,7 +31,7 @@ An advanced AI companion system built with Python and Next.js that provides inte
   - Progress tracking and notifications
 
 - **Extensible Backend**:
-  - MongoDB integration
+  - PostgreSQL integration
   - Graph-based knowledge representation
   - Modular system for adding new capabilities
   - Robust error handling and scheduling
@@ -68,7 +68,7 @@ An advanced AI companion system built with Python and Next.js that provides inte
    - Memory management
 
 5. **Database Layer**:
-   - MongoDB integration
+   - PostgreSQL integration
    - Graph database management
    - State persistence
 
@@ -99,8 +99,8 @@ An advanced AI companion system built with Python and Next.js that provides inte
 ### Prerequisites
 
 - Python 3.12+
-- Node.js 18+
-- MongoDB
+- Node.js 20+
+- PostgreSQL
 - Docker
 
 ### Backend Setup

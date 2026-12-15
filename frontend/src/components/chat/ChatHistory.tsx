@@ -101,14 +101,14 @@ export const ChatHistory = ({ onChatSelect }: { onChatSelect?: () => void }) => 
   if (!chatHistory?.length) {
     return (
       <div className="flex-1 h-full flex items-center justify-center">
-        <p className="text-xs text-slate-600 text-center px-4">No sessions yet.<br/>Start a new chat above.</p>
+        <p className="text-xs text-slate-500 text-center px-4">No sessions yet.<br/>Start a new chat above.</p>
       </div>
     );
   }
 
   return (
-    <div className="flex-1 h-full overflow-y-auto scrollbar-thin scrollbar-thumb-slate-800 scrollbar-track-transparent py-2">
-      <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-600 px-3 mb-2">
+    <div className="flex-1 h-full overflow-y-auto scrollbar-thin scrollbar-thumb-slate-300 scrollbar-track-transparent py-2">
+      <p className="text-xs font-bold uppercase tracking-wider text-slate-500 px-3 mb-2">
         Recent Sessions
       </p>
       <div className="space-y-0.5">
@@ -120,8 +120,8 @@ export const ChatHistory = ({ onChatSelect }: { onChatSelect?: () => void }) => 
               onClick={() => !editingId && handleChatSelect(session.id)}
               className={`group flex items-center justify-between px-3 py-2.5 rounded-xl transition-all duration-150 cursor-pointer ${
                 isActive
-                  ? 'bg-gradient-to-r from-indigo-600/20 to-cyan-600/5 border border-cyan-500/20 text-white'
-                  : 'text-slate-400 hover:bg-white/5 hover:text-slate-200 border border-transparent'
+                  ? 'bg-indigo-50 border border-indigo-200 text-indigo-950'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950 border border-transparent'
               }`}
             >
               {editingId === session.id ? (
@@ -130,20 +130,20 @@ export const ChatHistory = ({ onChatSelect }: { onChatSelect?: () => void }) => 
                     type="text"
                     value={editTitle}
                     onChange={(e) => setEditTitle(e.target.value)}
-                    className="w-full bg-slate-800 border border-white/10 rounded-lg px-2 py-1 text-sm text-slate-200 focus:outline-none focus:border-cyan-500/50"
+                    className="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 text-sm text-slate-900 focus:outline-none focus:border-indigo-500"
                     onClick={(e) => e.stopPropagation()}
                     autoFocus
                   />
                   <div className="flex justify-end gap-1.5">
                     <button
                       onClick={(e) => { e.stopPropagation(); saveEdit(session.id); }}
-                      className="p-1.5 rounded-lg hover:bg-cyan-500/10 text-cyan-400 cursor-pointer transition-colors"
+                      className="p-1.5 rounded-lg hover:bg-emerald-50 text-emerald-700 cursor-pointer transition-colors"
                     >
                       <Check className="h-3.5 w-3.5" />
                     </button>
                     <button
                       onClick={(e) => { e.stopPropagation(); cancelEdit(); }}
-                      className="p-1.5 rounded-lg hover:bg-pink-500/10 text-pink-400 cursor-pointer transition-colors"
+                      className="p-1.5 rounded-lg hover:bg-rose-50 text-rose-700 cursor-pointer transition-colors"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
@@ -153,7 +153,7 @@ export const ChatHistory = ({ onChatSelect }: { onChatSelect?: () => void }) => 
                 <>
                   <div className="min-w-0 flex-1">
                     <div className="text-sm font-medium truncate">{session.title}</div>
-                    <div className={`text-xs truncate mt-0.5 ${isActive ? 'text-cyan-400/70' : 'text-slate-600'}`}>
+                    <div className={`text-xs truncate mt-0.5 ${isActive ? 'text-indigo-800' : 'text-slate-500'}`}>
                       {formatDate(session.created_at)}
                     </div>
                   </div>
@@ -162,14 +162,14 @@ export const ChatHistory = ({ onChatSelect }: { onChatSelect?: () => void }) => 
                     <div className="flex items-center gap-0.5">
                       <button
                         onClick={(e) => { e.stopPropagation(); startEditing(session); }}
-                        className="p-1.5 rounded-lg hover:bg-white/5 text-slate-500 hover:text-slate-300 cursor-pointer transition-colors"
+                        className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-900 cursor-pointer transition-colors"
                         title="Rename"
                       >
                         <Edit2 className="h-3.5 w-3.5" />
                       </button>
                       <button
                         onClick={(e) => { e.stopPropagation(); handleDeleteClick(session.id); }}
-                        className="p-1.5 rounded-lg hover:bg-pink-500/10 text-slate-500 hover:text-pink-400 cursor-pointer transition-colors"
+                        className="p-1.5 rounded-lg hover:bg-rose-50 text-slate-500 hover:text-rose-700 cursor-pointer transition-colors"
                         title="Delete"
                       >
                         <Trash2 className="h-3.5 w-3.5" />

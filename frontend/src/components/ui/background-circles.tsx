@@ -16,67 +16,67 @@ interface BackgroundCirclesProps {
 const COLOR_VARIANTS = {
     primary: {
         border: [
-            "border-emerald-500/60",
-            "border-cyan-400/50",
-            "border-slate-600/30",
+            "border-indigo-500/45",
+            "border-cyan-400/40",
+            "border-slate-400/30",
         ],
-        gradient: "from-emerald-500/30",
+        gradient: "from-indigo-500/25",
     },
     secondary: {
         border: [
-            "border-violet-500/60",
-            "border-fuchsia-400/50",
-            "border-slate-600/30",
+            "border-cyan-500/45",
+            "border-indigo-400/40",
+            "border-slate-400/30",
         ],
-        gradient: "from-violet-500/30",
+        gradient: "from-cyan-500/25",
     },
     tertiary: {
         border: [
-            "border-orange-500/60",
-            "border-yellow-400/50",
-            "border-slate-600/30",
+            "border-indigo-500/50",
+            "border-cyan-400/40",
+            "border-slate-400/30",
         ],
-        gradient: "from-orange-500/30",
+        gradient: "from-indigo-500/30",
     },
     quaternary: {
         border: [
-            "border-purple-500/60",
-            "border-pink-400/50",
-            "border-slate-600/30",
+            "border-rose-400/40",
+            "border-indigo-300/40",
+            "border-slate-400/30",
         ],
-        gradient: "from-purple-500/30",
+        gradient: "from-rose-400/25",
     },
     quinary: {
         border: [
-            "border-red-500/60",
-            "border-rose-400/50",
-            "border-slate-600/30",
+            "border-indigo-600/40",
+            "border-rose-400/30",
+            "border-slate-400/30",
         ],
-        gradient: "from-red-500/30",
+        gradient: "from-indigo-500/25",
     }, // red
     senary: {
         border: [
-            "border-blue-500/60",
-            "border-sky-400/50",
-            "border-slate-600/30",
+            "border-cyan-500/40",
+            "border-indigo-300/35",
+            "border-slate-400/30",
         ],
-        gradient: "from-blue-500/30",
+        gradient: "from-cyan-400/25",
     }, // blue
     septenary: {
         border: [
-            "border-gray-500/60",
-            "border-gray-400/50",
-            "border-slate-600/30",
+            "border-slate-400/40",
+            "border-indigo-300/35",
+            "border-slate-300/30",
         ],
-        gradient: "from-gray-500/30",
+        gradient: "from-slate-400/20",
     },
     octonary: {
         border: [
-            "border-red-500/60",
-            "border-rose-400/50",
-            "border-slate-600/30",
+            "border-indigo-500/45",
+            "border-cyan-400/40",
+            "border-slate-400/30",
         ],
-        gradient: "from-red-500/30",
+        gradient: "from-indigo-500/25",
     },
 } as const;
 
@@ -92,7 +92,13 @@ const AnimatedGrid = () => (
             ease: "linear",
         }}
     >
-        <div className="h-full w-full [background-image:repeating-linear-gradient(100deg,#64748B_0%,#64748B_1px,transparent_1px,transparent_4%)] opacity-20" />
+        <div
+            className="h-full w-full opacity-80"
+            style={{
+                backgroundImage: "radial-gradient(rgb(148 163 184 / 42%) 1.25px, transparent 1.25px)",
+                backgroundSize: "22px 22px",
+            }}
+        />
     </motion.div>
 );
 
@@ -164,7 +170,7 @@ export function BackgroundCircles({
         <>
             {/* Initial black overlay that fades out */}
             <motion.div 
-                className="fixed inset-0 bg-black z-50"
+                className="fixed inset-0 bg-[#F5F6F8] z-50"
                 initial={{ opacity: 1 }}
                 animate={{ opacity: isLoaded ? 0 : 1 }}
                 transition={{ duration: 1.2, ease: "easeInOut" }}
@@ -174,7 +180,7 @@ export function BackgroundCircles({
             <div
                 className={clsx(
                     "relative flex h-screen w-full items-center justify-center overflow-hidden",
-                    "bg-white dark:bg-black/5",
+                    "bg-[#F5F6F8]",
                     className
                 )}
             >
@@ -222,7 +228,7 @@ export function BackgroundCircles({
                         >
                             <div
                                 className={clsx(
-                                    "absolute inset-0 rounded-full mix-blend-screen",
+                                    "absolute inset-0 rounded-full",
                                     `bg-[radial-gradient(ellipse_at_center,${variantStyles.gradient.replace(
                                         "from-",
                                         ""
@@ -235,7 +241,7 @@ export function BackgroundCircles({
 
                 <div className="absolute inset-0 [mask-image:radial-gradient(90%_60%_at_50%_50%,#000_40%,transparent)]">
                     <motion.div 
-                        className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,#0F766E/30%,transparent_70%)] blur-[120px]"
+                        className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,#FDBA74/25%,transparent_70%)] blur-[120px]"
                         initial={{ opacity: 0 }}
                         animate={{
                             opacity: isLoaded ? 0.7 : 0,
@@ -251,7 +257,7 @@ export function BackgroundCircles({
                         }}
                     />
                     <motion.div 
-                        className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,#2DD4BF/15%,transparent)] blur-[80px]"
+                        className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,#FED7AA/30%,transparent)] blur-[80px]"
                         initial={{ opacity: 0 }}
                         animate={{
                             opacity: isLoaded ? 1 : 0,
@@ -309,7 +315,7 @@ export function DemoCircles() {
             <div className="absolute top-12 right-12">
                 <button
                     type="button"
-                    className="bg-slate-950 dark:bg-white text-white dark:text-slate-950 px-4 py-1 rounded-md z-10 text-sm font-medium"
+                    className="bg-indigo-700 text-white px-4 py-2 rounded-full z-10 text-sm font-semibold shadow-sm"
                     onClick={() => {
                         setCurrentVariant(getNextVariant());
                     }}

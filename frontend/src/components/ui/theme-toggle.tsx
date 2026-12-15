@@ -50,7 +50,7 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
           "absolute inset-0 transition-transform duration-500",
           theme === "light" 
             ? "bg-gradient-to-br from-blue-500/20 to-purple-500/20 translate-y-full" 
-            : "bg-gradient-to-br from-amber-500/20 to-orange-500/20 -translate-y-full"
+            : "bg-gradient-to-br from-cyan-500/20 to-indigo-500/20 -translate-y-full"
         )}
         style={{
           transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)"

@@ -156,19 +156,34 @@ export function AppProvider({ children }: { children: ReactNode }) {
       )
         .then(async (response) => {
           setMessages((prev) => [...prev, response]);
+          if (response.sessionTitle) {
+            const sessionTitle = response.sessionTitle;
+            setChatHistory((prev) =>
+              prev.map((chat) =>
+                chat.id === messageData.sessionId
+                  ? { ...chat, title: sessionTitle }
+                  : chat
+              )
+            );
+          }
           // Refresh chat history to update UI
           const sessions = await getChatSessions();
           setChatHistory(sessions);
           setIsLoading(false);
         })
         .catch((error) => {
-          showNotification('error', 'Failed to send message.');
-          if (
-            error.message &&
-            error.message.toLowerCase().includes('too many requests')
-          ) {
+          const isRateLimit = error.message && error.message.toLowerCase().includes('too many requests');
+          
+          if (isRateLimit) {
+            showNotification('warning', 'You are sending messages too fast! Please wait a moment.');
             setShowUpgrade(true);
+          } else {
+            showNotification(
+              'error',
+              error instanceof Error ? error.message : 'Failed to send message.'
+            );
           }
+          
           setIsLoading(false);
         });
     }

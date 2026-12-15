@@ -30,26 +30,26 @@ export const Modal: React.FC<ModalProps> = ({
   const getBgColor = () => {
     switch (type) {
       case 'warning':
-        return 'bg-yellow-50';
+        return 'bg-white';
       case 'error':
         return 'bg-red-50';
       case 'success':
         return 'bg-green-50';
       default:
-        return 'bg-blue-50';
+        return 'bg-white';
     }
   };
 
   const getIconColor = () => {
     switch (type) {
       case 'warning':
-        return 'text-yellow-600';
+        return 'text-indigo-700';
       case 'error':
         return 'text-red-600';
       case 'success':
         return 'text-green-600';
       default:
-        return 'text-blue-600';
+        return 'text-indigo-700';
     }
   };
 
@@ -59,20 +59,20 @@ export const Modal: React.FC<ModalProps> = ({
       <div className="absolute inset-0 bg-black/50 cursor-pointer" onClick={onClose} />
       
       {/* Modal */}
-      <div className={`relative ${getBgColor()} p-6 rounded-lg shadow-xl max-w-md w-full mx-4 transform transition-all cursor-default`}>
+      <div className={`relative ${getBgColor()} border border-slate-200 p-6 rounded-2xl shadow-xl max-w-md w-full mx-4 transform transition-all cursor-default`}>
         {/* Close button */}
         <button
           onClick={onClose}
-          className="absolute right-4 top-4 text-gray-400 hover:text-gray-600 cursor-pointer"
+          className="absolute right-4 top-4 text-gray-500 hover:text-gray-900 cursor-pointer"
         >
           <X className="h-5 w-5" />
         </button>
 
         {/* Content */}
         <div className="mt-3 text-center sm:mt-0 sm:text-left">
-          <h3 className="text-lg font-medium leading-6 text-gray-900 mb-2">{title}</h3>
+          <h3 className="text-lg font-bold leading-6 text-gray-900 mb-2">{title}</h3>
           <div className="mt-2">
-            <p className="text-sm text-gray-500">{description}</p>
+            <p className="text-sm leading-6 text-gray-600">{description}</p>
           </div>
         </div>
 

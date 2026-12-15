@@ -16,23 +16,44 @@ dependencies = [
     "langgraph>=0.2.60",
     "langchain-openai>=0.2.14",
     "pydantic-settings>=2.7.0",
-    "supabase>=2.11.0",
+    "sqlalchemy[asyncio]>=2.0.36",
+    "asyncpg>=0.30.0",
+    "alembic>=1.14.0",
+    "pyjwt[crypto]>=2.10.1",
     "langgraph-checkpoint-sqlite>=2.0.1",
     "aiosqlite>=0.20.0",
-    "qdrant-client>=1.12.1",
     "sentence-transformers>=3.3.1",
-    "motor>=3.7.0",
-    "pymongo>=4.12.0",
-    "python-jose[cryptography]>=3.4.0",
+    "torch>=2.2",
     "loguru>=0.7.3",
     "langchain-tavily>=0.2.0",
     "slowapi>=0.1.9",
+    "prometheus-fastapi-instrumentator>=6.1.0",
+    "opentelemetry-sdk>=1.24.0",
+    "opentelemetry-instrumentation-fastapi>=0.45b0",
+    "opentelemetry-exporter-otlp-proto-grpc>=1.24.0",
+    "pgvector>=0.5.1",
+    "rank-bm25>=0.2.2",
 ]
 
 [dependency-groups]
 dev = [
     "pre-commit>=4.0.1",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
 ]
+
+[tool.mypy]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests/unit", "tests/integration"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-ra --strict-config --strict-markers"
+
+[tool.uv]
+# Together's upper bound prevents resolving the patched filelock release.
+override-dependencies = ["filelock>=4.3.0"]
 
 [[tool.uv.index]]
 name = "pytorch-cpu"
@@ -40,6 +61,8 @@ url = "https://download.pytorch.org/whl/cpu"
 explicit = true
 
 [tool.uv.sources]
-torch = { index = "pytorch-cpu" }
+torch = [
+    { index = "pytorch-cpu", marker = "sys_platform == 'linux'" },
+]
 torchaudio = { index = "pytorch-cpu" }
 torchvision = { index = "pytorch-cpu" }

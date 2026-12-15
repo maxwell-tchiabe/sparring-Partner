@@ -1,374 +1,574 @@
 'use client';
+
 import { Layout } from '@/components/layout/Layout';
 import { useAuth } from '@/contexts/AuthContext';
 import {
-  ArrowRight, BarChart2, MessageSquare, BrainCircuit,
-  CheckCircle2, Zap, Globe, Sparkles, Mic, BookOpen, TrendingUp, Star
+  ArrowRight,
+  BarChart3,
+  BookOpen,
+  BrainCircuit,
+  CheckCircle2,
+  FileText,
+  Home as HomeIcon,
+  Landmark,
+  MessageSquare,
+  Mic,
+  Scale,
+  Search,
+  ShieldCheck,
+  TrendingUp,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { ComingSoonBadge } from '@/components/common/ComingSoonBadge';
+
+const capabilities = [
+  {
+    icon: MessageSquare,
+    title: 'Natural conversation',
+    description:
+      'Practice real scenarios and get thoughtful feedback without interrupting your flow.',
+  },
+  {
+    icon: BrainCircuit,
+    title: 'Memory that connects',
+    description:
+      'EvoChat remembers your patterns and brings useful practice back at the right time.',
+  },
+  {
+    icon: BarChart3,
+    title: 'Clear progress',
+    description:
+      'See the habits, vocabulary, and grammar patterns that are shaping your fluency.',
+  },
+  {
+    icon: Mic,
+    title: 'Practice your way',
+    description:
+      'Bring text, voice, images, and documents into one flexible learning space.',
+  },
+];
+
+const knowledgeDomains = [
+  {
+    icon: TrendingUp,
+    title: 'Investments & ETFs',
+    description: 'Risk, diversification, and long-term investing concepts.',
+  },
+  {
+    icon: Landmark,
+    title: 'Mortgages & financing',
+    description: 'Loan types, rates, and the trade-offs behind them.',
+  },
+  {
+    icon: HomeIcon,
+    title: 'Real estate',
+    description: 'Buying, renting, valuing, and managing property.',
+  },
+  {
+    icon: Scale,
+    title: 'Tax & legal',
+    description: 'Finance- and property-related tax and legal basics.',
+  },
+];
+
+const knowledgeHonesty = [
+  {
+    icon: Search,
+    text: 'Retrieves before it answers — no citation, no claim.',
+  },
+  {
+    icon: FileText,
+    text: 'Cites the page — source, institution, date, and page numbers when available.',
+  },
+  {
+    icon: ShieldCheck,
+    text: 'Admits gaps — if the library has no match, it says so instead of inventing a source.',
+  },
+  {
+    icon: BookOpen,
+    text: 'Stays general — informational guidance, not individualized financial, legal, or tax advice.',
+  },
+];
+
+const knowledgeSteps = [
+  {
+    step: '01',
+    title: 'Detect the topic',
+    description: 'EvoChat recognizes finance, property, and related questions.',
+  },
+  {
+    step: '02',
+    title: 'Retrieve the excerpts',
+    description: 'Relevant passages are pulled from the document library.',
+  },
+  {
+    step: '03',
+    title: 'Answer with citations',
+    description: 'The reply includes the source and page numbers to check.',
+  },
+];
+
+const exampleQuestions = [
+  {
+    icon: Landmark,
+    domain: 'Mortgages & financing',
+    question: 'How do fixed and variable mortgage rates differ?',
+  },
+  {
+    icon: HomeIcon,
+    domain: 'Real estate',
+    question: 'What should I check before buying a property?',
+  },
+  {
+    icon: TrendingUp,
+    domain: 'Investments & ETFs',
+    question: 'How should I think about risk when investing in ETFs?',
+  },
+  {
+    icon: Scale,
+    domain: 'Tax & legal',
+    question: 'How are ETF gains taxed in Germany?',
+  },
+];
 
 export default function Home() {
   const router = useRouter();
   const { user } = useAuth();
 
   const handleProtectedAction = (path: string) => {
-    if (!user) { router.push('/login'); return; }
-    router.push(path);
+    router.push(user ? path : '/login');
   };
 
   return (
     <Layout>
-      <div className="bg-[#05050A] text-slate-200 min-h-screen selection:bg-violet-500/30 font-sans overflow-hidden">
+      <div className="min-h-screen overflow-hidden bg-transparent text-slate-950">
+        <section className="relative isolate px-6 pb-24 pt-20 sm:pt-28 lg:pb-32">
+          <div className="pointer-events-none absolute left-1/2 top-16 -z-10 h-64 w-[min(90vw,56rem)] -translate-x-1/2 rounded-full bg-indigo-100/70 blur-3xl" />
 
-        <section className="relative pt-28 pb-32 overflow-hidden">
-
-          <div className="pointer-events-none absolute -top-40 -left-40 w-[55vw] h-[55vw] rounded-full bg-violet-700/20 blur-[160px]" />
-          <div className="pointer-events-none absolute bottom-0 right-0 w-[45vw] h-[45vw] rounded-full bg-cyan-500/15 blur-[130px]" />
-          <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[30vw] h-[30vw] rounded-full bg-indigo-600/10 blur-[100px]" />
-
-          <div className="max-w-7xl mx-auto px-6 relative z-10">
-            <div className="flex flex-col lg:flex-row items-center gap-16 xl:gap-24">
-
-              <div className="lg:w-[52%] flex flex-col items-start">
-
-                <div className="inline-flex items-center gap-2.5 rounded-full border border-violet-500/30 bg-violet-500/10 px-5 py-2 text-sm text-violet-300 font-semibold mb-8 backdrop-blur-md shadow-[0_0_24px_-6px_rgba(139,92,246,0.4)]">
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-violet-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-violet-400" />
-                  </span>
-                  Cognitive Engine 2.0 · Now Live
-                </div>
-
-                <h1 className="text-5xl sm:text-6xl lg:text-7xl xl:text-[5.25rem] font-extrabold tracking-tighter leading-[1.05] mb-7 text-white">
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-fuchsia-400">AI coaching</span>
-                  <br />
-                  for real fluency
-                </h1>
-
-                <p className="text-lg sm:text-xl text-slate-400 mb-10 max-w-lg leading-relaxed font-light">
-                  EvoChat listens, remembers your weak spots, and builds immersive scenarios — all without taking a single manual note.
-                </p>
-
-                {/* CTAs */}
-                <div className="flex flex-wrap items-center gap-4 mb-8">
-                  <button
-                    id="hero-cta-primary"
-                    onClick={() => handleProtectedAction('/chat')}
-                    className="group relative inline-flex items-center justify-center overflow-hidden rounded-full bg-gradient-to-r from-violet-500 to-indigo-600 px-9 py-4 font-bold text-white text-base shadow-[0_0_36px_-8px_rgba(139,92,246,0.6)] transition-all hover:scale-105 hover:shadow-[0_0_56px_-10px_rgba(139,92,246,0.8)] cursor-pointer"
-                  >
-                    <div className="absolute inset-0 bg-white/15 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
-                    <span className="relative z-10">Start for free</span>
-                    <ArrowRight className="h-5 w-5 ml-2 relative z-10 transition-transform group-hover:translate-x-1.5" />
-                  </button>
-                  <button
-                    id="hero-cta-secondary"
-                    onClick={() => handleProtectedAction('/dashboard')}
-                    className="inline-flex items-center justify-center px-9 py-4 rounded-full font-semibold text-slate-300 border border-white/10 hover:bg-white/5 hover:text-white hover:border-white/20 transition-all cursor-pointer backdrop-blur-sm text-base"
-                  >
-                    See how it works
-                  </button>
-                </div>
-
-                {/* Trust indicators — like the "31-day free trial" row */}
-                <div className="flex flex-wrap items-center gap-5 text-sm text-slate-500">
-                  {["No credit card required", "Cancel anytime"].map((t) => (
-                    <span key={t} className="flex items-center gap-1.5">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-violet-400 shrink-0" />
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* ══ RIGHT: Central mockup + floating feature cards ══ */}
-              <div className="lg:w-[48%] w-full relative mt-10 lg:mt-0 min-h-[520px] flex items-center justify-center">
-
-                {/* Glow behind mockup */}
-                <div className="absolute inset-0 bg-gradient-to-tr from-violet-500/20 to-indigo-600/20 blur-3xl rounded-[3rem] pointer-events-none" />
-
-                {/* ── Central Chat Mockup card ── */}
-                <div className="relative w-full max-w-sm mx-auto z-10 rounded-[2rem] bg-[#0D0D14]/90 backdrop-blur-2xl border border-white/10 shadow-[0_40px_80px_-20px_rgba(0,0,0,0.6)] overflow-hidden hover:-translate-y-3 transition-transform duration-700">
-
-                  {/* Top accent line */}
-                  <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-violet-500 via-indigo-500 to-cyan-500" />
-
-                  {/* Window chrome */}
-                  <div className="flex items-center justify-between px-6 py-4 border-b border-white/5">
-                    <div className="flex space-x-2">
-                      <div className="w-3 h-3 rounded-full bg-red-500/80" />
-                      <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
-                      <div className="w-3 h-3 rounded-full bg-green-500/80" />
-                    </div>
-                    <div className="flex items-center gap-1.5 text-[10px] text-violet-300/80 font-mono tracking-[0.18em] bg-violet-500/10 px-3 py-1 rounded-full border border-violet-500/20">
-                      <Zap className="w-3 h-3" /> SESSION ACTIVE
-                    </div>
-                  </div>
-
-                  {/* Messages */}
-                  <div className="p-6 space-y-5">
-                    {/* User bubble */}
-                    <div className="flex justify-end">
-                      <div className="bg-gradient-to-br from-violet-500 to-indigo-600 text-white px-5 py-3.5 rounded-2xl rounded-tr-sm max-w-[86%] shadow-lg shadow-violet-600/20 text-sm leading-relaxed font-medium">
-                        I'd like to practice ordering food in French.
-                      </div>
-                    </div>
-
-                    {/* AI bubble */}
-                    <div className="flex justify-start gap-3">
-                      <div className="w-9 h-9 shrink-0 rounded-xl bg-gradient-to-br from-violet-400 to-cyan-500 flex items-center justify-center shadow-[0_0_20px_-5px_rgba(139,92,246,0.6)]">
-                        <BrainCircuit className="w-4.5 h-4.5 text-white" />
-                      </div>
-                      <div className="bg-slate-900/90 backdrop-blur-md border border-white/8 px-5 py-4 rounded-2xl rounded-tl-sm shadow-xl text-sm">
-                        <p className="font-bold text-xs text-violet-300 flex items-center gap-1.5 mb-2 tracking-wide">
-                          <Globe className="w-3.5 h-3.5" /> Paris · Boulangerie
-                        </p>
-                        <p className="text-slate-300 leading-relaxed">Bien sûr ! 🥐 Comment demandez-vous une baguette ?</p>
-                      </div>
-                    </div>
-
-                    {/* Analysing bar */}
-                    <div className="flex items-center gap-2 text-xs text-cyan-400/70 font-mono pl-12">
-                      <div className="flex gap-0.5">
-                        {[1, 2, 3, 4, 5, 6, 7, 8].map(i => (
-                          <div key={i} className="w-0.5 rounded-full bg-cyan-400/60 animate-pulse" style={{ height: `${6 + (i % 3) * 4}px`, animationDelay: `${i * 80}ms` }} />
-                        ))}
-                      </div>
-                      Analysing accent…
-                    </div>
-                  </div>
-                </div>
-
-                {/* ── Floating Feature Cards ── */}
-
-                {/* Card 1 — top-left: Vector Memory */}
-                <div className="absolute -top-6 -left-4 lg:-left-10 z-20 w-52 rounded-2xl bg-[#0D0D14]/95 backdrop-blur-xl border border-white/10 shadow-2xl p-4 hover:-translate-y-1 transition-transform duration-500 group">
-                  <div className="flex items-center gap-2.5 mb-2">
-                    <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-500/20 to-cyan-600/10 flex items-center justify-center border border-cyan-500/30 group-hover:scale-110 transition-transform">
-                      <BrainCircuit className="w-4 h-4 text-cyan-400" />
-                    </div>
-                    <span className="text-xs font-bold text-white">Vector Memory</span>
-                  </div>
-                  <p className="text-[11px] text-slate-400 leading-relaxed">Tracks errors across every session — automatically.</p>
-                  <div className="mt-3 flex gap-1">
-                    {[80, 55, 92, 68, 75].map((h, i) => (
-                      <div key={i} className="flex-1 rounded-sm bg-cyan-500/30" style={{ height: `${h * 0.2}px` }} />
-                    ))}
-                  </div>
-                </div>
-
-                {/* Card 2 — top-right: Live Insights */}
-                <div className="absolute -top-6 -right-4 lg:-right-10 z-20 w-48 rounded-2xl bg-[#0D0D14]/95 backdrop-blur-xl border border-white/10 shadow-2xl p-4 hover:-translate-y-1 transition-transform duration-500 group">
-                  <div className="flex items-center gap-2.5 mb-2">
-                    <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-pink-500/20 to-pink-600/10 flex items-center justify-center border border-pink-500/30 group-hover:scale-110 transition-transform">
-                      <TrendingUp className="w-4 h-4 text-pink-400" />
-                    </div>
-                    <span className="text-xs font-bold text-white">Live Insights</span>
-                  </div>
-                  <p className="text-[11px] text-slate-400 leading-relaxed">Real-time gap analysis dashboard.</p>
-                  <div className="mt-2 flex items-center gap-1.5">
-                    <div className="h-1.5 flex-1 rounded-full bg-white/5 overflow-hidden">
-                      <div className="h-full w-[72%] rounded-full bg-gradient-to-r from-pink-500 to-fuchsia-500" />
-                    </div>
-                    <span className="text-[10px] text-pink-300 font-mono">72%</span>
-                  </div>
-                </div>
-
-                {/* Card 3 — bottom-left: Real-time Voice */}
-                <div className="absolute -bottom-8 -left-4 lg:-left-10 z-20 w-56 rounded-2xl bg-[#0D0D14]/95 backdrop-blur-xl border border-white/10 shadow-2xl p-4 hover:translate-y-1 transition-transform duration-500 group">
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-500/20 to-fuchsia-600/10 flex items-center justify-center border border-violet-500/30 group-hover:scale-110 transition-transform">
-                        <Mic className="w-4 h-4 text-violet-400" />
-                      </div>
-                      <span className="text-xs font-bold text-white">Voice Interaction</span>
-                    </div>
-                    <ComingSoonBadge 
-                      text="COMING SOON" 
-                      showDot 
-                      className="ml-0 px-2 py-0.5 text-amber-300 whitespace-nowrap" 
-                    />
-                  </div>
-                  <p className="text-[11px] text-slate-400 leading-relaxed mb-3">Real-time voice conversation with instant AI response.</p>
-                  {/* Animated waveform */}
-                  <div className="flex items-end justify-between gap-0.5 h-7">
-                    {[3, 7, 5, 10, 6, 12, 8, 14, 9, 11, 6, 8, 4, 10, 7].map((h, i) => (
-                      <div
-                        key={i}
-                        className="flex-1 rounded-full bg-gradient-to-t from-violet-500 to-fuchsia-400 opacity-80 animate-pulse"
-                        style={{ height: `${h * 2}px`, animationDelay: `${i * 60}ms`, animationDuration: `${700 + (i % 4) * 150}ms` }}
-                      />
-                    ))}
-                  </div>
-                </div>
-
-                {/* Card 4 — bottom-right: Adaptive UX */}
-                <div className="absolute -bottom-8 -right-4 lg:-right-10 z-20 w-48 rounded-2xl bg-[#0D0D14]/95 backdrop-blur-xl border border-white/10 shadow-2xl p-4 hover:translate-y-1 transition-transform duration-500 group">
-                  <div className="flex items-center gap-2.5 mb-2">
-                    <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500/20 to-emerald-600/10 flex items-center justify-center border border-emerald-500/30 group-hover:scale-110 transition-transform">
-                      <Sparkles className="w-4 h-4 text-emerald-400" />
-                    </div>
-                    <span className="text-xs font-bold text-white">Adaptive UX</span>
-                  </div>
-                  <p className="text-[11px] text-slate-400 leading-relaxed">Pacing adjusts to your cognitive rhythm.</p>
-                  <div className="mt-2 flex gap-1 items-center">
-                    {[1, 2, 3, 4, 5].map(i => (
-                      <Star key={i} className="w-3 h-3 fill-emerald-400/80 text-emerald-400" />
-                    ))}
-                  </div>
-                </div>
-
-              </div>
-              {/* end RIGHT */}
+          <div className="mx-auto max-w-5xl text-center">
+            <div className="mx-auto mb-7 inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-white/90 px-4 py-2 text-sm font-semibold text-indigo-800 shadow-sm">
+              New finance &amp; property knowledge base
+            </div>
+            <h1 className="mx-auto max-w-4xl text-balance text-5xl font-extrabold tracking-tight text-slate-950 sm:text-6xl lg:text-7xl">
+              Build real fluency
+              <span className="block bg-gradient-to-r from-cyan-700 to-indigo-700 bg-clip-text text-transparent">
+                Get grounded answers
+              </span>
+            </h1>
+            <p className="mx-auto mt-6 max-w-2xl text-pretty text-lg leading-8 text-slate-600 sm:text-xl">
+              EvoChat is your conversation partner for language practice — and a
+              careful guide to finance, mortgages, real estate, and related
+              tax/legal questions. Answers come with the sources behind them.
+            </p>
+            <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
+              <button
+                type="button"
+                onClick={() => handleProtectedAction('/chat')}
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-cyan-700 to-indigo-700 px-7 py-3 font-bold text-white shadow-md shadow-indigo-900/10 transition hover:-translate-y-0.5 hover:from-cyan-800 hover:to-indigo-800"
+              >
+                Start for free
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <a
+                href="#knowledge-base"
+                className="inline-flex min-h-12 items-center justify-center rounded-full border border-slate-300 bg-white px-7 py-3 font-semibold text-slate-800 transition hover:border-slate-400 hover:bg-slate-50"
+              >
+                Explore the knowledge base
+              </a>
+            </div>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-slate-500">
+              <span className="inline-flex items-center gap-2">
+                <CheckCircle2
+                  className="h-4 w-4 text-emerald-700"
+                  aria-hidden="true"
+                />
+                No credit card required
+              </span>
+              <span className="inline-flex items-center gap-2">
+                <CheckCircle2
+                  className="h-4 w-4 text-emerald-700"
+                  aria-hidden="true"
+                />
+                Page-level citations
+              </span>
+              <span className="inline-flex items-center gap-2">
+                <CheckCircle2
+                  className="h-4 w-4 text-emerald-700"
+                  aria-hidden="true"
+                />
+                General information, not professional advice
+              </span>
             </div>
           </div>
 
-        </section>
+          <div className="mx-auto mt-16 grid max-w-5xl gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.85fr)] lg:items-start">
+            <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-[0_24px_70px_-35px_rgba(15,23,42,0.28)] sm:p-8">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-800">
+                    <BrainCircuit className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <p className="font-bold text-slate-900">
+                      Your conversation
+                    </p>
+                    <p className="text-sm text-slate-500">French · At a café</p>
+                  </div>
+                </div>
+                <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
+                  Ready when you are
+                </span>
+              </div>
+              <div className="space-y-4 py-6">
+                <div className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-indigo-700 px-4 py-3 text-sm leading-6 text-white sm:max-w-[70%]">
+                  I would like to order a coffee and something to eat.
+                </div>
+                <div className="max-w-[90%] rounded-2xl rounded-bl-md bg-slate-100 px-4 py-3 text-sm leading-6 text-slate-700 sm:max-w-[78%]">
+                  Bien sûr. Vous pouvez dire : « Je voudrais un café et quelque
+                  chose à manger. » Would you like to try ordering a pastry too?
+                </div>
+              </div>
+              <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-500">
+                <MessageSquare
+                  className="h-4 w-4 text-indigo-700"
+                  aria-hidden="true"
+                />
+                Your next message starts the practice
+              </div>
+            </div>
 
-        <section className="py-36 relative">
-          <div className="absolute inset-0 border-t border-white/5 -z-10" />
-          <div className="max-w-7xl mx-auto px-6 relative z-10">
-            <div className="text-center max-w-3xl mx-auto mb-20">
-              <div className="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-sm text-slate-300 font-medium mb-5">Core Capabilities</div>
-              <h2 className="text-4xl md:text-5xl lg:text-6xl font-extrabold mb-6 text-white tracking-tighter">
-                Beyond flashcards.<br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-cyan-400">A Cognitive Ecosystem.</span>
-              </h2>
-              <p className="text-slate-400 text-lg md:text-xl leading-relaxed font-light">
-                EvoChat doesn't just grade right or wrong — it maps your syntax, understands your logic gaps, and rewires your long-term memory.
+            <div className="rounded-3xl border border-indigo-200 bg-white p-6 shadow-[0_18px_48px_-24px_rgba(99,102,241,0.28)] lg:mt-12">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-indigo-700">
+                <FileText className="h-4 w-4" aria-hidden="true" />
+                Grounded answer
+              </div>
+              <p className="mt-4 text-sm font-semibold leading-6 text-slate-950">
+                What should I compare before choosing a mortgage?
+              </p>
+              <p className="mt-3 text-sm leading-6 text-slate-600">
+                Compare the fixed-rate period, fees, early-repayment rules, and
+                what happens at the end of the term — not just the headline
+                rate.
+              </p>
+              <div className="mt-4 rounded-2xl border border-indigo-100 bg-indigo-50 px-4 py-3">
+                <p className="flex items-start gap-2 text-xs font-semibold text-indigo-900">
+                  <FileText
+                    className="mt-0.5 h-4 w-4 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>Source · Financing guide · pp. 1–2</span>
+                </p>
+              </div>
+              <p className="mt-3 text-xs text-slate-500">
+                Illustrative example. General information only.
               </p>
             </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-5">
-              {/* Feature 1 — large */}
-              <div className="md:col-span-2 md:row-span-2 group rounded-[2rem] bg-[#0A0A0F]/80 backdrop-blur-2xl border border-white/8 hover:border-violet-500/40 p-10 transition-all duration-500 hover:shadow-[0_0_60px_-20px_rgba(139,92,246,0.25)] hover:-translate-y-2 flex flex-col overflow-hidden relative">
-                <div className="absolute -right-16 -top-16 w-72 h-72 bg-violet-500/20 blur-[100px] rounded-full opacity-50 group-hover:opacity-100 transition-opacity" />
-                <div className="z-10 flex flex-col h-full justify-between">
-                  <div>
-                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500/20 to-indigo-600/10 flex items-center justify-center mb-8 border border-violet-500/30 group-hover:scale-110 transition-transform duration-500">
-                      <MessageSquare className="w-7 h-7 text-violet-400" />
-                    </div>
-                    <h3 className="text-2xl font-extrabold text-white mb-4 tracking-tight">Multimodal Perception</h3>
-                    <p className="text-slate-400 text-lg leading-relaxed font-light">Speak natively, share screenshots, or drop in PDFs. EvoChat seamlessly interprets visual, auditory, and textual data to build high-context interactions.</p>
-                  </div>
-                  <div className="mt-10 p-5 bg-white/4 rounded-xl border border-white/5 font-mono text-xs text-cyan-300 space-y-1.5">
-                    <div>&gt; INITIALIZING AUDIO STREAM…</div>
-                    <div className="text-indigo-300">&gt; DETECTING ACCENT: NATIVE</div>
-                    <div className="text-pink-300">&gt; GENERATING CONTEXTUAL REPLY…</div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Feature 2 */}
-              <div className="md:col-span-2 group rounded-[2rem] bg-[#0A0A0F]/80 backdrop-blur-2xl border border-white/8 hover:border-cyan-500/40 p-8 transition-all duration-500 hover:shadow-[0_0_50px_-20px_rgba(6,182,212,0.2)] hover:-translate-y-2 relative overflow-hidden flex items-center gap-7">
-                <div className="absolute -right-8 -bottom-8 w-36 h-36 bg-cyan-500/20 blur-[60px] rounded-full opacity-0 group-hover:opacity-100 transition-opacity" />
-                <div className="w-14 h-14 shrink-0 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-cyan-600/10 flex items-center justify-center border border-cyan-500/30 group-hover:scale-110 transition-transform duration-500">
-                  <BrainCircuit className="w-7 h-7 text-cyan-400" />
-                </div>
-                <div className="z-10">
-                  <h3 className="text-xl font-bold text-white mb-2">Vector Memory</h3>
-                  <p className="text-slate-400 leading-relaxed font-light">State tracking across all sessions. EvoChat organically brings back mistakes you made days ago.</p>
-                </div>
-              </div>
-
-              {/* Feature 3 */}
-              <div className="group rounded-[2rem] bg-[#0A0A0F]/80 backdrop-blur-2xl border border-white/8 hover:border-pink-500/40 p-8 transition-all duration-500 hover:shadow-[0_0_50px_-20px_rgba(236,72,153,0.2)] hover:-translate-y-2 relative overflow-hidden">
-                <div className="absolute -left-8 -bottom-8 w-36 h-36 bg-pink-500/20 blur-[60px] rounded-full opacity-0 group-hover:opacity-100 transition-opacity" />
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-500/20 to-pink-600/10 flex items-center justify-center mb-6 border border-pink-500/30 group-hover:scale-110 transition-transform duration-500">
-                  <BarChart2 className="w-6 h-6 text-pink-400" />
-                </div>
-                <h3 className="text-lg font-bold text-white mb-2">Live Insights</h3>
-                <p className="text-slate-400 font-light leading-relaxed text-sm">Real-time gap analysis and neuro-tracking dashboards.</p>
-              </div>
-
-              {/* Feature 4 */}
-              <div className="group rounded-[2rem] bg-[#0A0A0F]/80 backdrop-blur-2xl border border-white/8 hover:border-emerald-500/40 p-8 transition-all duration-500 hover:shadow-[0_0_50px_-20px_rgba(16,185,129,0.2)] hover:-translate-y-2 relative overflow-hidden">
-                <div className="absolute -right-8 -top-8 w-36 h-36 bg-emerald-500/20 blur-[60px] rounded-full opacity-0 group-hover:opacity-100 transition-opacity" />
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-emerald-600/10 flex items-center justify-center mb-6 border border-emerald-500/30 group-hover:scale-110 transition-transform duration-500">
-                  <Sparkles className="w-6 h-6 text-emerald-400" />
-                </div>
-                <h3 className="text-lg font-bold text-white mb-2">Adaptive UX</h3>
-                <p className="text-slate-400 font-light leading-relaxed text-sm">Pacing adapts dynamically to your cognitive load patterns.</p>
-              </div>
-            </div>
           </div>
         </section>
 
-        <section className="py-36 relative">
-          <div className="max-w-7xl mx-auto px-6">
-            <div className="flex flex-col items-center mb-20">
-              <div className="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-sm text-slate-300 font-medium mb-5">Verified Intelligence</div>
-              <h2 className="text-4xl md:text-5xl font-extrabold text-center text-white tracking-tighter">
-                Trust the <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-cyan-400">Network</span>
+        <section
+          id="knowledge-base"
+          className="scroll-mt-24 px-6 py-20 sm:py-24"
+        >
+          <div className="mx-auto max-w-6xl rounded-[2rem] border border-indigo-100 bg-indigo-50/70 p-6 sm:p-10 lg:p-12">
+            <header className="mx-auto max-w-2xl text-center">
+              <p className="text-sm font-bold uppercase tracking-[0.16em] text-indigo-700">
+                New knowledge base
+              </p>
+              <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+                Practical questions, answered with sources.
               </h2>
+              <p className="mt-4 text-lg leading-7 text-slate-600">
+                Ask about investments, mortgages, property, or related tax and
+                legal topics. EvoChat searches a curated document library and
+                answers with the source title, institution, date, and page
+                numbers — so you can check the evidence yourself.
+              </p>
+            </header>
+
+            <div className="mt-10 grid gap-6 lg:grid-cols-2 lg:items-start">
+              <div className="rounded-3xl border border-indigo-100 bg-white p-6 shadow-sm sm:p-8">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">
+                  You ask
+                </p>
+                <p className="mt-2 text-lg font-bold leading-7 text-slate-950">
+                  What should I compare before choosing a mortgage?
+                </p>
+                <div className="mt-5 rounded-2xl bg-slate-100 px-4 py-4">
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">
+                    EvoChat answers
+                  </p>
+                  <p className="mt-2 text-sm leading-6 text-slate-700">
+                    Look beyond the headline rate: compare the fixed-rate
+                    period, monthly payment, fees, early-repayment rules, and
+                    what happens at the end of the fixed term. The right
+                    trade-off depends on your budget and how long you plan to
+                    stay.
+                  </p>
+                </div>
+                <div className="mt-4 flex items-start gap-2 rounded-2xl border border-indigo-100 bg-indigo-50 px-4 py-3 text-xs font-semibold text-indigo-900">
+                  <FileText
+                    className="mt-0.5 h-4 w-4 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>Source · Financing guide · pp. 1–2</span>
+                </div>
+                <p className="mt-4 text-xs text-slate-500">
+                  Illustrative example. General information only.
+                </p>
+              </div>
+
+              <div className="space-y-6">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {knowledgeDomains.map(
+                    ({ icon: Icon, title, description }) => (
+                      <article
+                        key={title}
+                        className="rounded-2xl border border-indigo-100 bg-white p-5 shadow-sm"
+                      >
+                        <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-800">
+                          <Icon className="h-4 w-4" aria-hidden="true" />
+                        </div>
+                        <h3 className="font-bold text-slate-950">{title}</h3>
+                        <p className="mt-1 text-sm leading-5 text-slate-600">
+                          {description}
+                        </p>
+                      </article>
+                    )
+                  )}
+                </div>
+
+                <div className="rounded-3xl border border-indigo-100 bg-white p-6">
+                  <h3 className="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.14em] text-indigo-800">
+                    <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                    How it stays honest
+                  </h3>
+                  <ul className="mt-4 space-y-3">
+                    {knowledgeHonesty.map(({ icon: Icon, text }) => (
+                      <li
+                        key={text}
+                        className="flex items-start gap-3 text-sm leading-6 text-slate-700"
+                      >
+                        <Icon
+                          className="mt-0.5 h-4 w-4 shrink-0 text-indigo-700"
+                          aria-hidden="true"
+                        />
+                        <span>{text}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              <TestimonialCard
-                quote="I've tried every language app on the market. EvoChat is the only one that actually feels like a living, breathing tutor analyzing my logic in real time. It's wildly different."
-                author="Sarah B."
-                role="Advanced Polyglot"
-              />
-              <TestimonialCard
-                quote="The insights dashboard caught grammar mistakes I've been making for 5 years. It doesn't just correct you, it maps out your cognitive blind spots."
-                author="Michael T."
-                role="Bilingual Professional"
-              />
+
+            <div className="mt-8 grid gap-3 sm:grid-cols-3">
+              {knowledgeSteps.map(({ step, title, description }) => (
+                <div
+                  key={step}
+                  className="rounded-2xl border border-indigo-100 bg-white/80 p-4"
+                >
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-indigo-700">
+                    Step {step}
+                  </p>
+                  <p className="mt-1 font-bold text-slate-950">{title}</p>
+                  <p className="mt-1 text-sm leading-5 text-slate-600">
+                    {description}
+                  </p>
+                </div>
+              ))}
             </div>
           </div>
         </section>
 
-        <section className="py-40 relative flex items-center justify-center">
-          <div className="absolute inset-0 bg-gradient-to-t from-[#05050A] via-[#05050A] to-transparent z-0" />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[70vw] h-[70vw] md:w-[45vw] md:h-[45vw] rounded-full bg-gradient-to-r from-violet-600/20 to-indigo-600/20 blur-[150px] pointer-events-none" />
-          <div className="max-w-4xl mx-auto px-6 text-center relative z-10 w-full">
-            <div className="p-14 md:p-20 rounded-[2.5rem] bg-[#0A0A0F]/40 backdrop-blur-3xl border border-white/10 shadow-[0_0_100px_rgba(0,0,0,0.5)] relative overflow-hidden">
-              <div className="absolute -top-32 -right-32 w-72 h-72 bg-violet-500/20 blur-[100px] rounded-full" />
-              <div className="absolute -bottom-32 -left-32 w-72 h-72 bg-cyan-500/20 blur-[100px] rounded-full" />
-              <div className="relative z-10">
-                <h2 className="text-5xl md:text-6xl font-extrabold mb-6 tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400">
-                  Execute <br />Evolution.
-                </h2>
-                <p className="text-xl text-slate-400 mb-10 max-w-xl mx-auto leading-relaxed font-light">
-                  Stop memorizing static data. Interface directly with the premier cognitive language partner.
-                </p>
-                <button
-                  id="cta-initialize"
-                  onClick={() => handleProtectedAction('/chat')}
-                  className="group inline-flex items-center justify-center px-11 py-5 rounded-full bg-white text-slate-950 font-bold text-lg hover:bg-slate-100 transition-all cursor-pointer shadow-[0_0_50px_-5px_rgba(255,255,255,0.3)] hover:shadow-[0_0_80px_rgba(255,255,255,0.5)] hover:-translate-y-2"
-                >
-                  INITIALIZE SESSION
-                  <ArrowRight className="ml-3 h-6 w-6 transition-transform duration-300 group-hover:translate-x-2" />
-                </button>
+        <section className="px-6 py-20 sm:py-24">
+          <div className="mx-auto max-w-7xl">
+            <header className="mx-auto mb-14 max-w-2xl text-center">
+              <p className="text-sm font-bold uppercase tracking-[0.16em] text-indigo-700">
+                One partner
+              </p>
+              <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+                Practice and practical questions, connected
+              </h2>
+              <p className="mt-4 text-lg leading-7 text-slate-600">
+                Conversation, memory, progress, and a sourced knowledge base
+                work together in one place.
+              </p>
+            </header>
+
+            <div className="relative mx-auto max-w-5xl">
+              <svg
+                aria-hidden="true"
+                className="integration-connectors pointer-events-none absolute inset-0 hidden h-full w-full md:block"
+                viewBox="0 0 1000 500"
+                preserveAspectRatio="none"
+              >
+                <path d="M500 250 C390 170 330 115 165 110" />
+                <path d="M500 250 C610 170 670 115 835 110" />
+                <path d="M500 250 C390 330 330 385 165 390" />
+                <path d="M500 250 C610 330 670 385 835 390" />
+              </svg>
+              <div className="relative grid gap-5 md:grid-cols-3 md:items-center">
+                <div className="space-y-5">
+                  <IntegrationCard
+                    icon={MessageSquare}
+                    title="Conversation"
+                    description="Practice with scenarios that feel real."
+                  />
+                  <IntegrationCard
+                    icon={BookOpen}
+                    title="Knowledge base"
+                    description="Ask finance and property questions with cited answers."
+                  />
+                </div>
+                <div className="order-first flex justify-center md:order-none">
+                  <div className="relative z-10 flex min-h-44 w-full max-w-sm flex-col items-center justify-center rounded-3xl border border-indigo-200 bg-white p-7 text-center shadow-[0_18px_48px_-24px_rgba(99,102,241,0.28)]">
+                    <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-800">
+                      <BrainCircuit className="h-6 w-6" aria-hidden="true" />
+                    </div>
+                    <h3 className="text-xl font-extrabold text-slate-950">
+                      EvoChat
+                    </h3>
+                    <p className="mt-1 text-sm text-slate-600">
+                      One partner for practice and practical questions
+                    </p>
+                  </div>
+                </div>
+                <div className="space-y-5">
+                  <IntegrationCard
+                    icon={BrainCircuit}
+                    title="Learning memory"
+                    description="Revisit useful feedback over time."
+                  />
+                  <IntegrationCard
+                    icon={BarChart3}
+                    title="Progress insights"
+                    description="See what is improving and what is next."
+                  />
+                </div>
               </div>
             </div>
           </div>
         </section>
 
+        <section className="border-y border-slate-200 bg-white px-6 py-20 sm:py-24">
+          <div className="mx-auto max-w-7xl">
+            <header className="mx-auto mb-12 max-w-2xl text-center">
+              <p className="text-sm font-bold uppercase tracking-[0.16em] text-indigo-700">
+                Built around you
+              </p>
+              <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+                Beyond flashcards. Practice that remembers — and answers that
+                show their work.
+              </h2>
+              <p className="mt-4 text-lg leading-7 text-slate-600">
+                EvoChat helps you turn everyday practice into lasting
+                confidence, with practical questions backed by sources.
+              </p>
+            </header>
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {capabilities.map(({ icon: Icon, title, description }) => (
+                <article key={title} className="surface-card p-6">
+                  <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-800">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <h3 className="text-lg font-bold text-slate-950">{title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">
+                    {description}
+                  </p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="px-6 py-20 sm:py-24">
+          <div className="mx-auto max-w-5xl">
+            <header className="mx-auto mb-10 max-w-2xl text-center">
+              <p className="text-sm font-bold uppercase tracking-[0.16em] text-indigo-700">
+                Try a question
+              </p>
+              <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+                What would you ask?
+              </h2>
+              <p className="mt-4 text-lg leading-7 text-slate-600">
+                These are examples of the finance and property topics EvoChat
+                can help with. Answers are general information with sources, not
+                individualized advice.
+              </p>
+            </header>
+            <div className="grid gap-5 sm:grid-cols-2">
+              {exampleQuestions.map(({ icon: Icon, domain, question }) => (
+                <article key={question} className="surface-card p-6 sm:p-7">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-indigo-700">
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                    {domain}
+                  </div>
+                  <p className="mt-4 text-lg font-bold leading-7 text-slate-950">
+                    “{question}”
+                  </p>
+                </article>
+              ))}
+            </div>
+            <div className="mt-8 text-center">
+              <button
+                type="button"
+                onClick={() => handleProtectedAction('/chat')}
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-cyan-700 to-indigo-700 px-7 py-3 font-bold text-white shadow-md shadow-indigo-900/10 transition hover:-translate-y-0.5 hover:from-cyan-800 hover:to-indigo-800"
+              >
+                Ask your own question
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <p className="mx-auto mt-3 max-w-xl text-xs leading-5 text-slate-500">
+                Examples only. EvoChat provides general information, not
+                individualized financial, legal, or tax advice.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="px-6 pb-20 sm:pb-24">
+          <div className="mx-auto max-w-5xl rounded-3xl bg-slate-900 px-6 py-14 text-center text-white shadow-xl shadow-slate-900/10 sm:px-12">
+            <BookOpen
+              className="mx-auto h-8 w-8 text-indigo-300"
+              aria-hidden="true"
+            />
+            <h2 className="mx-auto mt-5 max-w-2xl text-3xl font-extrabold tracking-tight sm:text-4xl">
+              Ready to practice — or get a straight answer?
+            </h2>
+            <p className="mx-auto mt-4 max-w-xl leading-7 text-slate-300">
+              Start a conversation, or ask a finance or property question and
+              see the sources for yourself.
+            </p>
+            <button
+              type="button"
+              onClick={() => handleProtectedAction('/chat')}
+              className="mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-cyan-700 to-indigo-700 px-7 py-3 font-bold text-white transition hover:from-cyan-800 hover:to-indigo-800"
+            >
+              Start for free
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        </section>
       </div>
     </Layout>
   );
 }
 
-function TestimonialCard({ quote, author, role }: { quote: string; author: string; role: string }) {
+function IntegrationCard({
+  icon: Icon,
+  title,
+  description,
+}: {
+  icon: typeof BrainCircuit;
+  title: string;
+  description: string;
+}) {
   return (
-    <div className="bg-[#0A0A0F]/50 backdrop-blur-xl border border-white/8 hover:border-violet-500/30 rounded-[2rem] p-10 relative transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_20px_40px_-10px_rgba(139,92,246,0.1)] group">
-      <MessageSquare className="absolute top-10 right-10 w-16 h-16 text-white/4 group-hover:text-violet-500/5 rotate-12 transition-colors" />
-      <div className="flex items-center gap-1.5 mb-8 text-violet-400">
-        {[1, 2, 3, 4, 5].map((i) => (
-          <Star key={i} className="w-5 h-5 fill-violet-400/30 stroke-violet-400" />
-        ))}
+    <article className="relative z-10 min-h-36 rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_30px_-20px_rgba(15,23,42,0.32)] transition hover:-translate-y-0.5 hover:shadow-md">
+      <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-800">
+        <Icon className="h-4 w-4" aria-hidden="true" />
       </div>
-      <p className="text-slate-300 text-xl leading-relaxed mb-10 font-light tracking-wide relative z-10">"{quote}"</p>
-      <div className="flex items-center">
-        <div className="w-13 h-13 rounded-xl bg-gradient-to-br from-slate-800 to-slate-900 border border-white/10 flex items-center justify-center shrink-0 shadow-xl group-hover:border-violet-500/40 transition-colors w-12 h-12">
-          <span className="text-white font-extrabold text-lg">{author[0]}</span>
-        </div>
-        <div className="ml-4">
-          <p className="text-white font-bold">{author}</p>
-          <p className="text-xs text-violet-400 font-semibold tracking-wider uppercase">{role}</p>
-        </div>
-      </div>
-    </div>
+      <h3 className="font-bold text-slate-950">{title}</h3>
+      <p className="mt-1 text-sm leading-5 text-slate-600">{description}</p>
+    </article>
   );
 }
-

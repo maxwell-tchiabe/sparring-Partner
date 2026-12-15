@@ -1,6 +1,6 @@
 import React from 'react';
 import { formatTime } from '@/lib/utils';
-import { Message } from '@/types';
+import { Message, KnowledgeSource } from '@/types';
 import { BrainCircuit, User, FileText, Mic } from 'lucide-react';
 
 interface MessageListProps {
@@ -11,12 +11,12 @@ interface MessageListProps {
 export function MessageList({ messages, isLoading }: MessageListProps) {
   if (messages.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center h-full text-slate-600 select-none">
-        <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500/10 to-indigo-500/10 border border-white/5 flex items-center justify-center mb-5 shadow-[0_0_30px_-10px_rgba(6,182,212,0.2)]">
-          <BrainCircuit className="h-8 w-8 text-cyan-500/60" />
+      <div className="flex flex-col items-center justify-center h-full text-slate-500 select-none">
+        <div className="w-16 h-16 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center mb-5">
+          <BrainCircuit className="h-8 w-8 text-indigo-700" />
         </div>
-        <p className="text-base font-semibold text-slate-400">Start a conversation</p>
-        <p className="text-sm text-slate-600 mt-1">Ask a question or upload content to begin</p>
+        <p className="text-base font-semibold text-slate-800">Start a conversation</p>
+        <p className="text-sm text-slate-500 mt-1">Ask a question or upload content to begin</p>
       </div>
     );
   }
@@ -32,14 +32,14 @@ export function MessageList({ messages, isLoading }: MessageListProps) {
         <div className="flex justify-start">
           <div className="flex items-end gap-3 max-w-[80%]">
             {/* Bot avatar */}
-            <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center shadow-[0_0_12px_-2px_rgba(6,182,212,0.5)]">
+            <div className="flex-shrink-0 w-8 h-8 rounded-full bg-indigo-700 flex items-center justify-center shadow-sm">
               <BrainCircuit className="w-4 h-4 text-white" />
             </div>
-            <div className="bg-slate-800/80 backdrop-blur-sm border border-white/5 rounded-2xl rounded-tl-sm px-5 py-4">
+            <div className="bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-5 py-4 shadow-sm">
               <div className="flex space-x-1.5 items-center h-4">
-                <div className="w-2 h-2 bg-cyan-400/60 rounded-full animate-bounce"></div>
-                <div className="w-2 h-2 bg-cyan-400/60 rounded-full animate-bounce [animation-delay:0.2s]"></div>
-                <div className="w-2 h-2 bg-cyan-400/60 rounded-full animate-bounce [animation-delay:0.4s]"></div>
+                <div className="w-2 h-2 bg-indigo-600/70 rounded-full animate-bounce"></div>
+                <div className="w-2 h-2 bg-indigo-600/70 rounded-full animate-bounce [animation-delay:0.2s]"></div>
+                <div className="w-2 h-2 bg-indigo-600/70 rounded-full animate-bounce [animation-delay:0.4s]"></div>
               </div>
             </div>
           </div>
@@ -51,6 +51,7 @@ export function MessageList({ messages, isLoading }: MessageListProps) {
 
 function MessageItem({ message }: { message: Message }) {
   const isUser = message.sender === 'user';
+  const sources = message.content.sources ?? [];
 
   return (
     <div className={`flex ${isUser ? 'justify-end' : 'justify-start'} animate-in fade-in slide-in-from-bottom-2 duration-300`}>
@@ -58,11 +59,11 @@ function MessageItem({ message }: { message: Message }) {
         {/* Avatar */}
         <div className="flex-shrink-0 mb-1">
           {isUser ? (
-            <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-gradient-to-br from-slate-700 to-slate-800 border border-white/10 flex items-center justify-center shadow-lg">
-              <User className="w-3.5 h-3.5 md:w-4 md:h-4 text-slate-300" />
+            <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center">
+              <User className="w-3.5 h-3.5 md:w-4 md:h-4 text-slate-600" />
             </div>
           ) : (
-            <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center shadow-[0_0_15px_-3px_rgba(6,182,212,0.5)]">
+            <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-indigo-700 flex items-center justify-center">
               <BrainCircuit className="w-3.5 h-3.5 md:w-4 md:h-4 text-white" />
             </div>
           )}
@@ -73,14 +74,18 @@ function MessageItem({ message }: { message: Message }) {
           <div
             className={
               isUser
-                ? 'bg-gradient-to-br from-indigo-600/90 to-indigo-700/90 backdrop-blur-sm text-white rounded-2xl rounded-tr-sm px-3.5 py-2.5 md:px-4 md:py-3 shadow-[0_4px_15px_-3px_rgba(79,70,229,0.4)] border border-white/10'
-                : 'bg-slate-800/60 backdrop-blur-md border border-white/10 text-slate-200 rounded-2xl rounded-tl-sm px-3.5 py-2.5 md:px-4 md:py-3 shadow-xl'
+                ? 'bg-indigo-700 text-white rounded-2xl rounded-tr-sm px-3.5 py-2.5 md:px-4 md:py-3 shadow-sm'
+                : 'bg-white border border-slate-200 text-slate-800 rounded-2xl rounded-tl-sm px-3.5 py-2.5 md:px-4 md:py-3 shadow-sm'
             }
           >
             <div className="text-sm md:text-base leading-relaxed">
               {renderMessageContent(message, isUser)}
             </div>
           </div>
+
+          {!isUser && sources.length > 0 && (
+            <SourceList sources={sources} messageId={message.id} />
+          )}
 
           {/* Timestamp */}
           <span className="text-[10px] md:text-xs text-slate-500 px-1 font-medium opacity-70">
@@ -134,10 +139,10 @@ function AudioPlayer({ audioData, audioFile, isUser }: { audioData?: string; aud
 
   return (
     <div className="w-full min-w-[200px] sm:min-w-[280px]">
-      <div className={`flex items-center gap-3 p-2 rounded-xl ${isUser ? 'bg-indigo-900/30' : 'bg-slate-900/40'} border border-white/5 shadow-inner`}>
-        <div className={`flex-shrink-0 p-2 rounded-lg ${isUser ? 'bg-indigo-500/20 border border-indigo-400/30' : 'bg-cyan-500/10 border border-cyan-500/20'} shadow-sm`}>
+      <div className={`flex items-center gap-3 p-2 rounded-xl ${isUser ? 'bg-indigo-50' : 'bg-slate-50'} border border-slate-200`}>
+        <div className={`flex-shrink-0 p-2 rounded-lg ${isUser ? 'bg-indigo-100 border border-indigo-200' : 'bg-white border border-slate-200'} shadow-sm`}>
           <div className="relative">
-            <Mic className={`h-4 w-4 ${isUser ? 'text-indigo-300' : 'text-cyan-400'}`} />
+            <Mic className={`h-4 w-4 ${isUser ? 'text-indigo-800' : 'text-slate-600'}`} />
             <div className={`absolute -top-1 -right-1 h-2 w-2 rounded-full ${isUser ? 'bg-indigo-400' : 'bg-cyan-400'} animate-pulse`}></div>
           </div>
         </div>
@@ -146,7 +151,7 @@ function AudioPlayer({ audioData, audioFile, isUser }: { audioData?: string; aud
           <audio 
             ref={audioRef}
             controls 
-            className="h-8 w-full filter invert hue-rotate-180 opacity-90 hover:opacity-100 transition-opacity"
+            className="h-8 w-full opacity-90 transition-opacity hover:opacity-100"
             onError={handleAudioError}
             onPlay={() => console.log(`[AudioPlayer] Started playing: ${url.substring(0, 50)}...`)}
           >
@@ -184,23 +189,112 @@ function ImageMessage({ imageData, imageFile, alt }: { imageData?: string; image
   }, [imageData, imageFile]);
 
   if (!url) {
-    return <p className="text-red-400">Image data not available</p>;
+    return <p className="text-red-700">Image data not available</p>;
   }
 
   return (
     <img
       src={url}
       alt={alt || 'Image'}
-      className="max-w-full rounded-xl border border-white/10"
+      className="max-w-full rounded-xl border border-slate-200"
     />
   );
 }
 
+function SourceList({
+  sources,
+  messageId,
+}: {
+  sources: KnowledgeSource[];
+  messageId: string;
+}) {
+  return (
+    <div className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
+      <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">
+        Sources
+      </p>
+      <ol className="mt-1.5 space-y-1">
+        {sources.map((source) => (
+          <li
+            key={`${messageId}-${source.index}`}
+            id={`source-${messageId}-${source.index}`}
+            className="scroll-mt-20 text-xs leading-5 text-slate-600"
+          >
+            <span className="font-semibold text-slate-800">[{source.index}]</span>{' '}
+            {source.sourceUrl ? (
+              <a
+                href={source.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-indigo-800 underline-offset-2 hover:underline"
+              >
+                {source.title}
+              </a>
+            ) : (
+              <span className="font-medium text-slate-800">{source.title}</span>
+            )}
+            {source.institution ? <span> · {source.institution}</span> : null}
+            {source.publicationDate ? (
+              <span> · {source.publicationDate}</span>
+            ) : null}
+            {source.pageNumbers?.length ? (
+              <span> · pp. {source.pageNumbers.join(', ')}</span>
+            ) : null}
+            {source.legalValidity ? (
+              <span> · {source.legalValidity}</span>
+            ) : null}
+            {source.version ? <span> · v{source.version}</span> : null}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function renderTextWithCitations(
+  text: string,
+  sources: KnowledgeSource[] | undefined,
+  messageId: string,
+) {
+  if (!sources?.length) return text;
+
+  const sourceByIndex = new Map(
+    sources.map((source) => [source.index, source]),
+  );
+  const parts = text.split(/(\[\d+\])/g);
+
+  return parts.map((part, index) => {
+    const match = /^\[(\d+)\]$/.exec(part);
+    const sourceIndex = match ? Number(match[1]) : null;
+    const source =
+      sourceIndex !== null ? sourceByIndex.get(sourceIndex) : undefined;
+
+    if (sourceIndex === null || !source) {
+      return (
+        <React.Fragment key={`${messageId}-text-${index}`}>
+          {part}
+        </React.Fragment>
+      );
+    }
+
+    return (
+      <a
+        key={`${messageId}-citation-${sourceIndex}-${index}`}
+        href={`#source-${messageId}-${sourceIndex}`}
+        className="font-semibold text-indigo-700 underline decoration-indigo-300 underline-offset-2 hover:text-indigo-900"
+        title={source.title}
+      >
+        {part}
+      </a>
+    );
+  });
+}
+
 function renderMessageContent(message: Message, isUser: boolean) {
-  const subtleText = isUser ? 'text-indigo-200' : 'text-slate-400';
+  const subtleText = isUser ? 'text-white/90' : 'text-slate-600';
   const linkClass = isUser
-    ? 'text-cyan-300 hover:underline'
-    : 'text-cyan-400 hover:underline';
+    ? 'text-white underline-offset-2 hover:underline'
+    : 'text-indigo-800 hover:underline';
 
   switch (message.content.type) {
     case 'conversation':
@@ -215,7 +309,13 @@ function renderMessageContent(message: Message, isUser: boolean) {
               />
             </div>
           )}
-          <p className="whitespace-pre-wrap">{message.content.text}</p>
+          <p className="whitespace-pre-wrap">
+            {renderTextWithCitations(
+              message.content.text,
+              message.content.sources,
+              message.id,
+            )}
+          </p>
         </div>
       );
 
@@ -228,7 +328,13 @@ function renderMessageContent(message: Message, isUser: boolean) {
             alt={message.content.text} 
           />
           {message.content.text && (
-            <p className={`mt-2 text-sm ${subtleText}`}>{message.content.text}</p>
+            <p className={`mt-2 text-sm ${subtleText}`}>
+              {renderTextWithCitations(
+                message.content.text,
+                message.content.sources,
+                message.id,
+              )}
+            </p>
           )}
         </div>
       );
@@ -243,7 +349,13 @@ function renderMessageContent(message: Message, isUser: boolean) {
             isUser={isUser} 
           />
           {message.content.text && (
-            <p className={`text-sm ${subtleText} mt-2`}>{message.content.text}</p>
+            <p className={`text-sm ${subtleText} mt-2`}>
+              {renderTextWithCitations(
+                message.content.text,
+                message.content.sources,
+                message.id,
+              )}
+            </p>
           )}
         </>
       );
@@ -251,9 +363,9 @@ function renderMessageContent(message: Message, isUser: boolean) {
     case 'pdf':
       return (
         <div className="flex flex-col">
-          <div className={`flex items-center gap-3 p-3 rounded-xl ${isUser ? 'bg-indigo-700/50' : 'bg-slate-700/50'} border border-white/5`}>
-            <div className={`p-2 rounded-lg ${isUser ? 'bg-indigo-600/50' : 'bg-slate-600/50'}`}>
-              <FileText className={`h-5 w-5 ${isUser ? 'text-indigo-200' : 'text-slate-300'}`} />
+          <div className={`flex items-center gap-3 p-3 rounded-xl ${isUser ? 'bg-indigo-800' : 'bg-slate-100'} border border-slate-200`}>
+            <div className={`p-2 rounded-lg ${isUser ? 'bg-indigo-700' : 'bg-white border border-slate-200'}`}>
+              <FileText className={`h-5 w-5 ${isUser ? 'text-white' : 'text-slate-600'}`} />
             </div>
             <a
               href={message.pdf}

@@ -114,7 +114,7 @@ export function BackgroundCircleProvider() {
 
     return (
         <div 
-            className="relative w-full h-full" 
+            className="relative min-h-[calc(100dvh-4rem)] w-full flex-1"
             onClick={changeVariant} // Keep click handler to change color on background click
         >
             <BackgroundCircles 
@@ -147,34 +147,34 @@ export default { BackgroundCircleProvider }
 const COLOR_VARIANTS = {
     primary: {
         border: [
-            "border-emerald-500/60",
-            "border-cyan-400/50",
-            "border-slate-600/30",
+            "border-indigo-500/45",
+            "border-cyan-400/40",
+            "border-slate-400/30",
         ],
-        gradient: "from-emerald-500/30",
+        gradient: "from-indigo-500/25",
     },
     secondary: {
         border: [
-            "border-violet-500/60",
-            "border-fuchsia-400/50",
-            "border-slate-600/30",
+            "border-cyan-500/45",
+            "border-indigo-400/40",
+            "border-slate-400/30",
         ],
-        gradient: "from-violet-500/30",
+        gradient: "from-cyan-500/25",
     },
     senary: {
         border: [
-            "border-blue-500/60",
-            "border-sky-400/50",
-            "border-slate-600/30",
+            "border-cyan-500/40",
+            "border-indigo-300/35",
+            "border-slate-400/30",
         ],
-        gradient: "from-blue-500/30",
+        gradient: "from-cyan-400/25",
     }, // blue
     octonary: {
         border: [
-            "border-red-500/60",
-            "border-rose-400/50",
-            "border-slate-600/30",
+            "border-indigo-500/45",
+            "border-cyan-400/40",
+            "border-slate-400/30",
         ],
-        gradient: "from-red-500/30",
+        gradient: "from-indigo-500/25",
     },
 } as const;

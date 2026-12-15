@@ -2,6 +2,8 @@
 import { useTimer } from '@/app/hooks/hook';
 import { Button } from '@/components/common/Button';
 import { useApp } from '@/contexts/AppContext';
+import { useNotification } from '@/contexts/NotificationContext';
+import { MAX_CHAT_ATTACHMENT_BYTES, MAX_CHAT_INPUT_CHARACTERS } from '@/lib/guardrails';
 import { MessageContent } from '@/types';
 import { Mic, PaperclipIcon, Send, StopCircle, X, BrainCircuit } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
@@ -18,10 +20,11 @@ export function ChatInterface() {
     sessionId,
     startNewSession,
   } = useApp();
+  const { showNotification } = useNotification();
   const [inputValue, setInputValue] = useState('');
   const [isRecording, setIsRecording] = useState(false);
   const [attachments, setAttachments] = useState<
-    { file: File; preview: string; type: string; mimeType?: string }[]
+    { file: File; preview: string; type: 'image' | 'audio'; mimeType?: string }[]
   >([]);
   const shouldAttachRef = useRef(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -135,6 +138,10 @@ export function ChatInterface() {
 
   const toggleRecording = async () => {
     if (!isRecording) {
+      if (attachments.length > 0) {
+        showNotification('error', 'Remove the current attachment before recording audio.');
+        return;
+      }
       try {
         resetTimer();
         setAudioChunks([]);
@@ -223,13 +230,34 @@ export function ChatInterface() {
   }, [audioContext]);
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    accept: { 'image/*': ['.png', '.jpg', '.jpeg', '.gif'], 'application/pdf': ['.pdf'] },
+    accept: {
+      'image/jpeg': ['.jpg', '.jpeg'],
+      'image/png': ['.png'],
+      'image/webp': ['.webp'],
+    },
+    maxFiles: 1,
+    maxSize: MAX_CHAT_ATTACHMENT_BYTES,
+    onDropRejected: (rejections) => {
+      const error = rejections[0]?.errors[0];
+      showNotification(
+        'error',
+        error?.code === 'file-too-large'
+          ? 'Attachments must be 10 MiB or smaller.'
+          : error?.code === 'too-many-files'
+            ? 'Attach one image at a time.'
+            : 'Only JPEG, PNG, or WebP images are supported.'
+      );
+    },
     onDrop: (acceptedFiles) => {
+      if (attachments.length > 0) {
+        showNotification('error', 'Remove the current attachment before adding another.');
+        return;
+      }
       const newAttachments = acceptedFiles.map((file) => {
-        const type = file.type.startsWith('image/') ? 'image' : 'pdf';
-        return { file, preview: type === 'image' ? URL.createObjectURL(file) : '', type };
+        const type = 'image' as const;
+        return { file, preview: URL.createObjectURL(file), type };
       });
-      setAttachments((prev) => [...prev, ...newAttachments]);
+      setAttachments(newAttachments);
     },
   });
 
@@ -248,10 +276,8 @@ export function ChatInterface() {
       const attachment = attachments[0];
       if (attachment.type === 'image') {
         content = { type: 'image', imageFile: attachment.file, text: inputValue || 'Uploaded image' };
-      } else if (attachment.type === 'audio') {
-        content = { type: 'audio', audioFile: attachment.file, text: inputValue || '' };
       } else {
-        content = { type: 'pdf', pdfUrl: URL.createObjectURL(attachment.file), pageCount: 0, text: inputValue || 'Uploaded PDF' };
+        content = { type: 'audio', audioFile: attachment.file, text: inputValue || '' };
       }
     } else {
       content = { type: 'conversation', text: inputValue };
@@ -282,36 +308,36 @@ export function ChatInterface() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#05050A]">
+    <div className="flex h-full flex-col bg-transparent">
       {/* Messages area */}
-      <div className="flex-1 overflow-y-auto p-4 scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent">
+      <div className="flex-1 overflow-y-auto p-4 scrollbar-thin scrollbar-thumb-slate-300 scrollbar-track-transparent">
         <MessageList messages={messages} isLoading={isLoading} />
         <div ref={messagesEndRef} />
       </div>
 
       {/* Attachment preview */}
       {attachments.length > 0 && (
-        <div className="px-4 py-2 border-t border-white/5 bg-[#0A0A0F]">
+        <div className="border-t border-slate-200 bg-white px-4 py-2">
           <div className="flex flex-wrap gap-2">
             {attachments.map((attachment, index) => (
               <div key={index} className="relative">
                 {attachment.type === 'image' ? (
-                  <div className="relative h-20 w-20 rounded-xl overflow-hidden border border-white/10">
+                  <div className="relative h-20 w-20 rounded-xl overflow-hidden border border-slate-200">
                     <img src={attachment.preview} alt="Preview" className="h-full w-full object-cover" />
                   </div>
                 ) : attachment.type === 'audio' ? (
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 p-3 bg-slate-800/60 backdrop-blur-md border border-white/10 rounded-xl min-w-[240px] sm:min-w-[320px] shadow-xl animate-in zoom-in-95 duration-200">
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 p-3 bg-white border border-slate-200 rounded-xl min-w-[240px] sm:min-w-[320px] shadow-sm animate-in zoom-in-95 duration-200">
                     <div className="flex items-center gap-3 w-full sm:w-auto">
-                      <div className="flex-shrink-0 bg-cyan-500/20 border border-cyan-500/30 p-2 rounded-lg shadow-inner relative">
-                        <Mic className="h-4 w-4 text-cyan-400" />
-                        <div className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-cyan-400 animate-pulse"></div>
+                      <div className="flex-shrink-0 bg-indigo-50 border border-indigo-200 p-2 rounded-lg relative">
+                        <Mic className="h-4 w-4 text-indigo-700" />
+                        <div className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-indigo-600 animate-pulse"></div>
                       </div>
-                      <span className="text-xs md:text-sm font-medium text-slate-300 truncate">Recording ({formatTime(recordingDuration)})</span>
+                      <span className="text-xs md:text-sm font-medium text-slate-700 truncate">Recording ({formatTime(recordingDuration)})</span>
                     </div>
                     <div className="w-full sm:flex-1">
                       <audio 
                         controls 
-                        className="h-8 w-full filter invert hue-rotate-180 opacity-90 hover:opacity-100 transition-opacity"
+                        className="h-8 w-full opacity-90 transition-opacity hover:opacity-100"
                         onError={(e) => {
                           const target = e.target as HTMLAudioElement;
                           console.error(`[AudioPreview] Error code: ${target.error?.code}. Message: ${target.error?.message}`);
@@ -323,12 +349,12 @@ export function ChatInterface() {
                     </div>
                   </div>
                 ) : (
-                  <div className="flex items-center justify-center h-20 w-20 bg-slate-800/60 border border-white/10 rounded-xl">
-                    <span className="text-xs text-slate-400 font-mono">PDF</span>
+                  <div className="flex items-center justify-center h-20 w-20 bg-slate-100 border border-slate-200 rounded-xl">
+                    <span className="text-xs text-slate-600 font-mono">PDF</span>
                   </div>
                 )}
                 <button
-                  className="absolute -top-2 -right-2 h-6 w-6 bg-slate-700 border border-white/10 rounded-full flex items-center justify-center text-slate-300 hover:text-white hover:bg-slate-600 cursor-pointer transition-colors"
+                  className="absolute -top-2 -right-2 h-6 w-6 bg-white border border-slate-200 rounded-full flex items-center justify-center text-slate-600 hover:text-slate-950 hover:bg-slate-100 cursor-pointer transition-colors"
                   onClick={() => removeAttachment(index)}
                 >
                   <X className="h-3 w-3" />
@@ -340,17 +366,17 @@ export function ChatInterface() {
       )}
 
       {/* Input area */}
-      <div className="border-t border-white/5 p-4 bg-[#0A0A0F]">
+      <div className="border-t border-slate-200 bg-white p-4">
         <div
-          className={`border ${isDragActive ? 'border-cyan-500/50 bg-cyan-500/5' : 'border-white/10 hover:border-white/20'
-            } bg-slate-900/50 backdrop-blur-sm rounded-2xl p-3 transition-all duration-200`}
+          className={`border ${isDragActive ? 'border-indigo-400 bg-indigo-50' : 'border-slate-200 hover:border-slate-300'
+            } bg-slate-50 rounded-2xl p-3 transition-all duration-200`}
         >
           {/* Recording indicator */}
           {isRecording && (
             <div className="flex items-center justify-between bg-red-500/10 border border-red-500/20 p-3 rounded-xl mb-3">
               <div className="flex items-center">
                 <div className="h-2.5 w-2.5 bg-red-400 rounded-full animate-pulse mr-2"></div>
-                <span className="text-sm font-medium text-red-300 font-mono">
+                <span className="text-sm font-medium text-red-800 font-mono">
                   {formatTime(recordingDuration)}
                 </span>
               </div>
@@ -361,19 +387,19 @@ export function ChatInterface() {
                 className="w-32 h-8 rounded-lg"
               />
               <div className="flex-1 px-4 hidden sm:block">
-                <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+                <div className="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
                   <div 
-                    className={`h-full transition-all duration-75 ${volume > 50 ? 'bg-cyan-300' : 'bg-cyan-500'}`}
+                    className={`h-full transition-all duration-75 ${volume > 50 ? 'bg-indigo-500' : 'bg-indigo-600'}`}
                     style={{ 
                       width: `${Math.min(100, (volume / 128) * 100)}%`,
-                      boxShadow: volume > 30 ? '0 0 10px rgba(6, 182, 212, 0.5)' : 'none'
+                      boxShadow: volume > 30 ? '0 0 10px rgba(234, 106, 26, 0.25)' : 'none'
                     }}
                   ></div>
                 </div>
               </div>
               <button
                 onClick={cancelRecording}
-                className="ml-3 px-3 py-1 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-medium transition-colors cursor-pointer"
+                className="ml-3 px-3 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-medium transition-colors cursor-pointer"
               >
                 Cancel
               </button>
@@ -385,10 +411,11 @@ export function ChatInterface() {
               <textarea
                 ref={inputRef}
                 value={inputValue}
+                maxLength={MAX_CHAT_INPUT_CHARACTERS}
                 onChange={(e) => setInputValue(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder="Message EvoChat..."
-                className="w-full resize-none border-0 focus:ring-0 focus:outline-none p-2 max-h-32 bg-transparent text-slate-200 placeholder-slate-600 text-sm"
+                className="w-full resize-none border-0 focus:ring-0 focus:outline-none p-2 max-h-32 bg-transparent text-slate-900 placeholder-slate-500 text-sm"
                 rows={1}
               />
             </div>
@@ -400,7 +427,7 @@ export function ChatInterface() {
                 <button
                   type="button"
                   disabled={isRecording}
-                  className="flex items-center justify-center h-9 w-9 rounded-xl text-slate-500 hover:text-slate-300 hover:bg-white/5 transition-colors disabled:opacity-40 cursor-pointer"
+                  className="flex items-center justify-center h-9 w-9 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-200 transition-colors disabled:opacity-40 cursor-pointer"
                   title="Attach file"
                 >
                   <PaperclipIcon className="h-5 w-5" />
@@ -413,7 +440,7 @@ export function ChatInterface() {
                 onClick={toggleRecording}
                 className={`flex items-center justify-center h-9 w-9 rounded-xl transition-all cursor-pointer ${isRecording
                   ? 'text-red-400 bg-red-500/10 border border-red-500/20'
-                  : 'text-slate-500 hover:text-slate-300 hover:bg-white/5'
+                  : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200'
                   }`}
                 title={isRecording ? 'Stop recording' : 'Record audio'}
               >
@@ -425,7 +452,7 @@ export function ChatInterface() {
                 type="button"
                 disabled={(!inputValue.trim() && attachments.length === 0) || isLoading || isRecording}
                 onClick={handleSendMessage}
-                className="flex items-center justify-center h-9 w-9 rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 text-white shadow-[0_0_15px_-3px_rgba(6,182,212,0.5)] hover:shadow-[0_0_20px_-3px_rgba(6,182,212,0.7)] hover:scale-105 transition-all disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100 cursor-pointer"
+                className="flex items-center justify-center h-9 w-9 rounded-xl bg-indigo-700 text-white shadow-sm hover:bg-indigo-800 hover:scale-105 transition-all disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100 cursor-pointer"
                 title="Send message"
               >
                 <Send className="h-4 w-4" />
@@ -434,19 +461,19 @@ export function ChatInterface() {
           </div>
         </div>
 
-        <p className="text-center text-xs text-slate-700 mt-2">
+        <p className="text-center text-xs text-slate-500 mt-2">
           EvoChat may produce errors. Verify important information.
         </p>
       </div>
 
       {/* Upgrade Banner */}
       {showUpgrade && (
-        <div className="flex flex-col sm:flex-row justify-center items-center bg-gradient-to-r from-amber-950/50 to-orange-950/50 border border-amber-500/20 rounded-2xl p-4 mx-4 mb-4 gap-3 sm:gap-0 backdrop-blur-sm">
-          <span className="text-amber-200 font-semibold mb-2 sm:mb-0 sm:mr-4 text-sm">
+        <div className="flex flex-col sm:flex-row justify-center items-center bg-indigo-50 border border-indigo-200 rounded-2xl p-4 mx-4 mb-4 gap-3 sm:gap-0">
+          <span className="text-indigo-950 font-semibold mb-2 sm:mb-0 sm:mr-4 text-sm">
             You've reached the free limit. Go Premium for unlimited access.
           </span>
           <Link href="/upgrade" className="w-full sm:w-auto">
-            <button className="w-full sm:w-auto px-5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold text-sm hover:from-amber-400 hover:to-orange-400 transition-all cursor-pointer shadow-[0_0_20px_-5px_rgba(245,158,11,0.4)]">
+            <button className="w-full sm:w-auto px-5 py-2 rounded-xl bg-indigo-700 text-white font-bold text-sm hover:bg-indigo-800 transition-all cursor-pointer shadow-sm">
               Upgrade to Premium
             </button>
           </Link>
