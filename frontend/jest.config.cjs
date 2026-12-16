@@ -5,6 +5,7 @@ const createJestConfig = nextJest({ dir: './' });
 module.exports = createJestConfig({
   clearMocks: true,
   testEnvironment: 'jsdom',
+  modulePathIgnorePatterns: ['<rootDir>/.next/standalone/'],
   testPathIgnorePatterns: ['<rootDir>/tests/e2e/'],
   setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
   collectCoverageFrom: [

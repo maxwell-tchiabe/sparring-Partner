@@ -101,6 +101,7 @@ describe('AppProvider', () => {
       back: jest.fn(),
       forward: jest.fn(),
       refresh: jest.fn(),
+      bfcacheId: '',
     });
     mockGetChatSessions.mockResolvedValue([]);
     mockGetMessages.mockResolvedValue([]);

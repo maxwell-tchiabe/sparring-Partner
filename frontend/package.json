@@ -18,16 +18,15 @@
     "framer-motion": "^12.15.0",
     "jwt-decode": "^4.0.0",
     "lucide-react": "^0.479.0",
-    "next": "^16.2.4",
-    "next-auth": "^5.0.0-beta.30",
+    "next": "^16.5.2",
+    "next-auth": "^5.0.0-beta.32",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-dropzone": "^14.3.8",
-    "react-router-dom": "^7.6.0",
+    "react-router-dom": "^7.18.7",
     "tailwind-merge": "^3.0.2",
     "tailwindcss-animate": "^1.0.7",
-    "uuid": "^11.1.0",
-    "zod": "^3.25.48"
+    "uuid": "^11.1.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",
