@@ -220,7 +220,9 @@ Model defaults: `openai/gpt-oss-20b` (main and small),
   Compose resolves to both app images, and checks the running API and frontend containers
   use their pulled image IDs; the migration service must succeed before the new API starts.
   The frontend is served by Traefik over HTTPS and reaches the API over the private
-  Compose network. Infrastructure images also receive non-blocking Trivy reports.
+  Compose network. Keycloak starts without `--optimized` so its PostgreSQL
+  configuration supplied by Compose is applied during startup. Infrastructure images
+  also receive non-blocking Trivy reports.
   Third-party workflow actions are pinned to commit SHAs; VPS SSH/SCP requires the
   `VPS_SSH_FINGERPRINT` Actions secret.
 - Staging Compose interpolation secrets belong in `/opt/sparring-partner/.env` on the
