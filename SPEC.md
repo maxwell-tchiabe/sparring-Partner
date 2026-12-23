@@ -276,6 +276,6 @@ Model defaults: `openai/gpt-oss-20b` (main and small),
   no Keycloak credentials or production auth bypass. Jest enforces 90% statements,
   branches, functions, and lines across core frontend contexts, API service, shared
   utilities, timer hook, and notification/loading UI; presentation pages and
-  browser-only integration clients are excluded. `npm test` runs both suites;
-  preview and production workflows fail when either suite fails. `npx tsc --noEmit`
+  browser-only integration clients are excluded. `bun test` runs both suites;
+  preview and production workflows fail when either suite fails. `bunx tsc --noEmit`
   remains the frontend typecheck.

@@ -1,11 +1,11 @@
-FROM node:22-bookworm-slim AS dependencies
+FROM oven/bun:1.5.0-bookworm-slim AS dependencies
 
 WORKDIR /app
 
-COPY package.json package-lock.json ./
-RUN npm ci
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile
 
-FROM node:22-bookworm-slim AS builder
+FROM oven/bun:1.5.0-bookworm-slim AS builder
 
 WORKDIR /app
 
@@ -13,7 +13,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 COPY --from=dependencies /app/node_modules ./node_modules
 COPY . .
-RUN npm run build
+RUN bun run build
 
 FROM node:22-bookworm-slim AS runtime
 

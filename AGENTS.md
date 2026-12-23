@@ -36,15 +36,16 @@ $env:PYTHONPATH="src"; uv run pytest -q                    # full suite
 ## Frontend commands (run in `frontend/`)
 
 ```powershell
-npm run dev      # dev server on :3000
-npm test         # Jest unit tests + Playwright E2E tests
-npm run test:unit
-npx playwright install chromium  # one-time local browser setup
-npm run test:e2e
-npx tsc --noEmit # typecheck — this is the only working static check
+bun install --frozen-lockfile
+bun run dev      # dev server on :3000
+bun test         # Jest unit tests + Playwright E2E tests
+bun run test:unit
+bunx playwright install chromium  # one-time local browser setup
+bun run test:e2e
+bunx tsc --noEmit # typecheck — this is the only working static check
 ```
 
-- `npm run lint` (`next lint`) is **broken on Next 16** — it fails with an "Invalid
+- `bun run lint` (`next lint`) is **broken on Next 16** — it fails with an "Invalid
   project directory" error. Don't treat it as a signal; use `tsc --noEmit`.
 - Unit tests use Jest with jsdom/React Testing Library and enforce 90% statement,
   branch, function, and line coverage across the core frontend contexts, API
@@ -54,7 +55,7 @@ npx tsc --noEmit # typecheck — this is the only working static check
   a locally generated Auth.js test session and a mock backend; they do not require
   Keycloak credentials or a running backend. CI runs both suites as required
   checks. Prettier config lives at `frontend/.prettierrc`.
-- New package deps are rare; `package-lock.json` must stay in sync (CI caches on it).
+- New package deps are rare; `bun.lock` must stay in sync and is the source of truth.
 
 ## Architecture gotchas
 
@@ -97,7 +98,7 @@ npx tsc --noEmit # typecheck — this is the only working static check
   before deploying schema-dependent backend changes.
 - PRs to `main` and pushes to `main` → Vercel preview/prod for `frontend/`.
 - Local full stack: `cd backend; docker-compose up --build` (API, PostgreSQL/pgvector,
-  Keycloak; migrations run automatically before the API), then `cd frontend; npm run dev`.
+  Keycloak; migrations run automatically before the API), then `cd frontend; bun run dev`.
   Env setup for GCP: `docs/GCP-SETUP.md`.
 
 ## Other notes

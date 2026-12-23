@@ -142,13 +142,13 @@ cd frontend
 2. Install dependencies:
 
 ```bash
-npm install
+bun install
 ```
 
 3. Run the development server:
 
 ```bash
-npm run dev
+bun run dev
 ```
 
 ### Docker Setup
@@ -181,7 +181,7 @@ The FastAPI server provides:
 
 ```bash
 cd frontend
-npm run dev
+bun run dev
 ```
 
 3. Access the application at `http://localhost:3000`

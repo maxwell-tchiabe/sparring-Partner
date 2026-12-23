@@ -2,12 +2,13 @@
   "name": "frontend",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "bun@1.5.0",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "npm run test:unit && npm run test:e2e",
+    "test": "bun run test:unit && bun run test:e2e",
     "test:unit": "jest --runInBand --coverage",
     "test:e2e": "playwright test"
   },

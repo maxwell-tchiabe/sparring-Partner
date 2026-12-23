@@ -134,24 +134,22 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
         with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          bun-version: "1.5.0"
 
       - name: Install frontend dependencies
         working-directory: frontend
-        run: npm ci
+        run: bun install --frozen-lockfile
 
       - name: Typecheck frontend
         working-directory: frontend
-        run: npx tsc --noEmit
+        run: bunx tsc --noEmit
 
       - name: Run frontend unit tests
         working-directory: frontend
-        run: npm run test:unit
+        run: bun run test:unit
 
   build-and-push:
     name: Build & Push Docker Images
