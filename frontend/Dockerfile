@@ -1,11 +1,11 @@
-FROM oven/bun:1.5.0-bookworm-slim AS dependencies
+FROM oven/bun:1.5.0-slim AS dependencies
 
 WORKDIR /app
 
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
 
-FROM oven/bun:1.5.0-bookworm-slim AS builder
+FROM oven/bun:1.5.0-slim AS builder
 
 WORKDIR /app
 
