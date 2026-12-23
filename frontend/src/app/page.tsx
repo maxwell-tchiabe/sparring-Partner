@@ -163,14 +163,14 @@ export default function Home() {
               <button
                 type="button"
                 onClick={() => handleProtectedAction('/chat')}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-cyan-700 to-indigo-700 px-7 py-3 font-bold text-white shadow-md shadow-indigo-900/10 transition hover:-translate-y-0.5 hover:from-cyan-800 hover:to-indigo-800"
+                className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-r from-cyan-700 to-indigo-700 px-7 py-3 font-bold text-white shadow-md shadow-indigo-900/10 transition hover:-translate-y-0.5 hover:from-cyan-800 hover:to-indigo-800"
               >
                 Start for free
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
               <a
                 href="#knowledge-base"
-                className="inline-flex min-h-12 items-center justify-center rounded-full border border-slate-300 bg-white px-7 py-3 font-semibold text-slate-800 transition hover:border-slate-400 hover:bg-slate-50"
+                className="inline-flex min-h-12 cursor-pointer items-center justify-center rounded-full border border-slate-300 bg-white px-7 py-3 font-semibold text-slate-800 transition hover:border-slate-400 hover:bg-slate-50"
               >
                 Explore the knowledge base
               </a>
@@ -541,7 +541,7 @@ export default function Home() {
             <button
               type="button"
               onClick={() => handleProtectedAction('/chat')}
-              className="mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-cyan-700 to-indigo-700 px-7 py-3 font-bold text-white transition hover:from-cyan-800 hover:to-indigo-800"
+              className="mt-8 inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-r from-cyan-700 to-indigo-700 px-7 py-3 font-bold text-white transition hover:from-cyan-800 hover:to-indigo-800"
             >
               Start for free
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

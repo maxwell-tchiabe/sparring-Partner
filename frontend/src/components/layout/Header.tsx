@@ -46,7 +46,7 @@ export function Header() {
               key={path}
               type="button"
               onClick={() => handleProtectedAction(path)}
-              className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-950"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-950"
             >
               <Icon className="h-4 w-4 text-slate-500" aria-hidden="true" />
               {label}
@@ -67,7 +67,7 @@ export function Header() {
           ) : (
             <Link
               href="/login"
-              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-cyan-700 to-indigo-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:from-cyan-800 hover:to-indigo-800"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-cyan-700 to-indigo-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:from-cyan-800 hover:to-indigo-800"
             >
               <LogIn className="h-4 w-4" aria-hidden="true" />
               Get started
@@ -94,7 +94,7 @@ export function Header() {
                 key={path}
                 type="button"
                 onClick={() => handleProtectedAction(path)}
-                className="flex items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold text-slate-700 hover:bg-slate-100"
+                className="flex cursor-pointer items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold text-slate-700 hover:bg-slate-100"
               >
                 <Icon className="h-4 w-4 text-indigo-600" aria-hidden="true" />
                 {label}
@@ -116,7 +116,7 @@ export function Header() {
               <Link
                 href="/login"
                 onClick={() => setMobileMenuOpen(false)}
-                className="mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-700 to-indigo-700 px-4 py-3 text-sm font-bold text-white"
+                className="mt-2 inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-700 to-indigo-700 px-4 py-3 text-sm font-bold text-white"
               >
                 <LogIn className="h-4 w-4" aria-hidden="true" />
                 Get started
