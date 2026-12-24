@@ -53,7 +53,8 @@ addopts = "-ra --strict-config --strict-markers"
 
 [tool.uv]
 # Together's upper bound prevents resolving the patched filelock release.
-override-dependencies = ["filelock>=4.3.0"]
+# Keep the transitive Transformers dependency on a version patched for CVE-2026-145808.
+override-dependencies = ["filelock>=4.3.0", "transformers>=5.25.0,<6"]
 
 [[tool.uv.index]]
 name = "pytorch-cpu"
