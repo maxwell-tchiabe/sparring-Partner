@@ -33,8 +33,13 @@ services:
     container_name: grafana
     environment:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD}
+      GF_SECURITY_COOKIE_SAMESITE: lax
+      GF_SECURITY_COOKIE_SECURE: "true"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
       GF_USERS_ALLOW_SIGN_UP: "false"
-      GF_SERVER_ROOT_URL: http://localhost:3000/
+      GF_SERVER_DOMAIN: ${MONITORING_DOMAIN:?Set MONITORING_DOMAIN}
+      GF_SERVER_ENFORCE_DOMAIN: "true"
+      GF_SERVER_ROOT_URL: https://${MONITORING_DOMAIN:?Set MONITORING_DOMAIN}/
     ports:
       - "127.0.0.1:3000:3000"
     volumes:
@@ -44,6 +49,14 @@ services:
     restart: unless-stopped
     networks:
       - monitoring
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=monitoring_private"
+      - "traefik.http.routers.grafana.rule=Host(`${MONITORING_DOMAIN:?Set MONITORING_DOMAIN}`)"
+      - "traefik.http.routers.grafana.entrypoints=websecure"
+      - "traefik.http.routers.grafana.tls.certresolver=myresolver"
+      - "traefik.http.routers.grafana.middlewares=security-headers"
+      - "traefik.http.services.grafana.loadbalancer.server.port=3000"
 
   loki-init:
     image: busybox:1.36.1

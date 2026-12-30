@@ -88,12 +88,15 @@ bunx tsc --noEmit # typecheck — this is the only working static check
 - Staging requires private `/opt/sparring-partner/.env`, `.env.api`, and `.env.frontend`
   files plus the GitHub Actions secret `VPS_SSH_FINGERPRINT`; copy settings from
   `backend/.env.staging.example`, `backend/.env.api.example`, and
-  `frontend/.env.staging.example`. Set `FRONTEND_DOMAIN` to the frontend DNS name and
-  update the `sparring-web` Keycloak client callback URL to
+  `frontend/.env.staging.example`. Set `FRONTEND_DOMAIN` and `MONITORING_DOMAIN` to
+  DNS names pointing to the VPS, and update the `sparring-web` Keycloak client
+  callback URL to
   `https://<FRONTEND_DOMAIN>/api/auth/callback/keycloak`. Public ingress is limited to
   TCP 80/443. Restrict SSH to trusted admin/VPN sources; do not
-  expose 5432, 8080, 3000, 2375, 3100, 3200, 4317, 9090, 9093, or 9101. Grafana is
-  reachable on the VPS loopback at 3000 and should be accessed through an SSH tunnel.
+  expose 5432, 8080, 3000, 2375, 3100, 3200, 4317, 9090, 9093, or 9101. Grafana
+  binds to VPS loopback on 3000 and is publicly routed through Traefik at
+  `https://MONITORING_DOMAIN`; require Grafana login and keep anonymous access and
+  self-registration disabled.
 - Production Cloud Run migrations remain manual: run `uv run alembic upgrade head`
   before deploying schema-dependent backend changes.
 - PRs to `main` and pushes to `main` → Vercel preview/prod for `frontend/`.

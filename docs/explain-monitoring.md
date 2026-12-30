@@ -192,7 +192,11 @@ scrape_configs:
 
 ### 2. Grafana (Visualization & Dashboards)
 
-**Port**: 3000 | **Version**: 10.3.3 | **Access**: VPS loopback via SSH tunnel
+**Port**: 3000 | **Version**: 10.3.3 | **Access**: `https://MONITORING_DOMAIN` via Traefik
+
+Traefik obtains the Grafana certificate through the configured Let's Encrypt
+Cloudflare DNS challenge. Grafana authentication is required; anonymous access and
+user self-registration are disabled. Port 3000 remains bound to VPS loopback only.
 
 Grafana provides visualization dashboards for all three pillars.
 
@@ -835,6 +839,7 @@ backend/monitoring/
 
 ```bash
 # Grafana
+MONITORING_DOMAIN=monitoring.evochat.maxwelltbtech.com
 GRAFANA_ADMIN_PASSWORD=<unique-long-password>
 
 # PostgreSQL and Keycloak (separate credentials)
@@ -875,7 +880,7 @@ IMAGE_TAG=staging
 │  INTERNAL (Docker Network Only)                                 │
 │  ├── 8080  → FastAPI Application                               │
 │  ├── 9101  → Traefik Metrics (private entrypoint)              │
-│  ├── 3000  → Grafana (host loopback only; SSH tunnel)          │
+│  ├── 3000  → Grafana (Traefik HTTPS; host port loopback only)  │
 │  ├── 9090  → Prometheus                                        │
 │  ├── 9093  → Alertmanager                                      │
 │  ├── 3100  → Loki                                              │
@@ -979,7 +984,7 @@ IMAGE_TAG=staging
 │  ✅ Comprehensive FastAPI + Traefik metrics                   │
 │                                                                 │
 │  ACCESS:                                                       │
-│  📊 Grafana: http://127.0.0.1:3000 via SSH tunnel               │
+│  📊 Grafana: https://MONITORING_DOMAIN                         │
 │  📧 Alerts: Email to ALERTMANAGER_EMAIL_TO                    │
 │                                                                 │
 └────────────────────────────────────────────────────────────────┘
@@ -989,12 +994,14 @@ IMAGE_TAG=staging
 
 ## Next Steps
 
-1. **Open an SSH tunnel** with `ssh -L 3000:127.0.0.1:3000 <user>@<vps>`
-2. **Access Grafana** at `http://127.0.0.1:3000`
-3. **Explore Dashboards**: FastAPI, Docker, Traefik
-4. **Test Alerts**: Stop the API container and verify email alerts
-5. **Trace Investigation**: Click any request in Tempo → View related logs
-6. **Custom Queries**: Use PromQL (metrics) and LogQL (logs) for deeper investigation
+1. **Set `MONITORING_DOMAIN`** in the VPS `/opt/sparring-partner/.env` file and
+   point its DNS record to the VPS.
+2. **Set a unique, long `GRAFANA_ADMIN_PASSWORD`** in that same file.
+3. **Access Grafana** at `https://MONITORING_DOMAIN` and sign in.
+4. **Explore Dashboards**: FastAPI, Docker, Traefik
+5. **Test Alerts**: Stop the API container and verify email alerts
+6. **Trace Investigation**: Click any request in Tempo → View related logs
+7. **Custom Queries**: Use PromQL (metrics) and LogQL (logs) for deeper investigation
 
 ---
 

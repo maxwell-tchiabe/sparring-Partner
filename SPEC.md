@@ -235,8 +235,10 @@ Model defaults: `openai/gpt-oss-20b` (main and small),
 - Only Traefik ports 80/443 are host-published. PostgreSQL and application traffic
   are not host-published; PostgreSQL is isolated on an internal data network and
   Prometheus reaches API metrics only on the private monitoring network. Grafana
-  binds to `127.0.0.1:3000` for SSH-tunnel access and is not publicly routed. The
-  host/provider firewall remains external to Compose. The staging API CORS
+  binds to `127.0.0.1:3000` for SSH-tunnel access and is also routed publicly through
+  Traefik at `https://MONITORING_DOMAIN` with Let's Encrypt TLS. Grafana login is
+  required; anonymous access and self-registration are disabled. The host/provider
+  firewall remains external to Compose. The staging API CORS
   configuration and Keycloak realm template include both
   `https://evochat.maxwelltbtech.com` and
   `https://sparring-partner-frontend.vercel.app`; their exact Keycloak callback
